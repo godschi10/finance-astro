@@ -116,6 +116,15 @@ try {
   check("A28 budget link carries income", hrefs.some((h) => h.includes("50-30-20") && h.includes("income=349600")), hrefs.join(" "));
   check("A28 gross link carries gross", hrefs.some((h) => h.includes("gross-to-net") && h.includes("gross=349600")), hrefs.join(" "));
 
+  // A40 safety: typing must not put salary in the address bar; Copy result must.
+  const cleanUrl = await p.evaluate(() => location.search);
+  check("A40 typing leaves address bar clean", cleanUrl === "", cleanUrl);
+  await p.getByRole("button", { name: "Copy result" }).click();
+  await p.waitForTimeout(300);
+  const shareUrl = await p.evaluate(() => location.search);
+  check("A40 Copy result syncs salary into share URL", shareUrl.includes("gross=450000") || shareUrl.includes("gross=450%2C000"), shareUrl);
+  check("A40 Copy result URL keeps pension", shareUrl.includes("pension=10"), shareUrl);
+
   // A29: eight FAQs, plain schema text.
   check("A29 has 8 FAQs", await p.locator("details.faq").count() === 8);
   const faqSchema = await p.evaluate(() => {

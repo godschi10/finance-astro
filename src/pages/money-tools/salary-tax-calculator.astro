@@ -950,15 +950,10 @@ const URL_FIELDS: Array<[string, string]> = [
   ["gross", "st-gross"], ["pension", "st-pension"], ["rent", "st-rent"], ["nhf", "st-nhf"],
   ["nhis", "st-nhis"], ["life", "st-life"], ["other", "st-other"], ["bonus", "st-bonus"],
 ];
-let urlTimer: ReturnType<typeof setTimeout> | undefined;
 function syncUrlNow(): void {
   const q = new URLSearchParams();
   URL_FIELDS.forEach(([k, id]) => q.set(k, g(id).value.trim().slice(0, 40)));
   history.replaceState(null, "", `${location.pathname}?${q.toString()}`);
-}
-function syncUrl(): void {
-  clearTimeout(urlTimer);
-  urlTimer = setTimeout(syncUrlNow, 600);
 }
 /* E14 H2 ; copy/share must never read a URL the debounce has not caught up
    with. Capture phase runs before the share handler's own click listener. */
@@ -989,7 +984,6 @@ smartFields.register(TOOL_FIELDS["salary-tax-calculator"]);
   if (applied) syncUrlNow();
   else history.replaceState(null, "", location.pathname);
 })();
-URL_FIELDS.forEach(([, id]) => g(id).addEventListener("input", syncUrl));
 /* A20 R1 ; register must run BEFORE applyUrlState. The seed badges are painted
    first, then the URL values replace them and their input events clear the
    badges, so a shared link is not labelled as our worked example. */

@@ -1,3 +1,14 @@
+## [0.7.143] - 2026-11-27: Salary-tax A40 safety, no automatic salary URL
+
+The final safety probe found typing a salary rewrote the address bar and browser history with the full receipt, even with Remember off. It was local-only (no network/POST), but it contradicted the "not kept between visits" copy on a shared device.
+
+- Removed the automatic `input` → `history.replaceState` URL sync. The address bar stays clean while typing.
+- Copy result and WhatsApp still call `syncUrlNow()` synchronously before reading the link, so the intentional share URL carries all eight fields.
+- The salary UX contract grew to **39 assertions**: typing leaves `location.search` empty; Copy result writes the salary/pension share URL.
+- Safety recheck: no salary in storage (only FX ticker), no cookie, no POST, no salary in any request; Copy result is the only URL write.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + contract 39/39.
+
 ## [0.7.142] - 2026-11-27: Salary-tax E39, suite-vs-human parity
 
 A39 found the salary UX grammar had no automated contract, and the existing UX parity gate was not in CI.
