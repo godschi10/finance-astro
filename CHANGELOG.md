@@ -1,3 +1,14 @@
+## [0.7.147] - 2026-11-28: Savings-goal E4, error-state guardrails
+
+A4 found 2 HIGH, 1 LOW.
+
+- **H1:** typing `99999` in the rate field printed **"Save monthly ₦0"**, no warning, and 66-digit interest/total figures. Rates above **100% nominal** now return **"Rate out of range"**, a named warning, withheld rows and a withheld effective yield; the guard sits after the warning/table references, so no page-error path.
+- **H2:** zero months now fills the receipt consistently: **Monthly saving ₦0**, **Already saved ₦500,000**, **Your deposits (0 months) ₦0**, **Interest ₦0**, **Total ₦500,000**. No total without its parts.
+- **L1:** `Your deposits (N months)` is cleared on every non-success path; blank, garbage and Time-mode empty no longer keep a stale `(24 months)` label.
+- Verified matrix: blank/garbage/negative/zero-months/absurd-rate/time-empty all recover cleanly; zero page errors.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.146] - 2026-11-28: Savings-goal E3, receipt reconciliation
 
 A3 found 2 HIGH, 1 MEDIUM, 1 LOW.

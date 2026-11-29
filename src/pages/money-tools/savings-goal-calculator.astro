@@ -162,6 +162,7 @@ const ym = (m: number): string => {
    interest, and the total. */
 function clearBreakdown(): void {
   for (const id of ["sg-monthly", "sg-principal", "sg-dep", "sg-int", "sg-tot"]) sfFig(t(id), [], "–");
+  t("sg-dep-lbl").textContent = "";
   t("sg-round").hidden = true;
   t("sg-round").textContent = "";
 }
@@ -255,6 +256,21 @@ const mo = moCapped ? 1200 : moRaw;
 const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, not the entry." : "";
   const warn = t("sg-warn");
   const tb = document.querySelector("#sg-table tbody") as HTMLElement;
+  /* A4 E4 ; a text input cannot enforce max="100". Above 100% nominal the
+     annuity solution can print a zero monthly against an astronomical total;
+     refuse it before any target/total figure is painted. */
+  if (ratePct > 100) {
+    warn.hidden = false;
+    warn.textContent = `"Annual interest rate %" reads ${formatGrouped(ratePct, 2)}%: enter a rate from 0% to 100%. The plan cannot be priced above that.`;
+    t("sg-fig").textContent = "Rate out of range";
+    t("sg-sub").textContent = "No monthly figure above 100% nominal: lower the rate.";
+    sfFig(t("sg-eff"), [], "–");
+    t("sg-effnote").textContent = "Enter a rate from 0% to 100%: the plan cannot be priced above that.";
+    t("sg-tot").textContent = "–";
+    t("sg-int").textContent = "–";
+    tb.innerHTML = "";
+    return;
+  }
   const targetRaw = g("sg-target").value.trim();
   if (targetRaw === "" || target <= 0) {
     warn.hidden = false;
@@ -360,8 +376,7 @@ const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, 
     warn.textContent = "0 months to your deadline: there is no time left to save into it. Set a deadline above 0 months." + negSfx + capSfx + hugeSfx;
     t("sg-fig").textContent = "No time left";
     t("sg-sub").textContent = `You hold ${nn(cur)} against a ${nn(target)} goal: ${nn(target - cur)} still to find.`;
-    t("sg-tot").textContent = nn(cur);
-    t("sg-int").textContent = nn(0);
+    paintBreakdown(ALL, cur, 0, 0, 0, 0, cur);
     tb.innerHTML = "";
     return;
   }
