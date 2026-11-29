@@ -1,3 +1,15 @@
+## [0.7.145] - 2026-11-28: Savings-goal E2, field comprehension
+
+A2 found 1 HIGH, 2 MEDIUM, 1 LOW.
+
+- **H1:** the answer strip showed "Save monthly ₦155,690" without the 15% / 24-month assumptions while Rate and Months sat below the 844px screen. Added **"at 24 months · 15% nominal"** to the strip; it reads the live fields and updates to `saving ₦X/month` in Time-to-goal mode.
+- **M1:** "Annual rate % (nominal)" → **"Annual interest rate %"**, with the nominal/effective explanation moved to the hint and effective-yield row.
+- **M2:** Have now hint: **"What you have already saved for this goal."**
+- **L1:** Months hint: **"Months from today: 2 years is 24 months."**
+- Target/Have now remain grouped; Sample legend unchanged; preview stays visible above the fields.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.144] - 2026-11-28: Savings-goal E1, first-use flow
 
 A1 found 2 MEDIUM, 1 LOW.

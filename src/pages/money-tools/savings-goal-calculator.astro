@@ -40,15 +40,16 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="sg-preview" aria-label="Current answer preview">
   <span class="sg-preview-lbl" id="sg-preview-lbl">Save monthly</span>
   <strong class="sg-preview-fig" id="sg-preview-fig">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</strong>
+  <span class="sg-preview-ctx" id="sg-preview-ctx">at 24 months · 15% nominal</span>
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
-<div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value={n(500000)} inputmode="decimal"></span></div>
-<div class="field"><label for="sg-rate">Annual rate % (nominal)</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">A nominal annual rate, compounded monthly: so 15% nominal earns more than 15% over a year once compounding is counted. The receipt shows both figures.</p></div>
-<div class="field"><label for="sg-mo">Months</label><input id="sg-mo" type="number" min="1" max="600" step="1" value="24" inputmode="numeric"></div>
+<div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value={n(500000)} inputmode="decimal" aria-describedby="sg-cur-hint"></span><p class="hint" id="sg-cur-hint">What you have already saved for this goal.</p></div>
+<div class="field"><label for="sg-rate">Annual interest rate %</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">Use the nominal annual rate your provider quotes, before monthly compounding: 15% nominal earns more than 15% over a full year. The receipt shows the effective yield.</p></div>
+<div class="field"><label for="sg-mo">Months</label><input id="sg-mo" type="number" min="1" max="600" step="1" value="24" inputmode="numeric" aria-describedby="sg-mo-hint"><p class="hint" id="sg-mo-hint">Months from today: 2 years is 24 months.</p></div>
 <div class="field" data-cur="NGN" hidden><label for="sg-sav">I can save ₦/month</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-sav" type="text" value="" inputmode="decimal"></span><p class="hint">The monthly amount you can actually commit: the calculator answers how long it takes.</p></div>
 </div>
 <!-- RATE QUICK-PICK CHIPS (S5 item 1) ; adopted from
@@ -110,6 +111,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
 .sg-preview-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
 .sg-preview-fig{font-size:1.08rem;font-weight:800;color:var(--gold-b);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sg-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
 .sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold-b);font-size:12px;font-weight:700}
 .sg-legend{margin:0 0 10px}
 @media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
@@ -412,10 +414,26 @@ render();
    render logic. The receipt remains the detailed, live-announced surface. */
 const previewFig = document.getElementById("sg-preview-fig");
 const previewLbl = document.getElementById("sg-preview-lbl");
+const previewCtx = document.getElementById("sg-preview-ctx");
 const syncPreview = (): void => {
   if (!previewFig || !previewLbl) return;
   previewLbl.textContent = t("sg-lbl").textContent;
   previewFig.textContent = t("sg-fig").textContent;
+  if (previewCtx) {
+    const figTxt = (t("sg-fig").textContent || "").trim();
+    const hasFigure = /\d/.test(figTxt);
+    previewCtx.hidden = !hasFigure;
+    if (hasFigure) {
+      if (sgMode === "time") {
+        const sav = g("sg-sav").value.trim();
+        previewCtx.textContent = `saving ${sav ? nn(pm(sav)) + "/month" : "a monthly amount"}`;
+      } else {
+        const mo = g("sg-mo").value.trim();
+        const rate = g("sg-rate").value.trim();
+        previewCtx.textContent = `at ${mo || "—"} months · ${rate || "—"}% nominal`;
+      }
+    }
+  }
 };
 new MutationObserver(syncPreview).observe(document.getElementById("sg-fig") as HTMLElement, { childList: true, subtree: true, characterData: true });
 new MutationObserver(syncPreview).observe(document.getElementById("sg-lbl") as HTMLElement, { childList: true, subtree: true, characterData: true });
