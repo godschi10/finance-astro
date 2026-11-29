@@ -37,10 +37,16 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <button type="button" class="fx-step active" data-sg-mode="target" aria-pressed="true">Monthly needed</button>
   <button type="button" class="fx-step" data-sg-mode="time" aria-pressed="false">Time to goal</button>
 </div>
+<div class="sg-preview" aria-label="Current answer preview">
+  <span class="sg-preview-lbl" id="sg-preview-lbl">Save monthly</span>
+  <strong class="sg-preview-fig" id="sg-preview-fig">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</strong>
+  <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
+</div>
+<p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <div class="tgrid c3">
 
-<div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value="5000000" inputmode="decimal"></span></div>
-<div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value="500000" inputmode="decimal"></span></div>
+<div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
+<div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value={n(500000)} inputmode="decimal"></span></div>
 <div class="field"><label for="sg-rate">Annual rate % (nominal)</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">A nominal annual rate, compounded monthly: so 15% nominal earns more than 15% over a year once compounding is counted. The receipt shows both figures.</p></div>
 <div class="field"><label for="sg-mo">Months</label><input id="sg-mo" type="number" min="1" max="600" step="1" value="24" inputmode="numeric"></div>
 <div class="field" data-cur="NGN" hidden><label for="sg-sav">I can save ₦/month</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-sav" type="text" value="" inputmode="decimal"></span><p class="hint">The monthly amount you can actually commit: the calculator answers how long it takes.</p></div>
@@ -61,7 +67,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <button type="button" class="fx-chip" data-sg-rate="12" aria-pressed="false">12%</button>
 <button type="button" class="fx-chip" data-sg-rate="15" aria-pressed="false">15%</button>
 </div>
-<div class="receipt">
+<div class="receipt" id="sg-receipt">
 <p class="receipt-lbl" id="sg-lbl">Save monthly</p>
 <p class="receipt-fig" id="sg-fig" aria-live="polite">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</p>
 <p class="receipt-sub" id="sg-sub">Total ₦{n(seed.total)} · interest ₦{n(seed.interest)}</p>
@@ -100,6 +106,14 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 </tbody>
 </table></div>
 </ToolShell>
+<style>
+.sg-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.sg-preview-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.sg-preview-fig{font-size:1.08rem;font-weight:800;color:var(--gold-b);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold-b);font-size:12px;font-weight:700}
+.sg-legend{margin:0 0 10px}
+@media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
+</style>
 <script>
 import { savingsCalculate, savingsSchedule, savingsMonthsToGoal, compoundGrowth } from "../../lib/savings";
 import { formatGrouped } from "../../lib/format";
@@ -393,4 +407,17 @@ for (const b of RATE_CHIPS) {
 smartFields.register(TOOL_FIELDS["savings-goal-calculator"]);
 sfBind("savings-goal-calculator", gv);
 render();
+/* A1 E1 ; keep the first-use answer strip in step with every render path
+   (target/time, blank, out-of-range, goal reached) without duplicating the
+   render logic. The receipt remains the detailed, live-announced surface. */
+const previewFig = document.getElementById("sg-preview-fig");
+const previewLbl = document.getElementById("sg-preview-lbl");
+const syncPreview = (): void => {
+  if (!previewFig || !previewLbl) return;
+  previewLbl.textContent = t("sg-lbl").textContent;
+  previewFig.textContent = t("sg-fig").textContent;
+};
+new MutationObserver(syncPreview).observe(document.getElementById("sg-fig") as HTMLElement, { childList: true, subtree: true, characterData: true });
+new MutationObserver(syncPreview).observe(document.getElementById("sg-lbl") as HTMLElement, { childList: true, subtree: true, characterData: true });
+syncPreview();
 </script>

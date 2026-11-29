@@ -1,3 +1,14 @@
+## [0.7.144] - 2026-11-28: Savings-goal E1, first-use flow
+
+A1 found 2 MEDIUM, 1 LOW.
+
+- **F1:** first figure was at y1092 below the 844px fold; editing Target updated the receipt off-screen. Added a compact answer strip above the fields — **“Save monthly ₦155,690 · See breakdown”** — wired to the same render via MutationObserver; a Target edit now changes it to ₦335,623 at y509 with scrollY 0.
+- **F2:** four Sample pills had no explanation before the form. Added **“Sample means our worked example, not your numbers: type over any value to replace it.”** before Target.
+- **F3:** cold Target/Have now values now render grouped (`5,000,000` / `500,000`) like the receipt.
+- Full receipt keeps its id `sg-receipt`; “See breakdown” jumps to it. The preview is not a live region (the receipt remains the announced figure).
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.143] - 2026-11-27: Salary-tax A40 safety, no automatic salary URL
 
 The final safety probe found typing a salary rewrote the address bar and browser history with the full receipt, even with Remember off. It was local-only (no network/POST), but it contradicted the "not kept between visits" copy on a shared device.
