@@ -44,6 +44,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
+<p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
@@ -118,6 +119,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
 .sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold-b);font-size:12px;font-weight:700}
 .sg-legend{margin:0 0 10px}
+.sg-guide{margin:0 0 10px;color:var(--text-dim)}
 .receipt-dim{color:var(--text-dim);font-weight:400}
 @media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
 </style>
@@ -180,6 +182,30 @@ function paintBreakdown(ids: string[], saved: number, monthly: number, months: n
     ? ""
     : `Rounded to the nearest naira; the rows add to ${nn(saved + deposits + interest)}, ${nn(diffAbs)} ${diff > 0 ? "above" : "below"} the ${nn(total)} total.`;
 }
+/* A5 E5 ; the blank state has to teach, not only withhold. These are the
+   visible field labels, in form order; Time mode swaps Months for the
+   monthly saving field. */
+function missingFields(): string[] {
+  const out: string[] = [];
+  if (!g("sg-target").value.trim()) out.push("Target");
+  if (!g("sg-cur").value.trim()) out.push("Have now");
+  if (!g("sg-rate").value.trim()) out.push("Annual rate");
+  if (sgMode === "target") {
+    if (!g("sg-mo").value.trim()) out.push("Months");
+  } else if (!g("sg-sav").value.trim()) {
+    out.push("Monthly saving");
+  }
+  return out;
+}
+function syncGuide(): void {
+  const guide = document.getElementById("sg-guide");
+  if (!guide) return;
+  const missing = missingFields();
+  guide.hidden = missing.length === 0;
+  guide.textContent = missing.length
+    ? `Enter your numbers; no figure is shown until they are all known. Still needed: ${missing.join(", ")}.`
+    : "";
+}
 /* U5 (audit-tail item 2, transferred to this leg) ; the post-goal projection
    painter. Shown ONLY when the goal is genuinely reached, and the figure is
    the engine's own compoundGrowth(cur, 0, rate, 12) ; the existing rate
@@ -205,6 +231,7 @@ function render() {
      path; only a genuinely reached goal fills it (below). */
   paintPostGoal(false, 0, 0);
   clearBreakdown();
+  syncGuide();
   /* P2-1 ; effective yield first: a pure function of the rate field, so it is
      never withheld by a missing TARGET or DEADLINE (only by a missing rate,
      which is the honest dependency). Going through sfFig rather than a bare
@@ -465,6 +492,20 @@ for (const b of RATE_CHIPS) {
 smartFields.register(TOOL_FIELDS["savings-goal-calculator"]);
 sfBind("savings-goal-calculator", gv);
 render();
+/* A5 E5 ; Clear examples is below the receipt. Return the visitor to the
+   first still-empty field rather than leaving them at the bottom of a blank
+   page. requestAnimationFrame lets the clear handler finish first. */
+document.querySelector<HTMLButtonElement>("[data-sf-clear]")?.addEventListener("click", () => {
+  requestAnimationFrame(() => {
+    const firstEmpty = ["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"]
+      .map((id) => g(id))
+      .find((el) => !(el.closest(".field") as HTMLElement | null)?.hidden && !el.value.trim());
+    if (firstEmpty) {
+      firstEmpty.scrollIntoView({ block: "center", behavior: "auto" });
+      firstEmpty.focus({ preventScroll: true });
+    }
+  });
+});
 /* A1 E1 ; keep the first-use answer strip in step with every render path
    (target/time, blank, out-of-range, goal reached) without duplicating the
    render logic. The receipt remains the detailed, live-announced surface. */
@@ -474,9 +515,19 @@ const previewCtx = document.getElementById("sg-preview-ctx");
 const syncPreview = (): void => {
   if (!previewFig || !previewLbl) return;
   previewLbl.textContent = t("sg-lbl").textContent;
-  previewFig.textContent = t("sg-fig").textContent;
+  const figTxt = (t("sg-fig").textContent || "").trim();
+  const missing = missingFields();
+  const prompt: Record<string, string> = {
+    Target: "a target",
+    "Have now": "what you have saved",
+    "Annual rate": "an annual rate",
+    Months: "months",
+    "Monthly saving": "a monthly saving",
+  };
+  previewFig.textContent = figTxt === "–" && missing.length
+    ? `Enter ${prompt[missing[0]] || missing[0]}`
+    : figTxt;
   if (previewCtx) {
-    const figTxt = (t("sg-fig").textContent || "").trim();
     const hasFigure = /\d/.test(figTxt);
     previewCtx.hidden = !hasFigure;
     if (hasFigure) {
@@ -489,6 +540,14 @@ const syncPreview = (): void => {
         previewCtx.textContent = `at ${mo || "—"} months · ${rate || "—"}% nominal`;
       }
     }
+  }
+  const legend = document.querySelector(".sg-legend") as HTMLElement | null;
+  if (legend) {
+    const samples = [...document.querySelectorAll<HTMLElement>(".sd")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden" && r.width > 1 && r.height > 1;
+    });
+    legend.hidden = samples.length === 0;
   }
 };
 new MutationObserver(syncPreview).observe(document.getElementById("sg-fig") as HTMLElement, { childList: true, subtree: true, characterData: true });

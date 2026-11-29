@@ -1,3 +1,15 @@
+## [0.7.148] - 2026-11-28: Savings-goal E5, blank-to-first-figure guidance
+
+A5 found 1 HIGH, 2 MEDIUM, 1 LOW.
+
+- **H1:** partial fills showed `–` with no remaining-fields guidance. Added a live `sg-guide` above the fields: “Enter your numbers; no figure is shown until they are all known. Still needed: Target, Have now, Annual rate, Months.” It updates field-by-field and hides when all four are known.
+- **M1:** Clear examples now scrolls/focuses the first empty field (Target in the blank state) instead of leaving the visitor at the bottom of the page.
+- **M2:** the Sample legend hides when there are no visible Sample badges (blank/typed states) and returns on Reset.
+- **L1:** the preview now says “Enter a target” / “Enter what you have saved” / “Enter an annual rate” / “Enter months” instead of a bare dash.
+- Time mode’s missing-field list names “Monthly saving”, not the hidden Months field.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.147] - 2026-11-28: Savings-goal E4, error-state guardrails
 
 A4 found 2 HIGH, 1 LOW.
