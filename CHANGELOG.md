@@ -1,3 +1,15 @@
+## [0.7.146] - 2026-11-28: Savings-goal E3, receipt reconciliation
+
+A3 found 2 HIGH, 1 MEDIUM, 1 LOW.
+
+- **H1:** receipt had total and interest but no starting balance or deposit line. Added **Monthly saving**, **Already saved**, **Your deposits (N months)**, **Interest earned**, **Total at deadline**; the seed rows add to ₦5,000,002 and the receipt now states the ₦2 rounding difference against the ₦5,000,000 total.
+- **H2:** Time-to-goal now shows the visitor's actual **₦100,000/month** saving and prices the real path: 35 months, deposits ₦3,500,000, interest ₦1,129,405, projected total ₦5,129,405. The year table uses `compoundSchedule` with the same saving, not the level payment for the target.
+- **M1:** “Annuity-solved” replaced with **“Monthly saving with compound interest”**; the summary no longer repeats total/interest above the rows.
+- **L1:** zero-rate footnote is now “A 0% rate adds no interest…” instead of claiming it earns more.
+- Error paths clear all derived rows before rendering, so no stale figure survives a blank or invalid field.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.145] - 2026-11-28: Savings-goal E2, field comprehension
 
 A2 found 1 HIGH, 2 MEDIUM, 1 LOW.

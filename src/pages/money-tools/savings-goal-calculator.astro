@@ -18,7 +18,7 @@ const seed = savingsCalculate(5000000, 500000, 0.15, 24, "monthly");
 const rows = savingsSchedule(5000000, 500000, 0.15, 24, "monthly");
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ---
-<ToolShell title="Savings Goal Calculator, Monthly Target - GWill Finance" description="What must you save monthly to hit your target? Exact monthly figure plus a year-by-year path from where you stand." slug="savings-goal-calculator" tool="Savings Goal Calculator" lede="Name the target and the deadline: the calculator names the monthly price. Already there? It tells you straight." verified="Annuity-solved monthly · monthly compounding default" faqs={[
+<ToolShell title="Savings Goal Calculator, Monthly Target - GWill Finance" description="What must you save monthly to hit your target? Exact monthly figure plus a year-by-year path from where you stand." slug="savings-goal-calculator" tool="Savings Goal Calculator" lede="Name the target and the deadline: the calculator names the monthly price. Already there? It tells you straight." verified="Monthly saving · monthly compounding" faqs={[
   { q: "What if I already passed the target?", a: "Monthly drops to zero and the receipt says the goal is reached. Protect the win: move the surplus to the next goal." },
   { q: "Does a higher rate really change the monthly?", a: "Dramatically over long deadlines. Compare 0% vs 15% above: the interest pays part of your goal for you." },
   { q: "Is the rate I type nominal or effective?", a: "Nominal, compounded monthly: the receipt states both. We divide the annual rate by 12 and compound monthly, so a typed 15% actually returns 16.08% over a full year once compounding is counted. The effective annual yield row shows that figure, and it is the one to compare against what a provider advertises." },
@@ -71,11 +71,15 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="receipt" id="sg-receipt">
 <p class="receipt-lbl" id="sg-lbl">Save monthly</p>
 <p class="receipt-fig" id="sg-fig" aria-live="polite">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</p>
-<p class="receipt-sub" id="sg-sub">Total ₦{n(seed.total)} · interest ₦{n(seed.interest)}</p>
+<p class="receipt-sub" id="sg-sub">Over 24 months · monthly compounding</p>
 <div class="receipt-div" aria-hidden="true"></div>
-<div class="receipt-row"><span>Total at deadline</span><b id="sg-tot">₦{n(seed.total)}</b></div>
+<div class="receipt-row"><span>Monthly saving</span><b id="sg-monthly">₦{n(seed.monthly)}</b></div>
+<div class="receipt-row"><span>Already saved</span><b id="sg-principal">₦{n(500000)}</b></div>
+<div class="receipt-row"><span>Your deposits <span class="receipt-dim" id="sg-dep-lbl">(24 months)</span></span><b id="sg-dep">₦{n(seed.monthly * 24)}</b></div>
 <div class="receipt-row"><span>Interest earned</span><b id="sg-int">₦{n(seed.interest)}</b></div>
+<div class="receipt-row"><span>Total at deadline</span><b id="sg-tot">₦{n(seed.total)}</b></div>
 <div class="receipt-row"><span>Effective annual yield</span><b id="sg-eff">{effFrom(15).toFixed(2)}%</b></div>
+<p class="receipt-foot" id="sg-round" hidden></p>
 <!-- U5 (audit-tail item 2, transferred to this leg by the manager) ; the
      post-goal projection. ONE labelled row, shown ONLY when the goal is
      already reached: "If it just sits there at this rate → in 12 months".
@@ -86,7 +90,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
      so a goal nobody reached never earns a projection. -->
 <div class="receipt-row" id="sg-postgoal-row" hidden><span>If it just sits there at this rate → in 12 months</span><b id="sg-postgoal">–</b></div>
 <p class="receipt-note" id="sg-warn" hidden aria-live="polite"></p>
-<p class="receipt-foot">Annuity-solved · monthly compounding</p>
+<p class="receipt-foot">Monthly saving with compound interest</p>
 <!-- CALC-9 (v0.7.47): savingsCalculate() is an ordinary annuity, so every deposit
      is priced at the END of its month. A salary-day deposit lands at the START and
      the answer differs materially (on the audit's own figures ₦100,000 + ₦50,000 a
@@ -114,10 +118,11 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
 .sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold-b);font-size:12px;font-weight:700}
 .sg-legend{margin:0 0 10px}
+.receipt-dim{color:var(--text-dim);font-weight:400}
 @media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
 </style>
 <script>
-import { savingsCalculate, savingsSchedule, savingsMonthsToGoal, compoundGrowth } from "../../lib/savings";
+import { savingsCalculate, savingsSchedule, savingsMonthsToGoal, compoundGrowth, compoundSchedule } from "../../lib/savings";
 import { formatGrouped } from "../../lib/format";
 import { pm, pmBlank } from "../../scripts/pm";
 import smartFields from "../../scripts/smart-fields";
@@ -150,6 +155,30 @@ const ym = (m: number): string => {
   const ms = `${r} month${r === 1 ? "" : "s"}`;
   return y === 0 ? ms : r === 0 ? ys : `${ys} ${ms}`;
 };
+/* A3 E3 ; the receipt now has to add up. Clear every derived row first so an
+   error path can never leave a stale "Yours" figure from the previous plan,
+   then fill the reconciliation rows on success. The components are the same
+   values the engine already used: starting balance, monthly amount, deposits,
+   interest, and the total. */
+function clearBreakdown(): void {
+  for (const id of ["sg-monthly", "sg-principal", "sg-dep", "sg-int", "sg-tot"]) sfFig(t(id), [], "–");
+  t("sg-round").hidden = true;
+  t("sg-round").textContent = "";
+}
+function paintBreakdown(ids: string[], saved: number, monthly: number, months: number, deposits: number, interest: number, total: number): void {
+  sfFig(t("sg-monthly"), ids, nn(monthly));
+  sfFig(t("sg-principal"), ids, nn(saved));
+  sfFig(t("sg-dep"), ids, nn(deposits));
+  sfFig(t("sg-int"), ids, nn(interest));
+  sfFig(t("sg-tot"), ids, nn(total));
+  t("sg-dep-lbl").textContent = `(${months} month${months === 1 ? "" : "s"})`;
+  const diff = saved + deposits + interest - total;
+  const diffAbs = Math.abs(diff);
+  t("sg-round").hidden = diffAbs < 0.5;
+  t("sg-round").textContent = t("sg-round").hidden
+    ? ""
+    : `Rounded to the nearest naira; the rows add to ${nn(saved + deposits + interest)}, ${nn(diffAbs)} ${diff > 0 ? "above" : "below"} the ${nn(total)} total.`;
+}
 /* U5 (audit-tail item 2, transferred to this leg) ; the post-goal projection
    painter. Shown ONLY when the goal is genuinely reached, and the figure is
    the engine's own compoundGrowth(cur, 0, rate, 12) ; the existing rate
@@ -174,6 +203,7 @@ function render() {
   /* U5 ; the post-goal projection row resets to its withheld state on EVERY
      path; only a genuinely reached goal fills it (below). */
   paintPostGoal(false, 0, 0);
+  clearBreakdown();
   /* P2-1 ; effective yield first: a pure function of the rate field, so it is
      never withheld by a missing TARGET or DEADLINE (only by a missing rate,
      which is the honest dependency). Going through sfFig rather than a bare
@@ -183,6 +213,11 @@ function render() {
      row carries the same Example/Yours grammar as Total and Interest instead of
      being the one bare number on the panel. */
   const ratePct = Math.max(0, pm(g("sg-rate").value) || 0);
+  /* A3 E3 ; the generic nominal/effective footnote is false at 0%. Keep the
+     explanation for an actual rate; state the no-interest case plainly. */
+  t("sg-effnote").innerHTML = ratePct <= 0
+    ? "A <strong>0%</strong> rate adds no interest: the monthly figure is simply the gap spread across the months. Set a rate above 0% to see compounding."
+    : "Your rate is a <strong>nominal</strong> annual figure compounded monthly, so it earns more than the number you typed once a year of compounding is counted. The effective annual yield above is what one full year actually returns at that rate: the honest figure to compare against a provider's advertised yield.";
   /* A30 (v0.7.93): the yield goes through formatGrouped like every other
      figure on this receipt, so the >=1e21 e-notation guard applies here too
      (rate 99999 printed "1.294016159715512e+25%"); below the break
@@ -273,6 +308,7 @@ const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, 
       t("sg-sub").textContent = `You hold ${nn(cur)} against a ${nn(target)} goal: nothing left to save into it.`;
       t("sg-tot").textContent = nn(cur);
       t("sg-int").textContent = nn(0);
+      paintBreakdown(["sg-target", "sg-cur", "sg-rate", "sg-sav"], cur, 0, 0, 0, 0, cur);
       /* U5 ; the time mode's zero crossing is the same reached state in other
          words (the line above just printed "0 months ; goal reached"), so the
          row appears here too, on the engine's own continuation. */
@@ -283,9 +319,12 @@ const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, 
     const moRcapped = moR > 1200;
     if (moRcapped) moR = 1200;
     const rCapSfx = moRcapped ? " Horizon capped at 100 years: figures price the cap, not the entry." : "";
-    const sched = savingsSchedule(target, cur, rate, moR, "monthly");
+    /* A3 E3 ; time mode must price the visitor's ACTUAL monthly saving, not
+       the level payment that would hit the target in exactly moR months. */
+    const cg = compoundGrowth(cur, sav, rate, moR, "monthly");
+    const sched = compoundSchedule(cur, sav, rate, moR, "monthly");
     const schedBad = !sched.every((row) => Number.isFinite(row.balance) && Number.isFinite(row.deposited) && Number.isFinite(row.interest));
-    if (!sched.length || schedBad) {
+    if (!sched.length || schedBad || !Number.isFinite(cg.future) || !Number.isFinite(cg.interest)) {
       warn.hidden = false;
       warn.textContent = "Out of range: that goal and rate are beyond what this plan can price." + negSfx + rCapSfx + hugeSfx;
       t("sg-fig").textContent = "Out of range";
@@ -299,9 +338,8 @@ const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, 
     warn.hidden = !(neg || moRcapped || huge);
     warn.textContent = (negSfx + rCapSfx + hugeSfx).trim();
     sfFig(t("sg-fig"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `${moR} months`);
-    sfFig(t("sg-sub"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `${ym(moR)} · total ${nn(last.balance)} · interest ${nn(last.interest)}`);
-    sfFig(t("sg-tot"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], nn(last.balance));
-    sfFig(t("sg-int"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], nn(last.interest));
+    sfFig(t("sg-sub"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `Saving ${nn(sav)}/month · ${ym(moR)} to goal`);
+    paintBreakdown(["sg-target", "sg-cur", "sg-rate", "sg-sav"], cur, sav, moR, sav * moR, cg.interest, cg.future);
     tb.innerHTML = "";
     for (const row of sched) {
       const tr = document.createElement("tr");
@@ -350,9 +388,12 @@ const capSfx = moCapped ? " Horizon capped at 100 years: figures price the cap, 
      reached (the engine's own goal_reached field), and nowhere else: every
      other path above returns through the reset at render()'s head. */
   paintPostGoal(r.goal_reached, cur, rate);
-  sfFig(t("sg-sub"), ALL, `Total ${nn(r.total)} · interest ${nn(r.interest)}`);
-  sfFig(t("sg-tot"), ALL, nn(r.total));
-  sfFig(t("sg-int"), ALL, nn(r.interest));
+  sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`);
+  /* A3 E3 ; the headline monthly figure is rounded before display, so the
+     deposit row uses that same rounded amount and the note explains the small
+     difference from the engine's unrounded total. */
+  const monthlyShown = Math.round(r.monthly);
+  paintBreakdown(ALL, cur, monthlyShown, mo, monthlyShown * mo, r.interest, r.total);
   tb.innerHTML = "";
   for (const row of sched) {
     const tr = document.createElement("tr");
