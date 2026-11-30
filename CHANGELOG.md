@@ -1,3 +1,16 @@
+## [0.7.151] - 2026-11-28: Savings-goal E9, first-use jargon
+
+A9 found 1 HIGH, 3 MEDIUM, 1 LOW.
+
+- **H1:** hero badge now reads “Interest on interest · added monthly”; receipt method line now reads “Monthly saving · interest earned on interest”. The first visible “compound interest” is the article sentence that defines it in the same line (page-y 3480; gap 0).
+- **M1:** preview context says “15% quoted annual rate” instead of “15% nominal” above the fold; the precise nominal/effective pair stays on the receipt.
+- **M2:** rate hint now glosses “effective yield — what one full year actually returns” at its first occurrence (y1014).
+- **M3:** copy glosses “fixed deposit (money locked for a set term)” and “money-market fund (money pooled for short-term lending)” at first use.
+- **L1:** cap rail says “This plan is capped at 100 years…” instead of “Horizon capped…”.
+- E8 regression re-proved: trust pills, comparator link, no unsourced 10–15%, verified FAQ figures.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.150] - 2026-11-28: Savings-goal E8, trust and ownership
 
 A8 found 1 HIGH, 2 MEDIUM, 1 LOW.
