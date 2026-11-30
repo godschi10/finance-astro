@@ -1,3 +1,14 @@
+## [0.7.152] - 2026-11-28: Savings-goal E10, worked-example teaching
+
+A10 found 2 HIGH, 1 MEDIUM.
+
+- **H1:** article now says “In our worked example, a ₦5,000,000 goal…” — the same target as the seed. New `scripts/check-savings-teaching.mjs` gate pins the seed target and the article number (now 8/8 check gates).
+- **H2:** added a live last-change line under the preview. Target ₦5,000,000 → ₦6,000,000 prints “Target ₦6,000,000: monthly saving up ₦35,987 to ₦191,677.” Already-saved edit prints the mirrored down line; deltas use the rounded displayed values. It hides on Clear, Reset, invalid/out-of-range values, mode changes and history repaints.
+- **M1:** partial ownership now reads “Partly yours: 1 field yours; 3 still our worked example.”; full typed state remains Yours; seed remains Example.
+- Verified local: seed pill Example/no delta line; target edit partial + up ₦35,987; have edit down ₦24,244; Reset restores Example/no line; invalid 99999% hides both; 0 page errors. E9 plain-language regression held.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.151] - 2026-11-28: Savings-goal E9, first-use jargon
 
 A9 found 1 HIGH, 3 MEDIUM, 1 LOW.

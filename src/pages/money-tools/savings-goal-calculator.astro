@@ -25,7 +25,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ]}
 
   badge="Interest on interest · added monthly",
-  copy={[["p", "The amount you need each month is not simply the gap divided by the months. Your existing savings grow with interest, and each new deposit earns interest too. This calculator solves that properly, subtracting the growth of what you already have, then spreading the rest across your timeline. The result is the honest monthly figure, not a rough guess."],["p", "Compound interest is interest earned on your interest. When your savings earn interest that stays in the account, next month you earn interest on the original amount plus the interest from the month before, so your balance accelerates over time. That acceleration is what lets a small monthly saving become a large one, and it is why starting early matters so much."],["p", "Pick the annual rate your provider actually quotes for where the money will sit, a savings account, fixed deposit (money locked for a set term) or money-market fund (money pooled for short-term lending). A higher assumed rate is not guaranteed; a lower one makes the plan more conservative. The 4–15% quick picks below are shortcuts, not current market quotes. Check today's actual rates with the linked savings rate comparator before you decide."],["p", "Type that actual figure into the rate field and the monthly amount updates. If you have no quote yet, try the chips as a range of scenarios rather than a prediction: they show what the same goal costs at different rates, and the receipt states the rate behind every figure."],["p", "Your ₦2,000,000 goal set today will cost more in three years because of inflation. Saving toward today's price can leave you short. Use our inflation-adjusted savings calculator to see what you really need to save, or our naira value calculator to see how much the naira in your pocket is worth in five years."],["p", "The months control lets you price a specific deadline, a school-fee term, a project launch, a rent renewal. Adding a few months at a high interest rate can lower your monthly figure noticeably, because every extra month of compounding does real work. Run the same goal at 24 months and at 28 months to feel the difference."],["p", "One compounding mode only, and it is monthly: the annual rate you type is converted to its monthly equivalent and applied to your whole balance every month. There is no frequency selector on this calculator: the rate field and the months field are the two controls that move the answer."],["h2", "Savings goal questions"],["h3", "Does this include compound interest?"],["p", "Yes, interest is compounded monthly on your whole balance, including the interest you have already earned."],["h3", "What if I already hit my target amount?"],["p", "If what you have already saved meets or passes your goal, the monthly amount shows ₦0, you are already there."],["h3", "Can I change the timeline?"],["p", "Yes: the Months field is the timeline. Set how many months you have left to your deadline and the calculator re-solves the monthly amount up or down automatically. This calculator works in months, not years."]]},
+  copy={[["p", "The amount you need each month is not simply the gap divided by the months. Your existing savings grow with interest, and each new deposit earns interest too. This calculator solves that properly, subtracting the growth of what you already have, then spreading the rest across your timeline. The result is the honest monthly figure, not a rough guess."],["p", "Compound interest is interest earned on your interest. When your savings earn interest that stays in the account, next month you earn interest on the original amount plus the interest from the month before, so your balance accelerates over time. That acceleration is what lets a small monthly saving become a large one, and it is why starting early matters so much."],["p", "Pick the annual rate your provider actually quotes for where the money will sit, a savings account, fixed deposit (money locked for a set term) or money-market fund (money pooled for short-term lending). A higher assumed rate is not guaranteed; a lower one makes the plan more conservative. The 4–15% quick picks below are shortcuts, not current market quotes. Check today's actual rates with the linked savings rate comparator before you decide."],["p", "Type that actual figure into the rate field and the monthly amount updates. If you have no quote yet, try the chips as a range of scenarios rather than a prediction: they show what the same goal costs at different rates, and the receipt states the rate behind every figure."],["p", "In our worked example, a ₦5,000,000 goal set today will cost more in three years because of inflation. Saving toward today's price can leave you short. Use our inflation-adjusted savings calculator to see what you really need to save, or our naira value calculator to see how much the naira in your pocket is worth in five years."],["p", "The months control lets you price a specific deadline, a school-fee term, a project launch, a rent renewal. Adding a few months at a high interest rate can lower your monthly figure noticeably, because every extra month of compounding does real work. Run the same goal at 24 months and at 28 months to feel the difference."],["p", "One compounding mode only, and it is monthly: the annual rate you type is converted to its monthly equivalent and applied to your whole balance every month. There is no frequency selector on this calculator: the rate field and the months field are the two controls that move the answer."],["h2", "Savings goal questions"],["h3", "Does this include compound interest?"],["p", "Yes, interest is compounded monthly on your whole balance, including the interest you have already earned."],["h3", "What if I already hit my target amount?"],["p", "If what you have already saved meets or passes your goal, the monthly amount shows ₦0, you are already there."],["h3", "Can I change the timeline?"],["p", "Yes: the Months field is the timeline. Set how many months you have left to your deadline and the calculator re-solves the monthly amount up or down automatically. This calculator works in months, not years."]]},
   disclaimer="This calculator is for informational guidance only and is not financial or investment advice. Rates are not guaranteed, confirm your plan with a licensed financial adviser.">
 <div class="fx-card">
 <p class="echo" data-sf-card hidden>Nothing here is filled in for you. Enter your numbers and the receipt waits.</p>
@@ -44,6 +44,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <span class="sg-preview-ctx" id="sg-preview-ctx">at 24 months · 15% quoted annual rate</span>
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
+<p class="sg-last-change" id="sg-last-change" hidden></p>
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
 <div class="tgrid c3">
@@ -124,6 +125,9 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-guide{margin:0 0 10px;color:var(--text-dim)}
 .sg-rate-check{margin-top:6px;font-size:12px;color:var(--text-dim)}
 .sg-rate-check a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-b);font-weight:700}
+.sg-last-change{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--gold-b);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.55;color:var(--text)}
+.sg-last-change[hidden]{display:none!important}
+.trust-badge.is-partial{white-space:normal;text-transform:none;letter-spacing:.01em;line-height:1.35;max-width:210px;text-align:left;font-size:9px}
 .fx-chips[aria-label="Annual rate quick picks"]{align-items:center}
 .fx-chips[aria-label="Annual rate quick picks"] .hint{flex-basis:100%;margin:0 0 2px}
 .fx-chips[aria-label="Annual rate quick picks"] .fx-chip{flex:1 1 44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 2px}
@@ -457,6 +461,77 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
 }
   sfEmpty(sfIsEmpty("savings-goal-calculator", gv));
 ["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"].forEach((id) => g(id).addEventListener("input", render));
+/* E10 H2/M1 ; the worked-example teacher. A cold-load seed snapshot is taken
+   after the first render; the next real field edit prints the edited field and
+   the direction the answer moved. Invalid, Clear, Reset and history repaints
+   hide it. The previous outcome is the actual pre-edit render, never a cached
+   string. */
+type SgOutcome = { mode: "target" | "time"; value: number };
+let sgLast: SgOutcome | null = null;
+let sgBlocked = false;
+const sgLcBox = document.getElementById("sg-last-change") as HTMLElement | null;
+function readOutcome(): SgOutcome | null {
+  const target = pm(g("sg-target").value);
+  const cur = pm(g("sg-cur").value);
+  const ratePct = pm(g("sg-rate").value);
+  if (!g("sg-target").value.trim() || !g("sg-cur").value.trim() || !g("sg-rate").value.trim()) return null;
+  if (!Number.isFinite(target) || !Number.isFinite(cur) || !Number.isFinite(ratePct)) return null;
+  if (target <= 0 || ratePct < 0 || ratePct > 100) return null;
+  if (sgMode === "target") {
+    const mo = pm(g("sg-mo").value);
+    if (!g("sg-mo").value.trim() || !Number.isFinite(mo) || mo <= 0) return null;
+    const v = savingsCalculate(Math.max(0, target), Math.max(0, cur), Math.max(0, ratePct) / 100, mo, "monthly").monthly;
+    return Number.isFinite(v) ? { mode: "target", value: v } : null;
+  }
+  const sav = pm(g("sg-sav").value);
+  if (!g("sg-sav").value.trim() || !Number.isFinite(sav) || sav <= 0) return null;
+  const v = savingsMonthsToGoal(Math.max(0, target), Math.max(0, cur), Math.max(0, ratePct) / 100, sav, "monthly");
+  return Number.isFinite(v) ? { mode: "time", value: v } : null;
+}
+function hideSgChange(): void {
+  if (!sgLcBox) return;
+  sgLcBox.hidden = true;
+  sgLcBox.textContent = "";
+}
+function paintSgChange(id: string, prev: SgOutcome, curr: SgOutcome): void {
+  if (!sgLcBox || prev.mode !== curr.mode) { hideSgChange(); return; }
+  const names: Record<string, string> = { "sg-target": "Target", "sg-cur": "Already saved", "sg-rate": "Annual rate", "sg-mo": "Months", "sg-sav": "Monthly saving" };
+  const name = names[id] || "Field";
+  let line = "";
+  if (curr.mode === "target") {
+    const v = id === "sg-target" ? nn(pm(g("sg-target").value)) : id === "sg-cur" ? nn(pm(g("sg-cur").value)) : id === "sg-rate" ? `${g("sg-rate").value}%` : `${g("sg-mo").value} months`;
+    const cv = Math.round(curr.value), pv = Math.round(prev.value);
+    const diff = cv - pv;
+    line = diff === 0
+      ? `${name} ${v}: monthly saving unchanged at ${nn(cv)}.`
+      : `${name} ${v}: monthly saving ${diff > 0 ? "up" : "down"} ${nn(Math.abs(diff))} to ${nn(cv)}.`;
+  } else {
+    const v = id === "sg-sav" ? nn(pm(g("sg-sav").value)) : id === "sg-target" ? nn(pm(g("sg-target").value)) : id === "sg-cur" ? nn(pm(g("sg-cur").value)) : `${g("sg-rate").value}%`;
+    const diff = curr.value - prev.value;
+    line = diff === 0 || Math.abs(diff) < 0.5
+      ? `${name} ${v}: time to goal unchanged at ${curr.value} months.`
+      : `${name} ${v}: time to goal ${diff > 0 ? "up" : "down"} ${Math.abs(diff)} month${Math.abs(diff) === 1 ? "" : "s"} to ${curr.value} months.`;
+  }
+  sgLcBox.textContent = line.trim();
+  sgLcBox.hidden = false;
+}
+document.addEventListener("click", (e) => {
+  const el = e.target as HTMLElement | null;
+  if (!el || !el.closest || !el.closest("[data-sf-clear],[data-sf-reset]")) return;
+  sgBlocked = true;
+  sgLast = null;
+  hideSgChange();
+  setTimeout(() => { sgBlocked = false; }, 50);
+}, true);
+["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"].forEach((id) =>
+  g(id).addEventListener("input", (e) => {
+    if (sgBlocked || (window as any).__sfHistoryRepaint) { hideSgChange(); sgLast = null; return; }
+    const curr = readOutcome();
+    if (!curr || !sgLast || curr.mode !== sgLast.mode) { hideSgChange(); sgLast = curr; return; }
+    paintSgChange(id, sgLast, curr);
+    sgLast = curr;
+    setTimeout(syncPreview, 0);
+  }));
 /* ── P2-5 ; THE SEGMENTED CONTROL ─────────────────────────────────────────
    Buttons, not radio inputs, deliberately: the mode is a VIEW of the same
    goal, not a number. Reset restores the calculator's delivered NUMBERS
@@ -481,6 +556,8 @@ function setSgMode(m: "target" | "time"): void {
   moField.hidden = m === "time";
   savField.hidden = m === "target";
   render();
+  hideSgChange();
+  sgLast = readOutcome();
 }
 sgModeBtns.forEach((b) => b.addEventListener("click", () => setSgMode(b.dataset.sgMode as "target" | "time")));
 /* Rate quick-pick chips (S5 item 1) ; the same component compound-interest
@@ -544,11 +621,24 @@ const syncPreview = (): void => {
   const deps = sgMode === "time"
     ? ["sg-target", "sg-cur", "sg-rate", "sg-sav"]
     : ["sg-target", "sg-cur", "sg-rate", "sg-mo"];
-  let kind: "example" | "last-used" | "user" | "computed" = "computed";
-  if (deps.some((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-sd"))) kind = "example";
-  else if (deps.some((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-r"))) kind = "last-used";
-  else if (deps.every((id) => (document.getElementById(id) as HTMLInputElement | null)?.value.trim())) kind = "user";
-  const label: Record<typeof kind, string> = { example: "Example", "last-used": "Last used", user: "Yours", computed: "Computed" };
+  const sampleCount = deps.filter((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-sd")).length;
+  const lastUsed = deps.some((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-r"));
+  const typedCount = deps.filter((id) => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    return !el?.closest(".field")?.hasAttribute("data-sd") && (el?.value || "").trim() !== "";
+  }).length;
+  let kind: "example" | "last-used" | "user" | "computed" | "partial" = "computed";
+  if (sampleCount === deps.length) kind = "example";
+  else if (sampleCount > 0) kind = "partial";
+  else if (lastUsed) kind = "last-used";
+  else if (typedCount === deps.length) kind = "user";
+  const label: Record<typeof kind, string> = {
+    example: "Example",
+    "last-used": "Last used",
+    user: "Yours",
+    computed: "Computed",
+    partial: `Partly yours: ${typedCount} field${typedCount === 1 ? "" : "s"} yours; ${sampleCount} still our worked example.`,
+  };
   const pills: HTMLElement[] = [
     ...document.querySelectorAll<HTMLElement>("#sg-receipt .trust-badge[data-trust]"),
     ...(previewTrust ? [previewTrust] : []),
@@ -560,7 +650,8 @@ const syncPreview = (): void => {
       continue;
     }
     pill.textContent = label[kind];
-    pill.setAttribute("data-trust", kind);
+    pill.setAttribute("data-trust", kind === "partial" ? "computed" : kind);
+    pill.classList.toggle("is-partial", kind === "partial");
     if (pill === previewTrust) pill.hidden = false;
   }
   if (previewCtx) {
@@ -590,4 +681,5 @@ new MutationObserver(syncPreview).observe(document.getElementById("sg-fig") as H
 new MutationObserver(syncPreview).observe(document.getElementById("sg-lbl") as HTMLElement, { childList: true, subtree: true, characterData: true });
 new MutationObserver(syncPreview).observe((document.getElementById("sg-fig") as HTMLElement).parentElement as HTMLElement, { childList: true });
 syncPreview();
+sgLast = readOutcome();
 </script>

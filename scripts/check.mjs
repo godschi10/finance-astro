@@ -19,6 +19,7 @@ const GATES = [
   "check-homepage-fidelity.mjs", // WP→Astro homepage port contract (source assertions)
   "check-article-fidelity.mjs", // WP→Astro article page contract incl. the net-new subtitle
   "check-maintained-staleness.mjs", // P3-6: maintained tables (NGX, savings, fees, street premium) must be re-checked inside 45 days
+  "check-savings-teaching.mjs", // A10/E10: seed target and article example cannot drift; delta/ownership hooks exist
   "vectors-check.mjs", // every TS engine vs the PHP truth oracle AND the independent oracle (PROC-1)
 ];
 

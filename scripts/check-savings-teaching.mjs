@@ -1,0 +1,40 @@
+// Savings-goal teaching contract, `npm run check` member.
+//
+// Why this gate exists: A10 found the article paragraph naming a ₦2,000,000
+// goal while the worked example is ₦5,000,000, and no on-edit delta line. Both
+// are source-level behaviours that can silently regress. This gate pins:
+//   - the article example and the seed target to the same number;
+//   - the last-change line and its invalid/Clear/Reset hide hooks exist;
+//   - partial ownership wording exists;
+//   - the first-use preview trust pill exists.
+// It reads the page source, no browser and no network.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, "..");
+const src = readFileSync(join(root, "src/pages/money-tools/savings-goal-calculator.astro"), "utf8");
+const checks = [];
+const check = (name, ok, detail = "") => checks.push([name, !!ok, detail]);
+
+check("seed target is 5,000,000", src.includes('id="sg-target"') && src.includes("n(5000000)"));
+check("article example names the seed target", src.includes("In our worked example, a ₦5,000,000 goal"));
+check("article no longer names ₦2,000,000 as the example", !src.includes("Your ₦2,000,000 goal"));
+check("last-change line exists", src.includes('id="sg-last-change"'));
+check("last-change hides on Clear/Reset", src.includes('[data-sf-clear],[data-sf-reset]'));
+check("last-change hides on invalid outcome", src.includes("ratePct > 100"));
+check("last-change uses rounded displayed values", src.includes("Math.round(curr.value)"));
+check("partial ownership wording exists", src.includes("Partly yours:") && src.includes("still our worked example"));
+check("preview trust pill exists", src.includes('id="sg-preview-trust"'));
+
+let bad = 0;
+for (const [name, ok, detail] of checks) {
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " ; " + detail : ""}`);
+  if (!ok) bad++;
+}
+if (bad) {
+  console.error(`savings-teaching: FAIL ${bad}/${checks.length}`);
+  process.exit(1);
+}
+console.log(`savings-teaching: PASS ${checks.length}/${checks.length}`);
