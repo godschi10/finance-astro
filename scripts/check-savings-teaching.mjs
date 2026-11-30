@@ -33,6 +33,9 @@ check("progress withholds on failure paths", src.includes('t("sg-progress-row").
 check("progress shows percent and amount left", src.includes("left") && src.includes("pctTxt"));
 check("copy ownership reads trust pills", sf.includes("badgeExample") && sf.includes("Our worked example, not your figures"));
 check("share bar hides without a figure", sf.includes("bar.hidden = !hasFigure") && sf.includes("copy.disabled = !hasFigure"));
+check("share URL carries four inputs", src.includes("data-share-url") && src.includes("q.set(\"target\"") && src.includes("q.set(\"rate\""));
+check("share params applied after register", src.includes("sfBind(\"savings-goal-calculator\", gv);\napplyShareParams();\nrender();"));
+check("share payload adds input note", src.includes("data-share-note") && src.includes("Target ₦"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

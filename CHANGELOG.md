@@ -1,3 +1,15 @@
+## [0.7.155] - 2026-11-28: Savings-goal E14, reproducible sharing
+
+A14 found 2 HIGH.
+
+- **H1:** the copied/WhatsApp payload now ends with the four inputs: “Target ₦6,000,000 · Have now ₦1,000,000 · Annual rate 10% · 36 months” (time mode names the monthly saving).
+- **H2:** Copy/WhatsApp now carry a query URL (`?target=6000000&have=1000000&rate=10&months=36`; time mode uses `mode=time&sav=100000`). The URL is built only for sharing — typing never rewrites the address bar. On load, params are applied after `smartFields.register`/`sfBind`, before render. Fresh-context proof: typed URL opens at 6,000,000 / 1,000,000 / 10 / 36 → **₦111,336**, Yours; time URL opens at **40 months**.
+- The generic `shareText` now prefers `data-share-url` when a receipt publishes one; other tools keep `location.href`.
+- Gate now pins the share URL, the post-register application order, and the input note; check 8/8.
+- Ownership and no-figure stand-down from E12 still hold.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.154] - 2026-11-28: Savings-goal E12, result-action honesty
 
 A12 found 1 HIGH, 1 MEDIUM, 1 LOW.

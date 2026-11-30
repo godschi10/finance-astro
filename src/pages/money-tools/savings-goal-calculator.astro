@@ -585,8 +585,69 @@ for (const b of RATE_CHIPS) {
     g("sg-rate").dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+/* E14 ; the share URL carries the four inputs, but only when the visitor
+   shares. Typing must never rewrite the address bar (the salary precedent). */
+function shareNum(raw: string): string {
+  return (raw || "").replace(/,/g, "").trim();
+}
+function shareFmt(raw: string): string {
+  const n = Number(shareNum(raw));
+  return Number.isFinite(n) ? formatGrouped(n, 0) : "";
+}
+function syncShareData(): void {
+  const receipt = document.getElementById("sg-receipt");
+  if (!receipt) return;
+  const target = shareFmt(g("sg-target").value);
+  const have = shareFmt(g("sg-cur").value);
+  const rate = g("sg-rate").value.trim();
+  const months = g("sg-mo").value.trim();
+  const sav = shareFmt(g("sg-sav").value);
+  if (!target || !have || !rate) { receipt.removeAttribute("data-share-url"); receipt.removeAttribute("data-share-note"); return; }
+  const u = new URL(location.href); u.search = ""; u.hash = "";
+  const q = new URLSearchParams();
+  q.set("target", shareNum(g("sg-target").value));
+  q.set("have", shareNum(g("sg-cur").value));
+  q.set("rate", rate);
+  if (sgMode === "time" && sav) {
+    q.set("mode", "time");
+    q.set("sav", shareNum(g("sg-sav").value));
+  } else if (months) {
+    q.set("months", shareNum(g("sg-mo").value));
+  } else {
+    receipt.removeAttribute("data-share-url");
+    receipt.removeAttribute("data-share-note");
+    return;
+  }
+  receipt.setAttribute("data-share-url", u.toString() + "?" + q.toString());
+  receipt.setAttribute("data-share-note", sgMode === "time"
+    ? `Target ₦${target} · Have now ₦${have} · Annual rate ${rate}% · I can save ₦${sav}/month (time mode)`
+    : `Target ₦${target} · Have now ₦${have} · Annual rate ${rate}% · ${months} months`);
+}
+function applyShareParams(): void {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("target") || !q.has("have") || !q.has("rate")) return;
+  const target = Number(shareNum(q.get("target") || ""));
+  const have = Number(shareNum(q.get("have") || ""));
+  const rate = Number(shareNum(q.get("rate") || ""));
+  if (![target, have, rate].every(Number.isFinite)) return;
+  g("sg-target").value = formatGrouped(target, 0);
+  g("sg-cur").value = formatGrouped(have, 0);
+  g("sg-rate").value = shareNum(q.get("rate") || "");
+  if (q.get("mode") === "time" && q.has("sav")) {
+    const sav = Number(shareNum(q.get("sav") || ""));
+    if (Number.isFinite(sav)) {
+      setSgMode("time");
+      g("sg-sav").value = formatGrouped(sav, 0);
+    }
+  } else if (q.has("months")) {
+    setSgMode("target");
+    g("sg-mo").value = shareNum(q.get("months") || "");
+  }
+  for (const id of ["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"]) g(id).dispatchEvent(new Event("input", { bubbles: true }));
+}
 smartFields.register(TOOL_FIELDS["savings-goal-calculator"]);
 sfBind("savings-goal-calculator", gv);
+applyShareParams();
 render();
 /* A5 E5 ; Clear examples is below the receipt. Return the visitor to the
    first still-empty field rather than leaving them at the bottom of a blank
@@ -679,6 +740,7 @@ const syncPreview = (): void => {
       }
     }
   }
+  syncShareData();
   const legend = document.querySelector(".sg-legend") as HTMLElement | null;
   if (legend) {
     const samples = [...document.querySelectorAll<HTMLElement>(".sd")].filter((e) => {

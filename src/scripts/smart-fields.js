@@ -530,7 +530,9 @@ function shareText(receipt) {
     const v = (n.textContent || "").trim();
     if (v && v !== "–" && /\d/.test(v)) lines.push(v);
   });
-  const url = location.href;
+  /* E14 ; a page may publish a reproducible share URL on the receipt. Use it
+     when present; ordinary pages keep the current URL. */
+  const url = (receipt.getAttribute("data-share-url") || "").trim() || location.href;
   if (!lines.some((l) => /\d/.test(l))) {
     return title + ", no figures yet; enter your numbers and this tool works them out.\n" + url;
   }
