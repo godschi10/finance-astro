@@ -1,3 +1,14 @@
+## [0.7.149] - 2026-11-28: Savings-goal E7, mobile thumb targets
+
+A7 found 2 MEDIUM, 1 LOW.
+
+- **M1:** all six rate quick-picks were 34px high. Now **44px** with 8px gaps; live touch probes: 4% center selects 4%, taps 3px below and in the gap select nothing.
+- **M2:** the strip split 4%/6% onto the heading row and 8–15% below. Heading now sits on its own line, and all six chips share one row (x41–349 at 390).
+- **L1:** the first screen cut Have now at y847. Mobile `.tgrid` gap tightened 14→10px; Have now now starts at **y843**, above the 844px fold (full field still needs a scroll; recorded, not overclaimed).
+- Chip widths 44–45px, no horizontal overflow; mode/fields/link/reset remain ≥44px.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.148] - 2026-11-28: Savings-goal E5, blank-to-first-figure guidance
 
 A5 found 1 HIGH, 2 MEDIUM, 1 LOW.

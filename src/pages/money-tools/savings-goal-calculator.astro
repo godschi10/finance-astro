@@ -120,6 +120,10 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold-b);font-size:12px;font-weight:700}
 .sg-legend{margin:0 0 10px}
 .sg-guide{margin:0 0 10px;color:var(--text-dim)}
+.fx-chips[aria-label="Annual rate quick picks"]{align-items:center}
+.fx-chips[aria-label="Annual rate quick picks"] .hint{flex-basis:100%;margin:0 0 2px}
+.fx-chips[aria-label="Annual rate quick picks"] .fx-chip{flex:1 1 44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 2px}
+@media(max-width:420px){.tgrid{gap:10px}}
 .receipt-dim{color:var(--text-dim);font-weight:400}
 @media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
 </style>
