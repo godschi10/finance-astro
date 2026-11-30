@@ -542,11 +542,24 @@ function shareText(receipt) {
     const s = getComputedStyle(n);
     return s.display !== "none" && s.visibility !== "hidden" && (n.textContent || "").trim() !== "";
   });
-  const ownVisible = ownNodes.length > 0;
-  const partialOwn = ownNodes.some((n) => /partly yours/i.test(n.textContent || ""));
+  /* E12 H1 ; trust pills are the newer ownership truth (Example / Partly
+     yours / Yours). Pages that ship pills but no [data-own] markers ; savings
+     goal ; must not fall through to the static "Your figures" line. */
+  const trustNodes = $$(".trust-badge[data-trust]", receipt).filter((n) => {
+    if (n.hidden || n.closest("[hidden]")) return false;
+    const s = getComputedStyle(n);
+    return s.display !== "none" && s.visibility !== "hidden" && (n.textContent || "").trim() !== "";
+  });
+  const badgeExample = trustNodes.some((n) => n.getAttribute("data-trust") === "example");
+  const badgePartial = trustNodes.some((n) => /partly yours/i.test(n.textContent || ""));
+  const badgeUser = trustNodes.some((n) => n.getAttribute("data-trust") === "user");
+  const ownVisible = ownNodes.length > 0 || badgeExample;
+  const partialOwn = ownNodes.some((n) => /partly yours/i.test(n.textContent || "")) || badgePartial;
   lines.push(partialOwn
     ? "Partly yours: your entered numbers plus our worked example for the rest."
-    : ownVisible ? "Our worked example, not your figures." : "Your figures, estimate only.");
+    : ownVisible ? "Our worked example, not your figures."
+    : badgeUser ? "Your figures, estimate only."
+    : "Your figures, estimate only.");
   const note = (receipt.getAttribute("data-share-note") || "").trim();
   if (note) lines.push(note);
   return title + "\n" + lines.join("\n") + "\n" + url;
@@ -605,6 +618,20 @@ function initShare() {
     bar.appendChild(copy);
     bar.appendChild(wa);
     r.insertAdjacentElement("afterend", bar);
+    /* E12 M1 ; no figure means no copy/share. The bar follows the receipt
+       through every error/blank/reset path; hide it rather than offering a
+       payload that says "no figures yet". */
+    const syncShare = () => {
+      const fig = $(".receipt-fig", r);
+      const txt = fig ? (fig.textContent || "").trim() : "";
+      const hasFigure = /\d/.test(txt);
+      bar.hidden = !hasFigure;
+      bar.style.display = hasFigure ? "" : "none";
+      copy.disabled = !hasFigure;
+      wa.setAttribute("aria-disabled", hasFigure ? "false" : "true");
+    };
+    syncShare();
+    new MutationObserver(syncShare).observe(r, { childList: true, subtree: true, characterData: true });
   });
 }
 

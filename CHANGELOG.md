@@ -1,3 +1,14 @@
+## [0.7.154] - 2026-11-28: Savings-goal E12, result-action honesty
+
+A12 found 1 HIGH, 1 MEDIUM, 1 LOW.
+
+- **H1:** Copy/WhatsApp ownership now reads the trust pills. Seed → “Our worked example, not your figures.”; one edit → “Partly yours: your entered numbers plus our worked example for the rest.”; all typed → “Your figures, estimate only.” Proven from the clipboard at each state.
+- **M1:** the share bar stands down whenever the receipt has no figure: blank and 99,999% states hide the bar, disable Copy, and do not offer a payload. A MutationObserver keeps it in step with every render, including Reset and invalid paths.
+- **L1:** secondary Copy/Share remain at the foot of the receipt (876px below the detailed figure); the adjacent 44px **See breakdown** at 56px below the preview is the primary next step. Recorded as a low limit, not moved (a shared-bar move affects every tool).
+- New gate assertions pin the trust-pill ownership and the no-figure stand-down; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.153] - 2026-11-28: Savings-goal E11, progress comparison
 
 A11 found 1 MEDIUM.
