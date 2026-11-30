@@ -1,3 +1,14 @@
+## [0.7.153] - 2026-11-28: Savings-goal E11, progress comparison
+
+A11 found 1 MEDIUM.
+
+- **M1:** added a live **Progress to goal** receipt row: seed **10% · ₦4,500,000 left**; Target ₦6m → **8.3% · ₦5,500,000 left**; Have ₦1m → **16.7% · ₦5,000,000 left**; goal reached → **100% · ₦0 left**. Derived from the same target/saved values, both modes.
+- The row hides with `–` on blank, invalid/out-of-range and other failure paths; document stays 390px wide; 0 page errors.
+- `check-savings-teaching` now pins the progress row, its percent/remaining copy and its failure withholding (check 8/8).
+- Held: no “honest average” benchmark — no dated Nigerian source; not invented.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.152] - 2026-11-28: Savings-goal E10, worked-example teaching
 
 A10 found 2 HIGH, 1 MEDIUM.

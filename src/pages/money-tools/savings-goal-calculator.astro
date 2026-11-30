@@ -79,6 +79,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="receipt-div" aria-hidden="true"></div>
 <div class="receipt-row"><span>Monthly saving</span><b id="sg-monthly">₦{n(seed.monthly)}</b></div>
 <div class="receipt-row"><span>Already saved</span><b id="sg-principal">₦{n(500000)}</b></div>
+<div class="receipt-row" id="sg-progress-row"><span>Progress to goal</span><b id="sg-progress">10% · ₦{n(4500000)} left</b></div>
 <div class="receipt-row"><span>Your deposits <span class="receipt-dim" id="sg-dep-lbl">(24 months)</span></span><b id="sg-dep">₦{n(seed.monthly * 24)}</b></div>
 <div class="receipt-row"><span>Interest earned</span><b id="sg-int">₦{n(seed.interest)}</b></div>
 <div class="receipt-row"><span>Total at deadline</span><b id="sg-tot">₦{n(seed.total)}</b></div>
@@ -176,6 +177,8 @@ const ym = (m: number): string => {
    interest, and the total. */
 function clearBreakdown(): void {
   for (const id of ["sg-monthly", "sg-principal", "sg-dep", "sg-int", "sg-tot"]) sfFig(t(id), [], "–");
+  t("sg-progress-row").hidden = true;
+  t("sg-progress").textContent = "–";
   t("sg-dep-lbl").textContent = "";
   t("sg-round").hidden = true;
   t("sg-round").textContent = "";
@@ -187,6 +190,14 @@ function paintBreakdown(ids: string[], saved: number, monthly: number, months: n
   sfFig(t("sg-int"), ids, nn(interest));
   sfFig(t("sg-tot"), ids, nn(total));
   t("sg-dep-lbl").textContent = `(${months} month${months === 1 ? "" : "s"})`;
+  /* E11 M1 ; the comparison the receipt was missing: how much of the goal is
+     already covered. Derived from the same target and saved values, never a
+     new engine, and withheld by clearBreakdown on every failure path. */
+  const targetNow = Math.max(0, pm(g("sg-target").value) || 0);
+  const pct = targetNow > 0 ? Math.min(100, (saved / targetNow) * 100) : 0;
+  const pctTxt = pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1);
+  t("sg-progress-row").hidden = targetNow <= 0;
+  t("sg-progress").textContent = targetNow > 0 ? `${pctTxt}% · ${nn(Math.max(0, targetNow - saved))} left` : "–";
   const diff = saved + deposits + interest - total;
   const diffAbs = Math.abs(diff);
   t("sg-round").hidden = diffAbs < 0.5;

@@ -27,6 +27,9 @@ check("last-change hides on invalid outcome", src.includes("ratePct > 100"));
 check("last-change uses rounded displayed values", src.includes("Math.round(curr.value)"));
 check("partial ownership wording exists", src.includes("Partly yours:") && src.includes("still our worked example"));
 check("preview trust pill exists", src.includes('id="sg-preview-trust"'));
+check("progress comparison row exists", src.includes('id="sg-progress-row"') && src.includes("Progress to goal"));
+check("progress withholds on failure paths", src.includes('t("sg-progress-row").hidden = true'));
+check("progress shows percent and amount left", src.includes("left") && src.includes("pctTxt"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
