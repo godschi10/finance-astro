@@ -1,3 +1,15 @@
+## [0.7.150] - 2026-11-28: Savings-goal E8, trust and ownership
+
+A8 found 1 HIGH, 2 MEDIUM, 1 LOW.
+
+- **H1:** removed the unsourced “Most Nigerians … 10-15% is a sensible planning rate” claim and the stale “Ranges below are indicative” line. The rate field is now framed as the visitor's actual quote; the 4–15% chips are described as shortcuts, not market quotes. Added a live 44px link to the savings-rate comparator.
+- **M1:** receipt and first-screen preview now carry Example / Yours / Computed / Last used pills. Fixed `sfFig` so an omitted trust argument auto-computes (the documented behaviour), and re-judged the pills after smart-fields clears Sample markers in the same input event. Seed → Example, typed-all → Yours, blank → no pill.
+- **M2:** FAQ now uses the engine's own figures: 0% needs ₦187,500/month vs 15% ₦155,690 (₦31,810 less), verified live.
+- **L1:** removed “Ranges below” from the copy.
+- Also fixed the trust-condition bug in `src/data/tool-fields.ts` shared by all tools; gates are unchanged.
+
+Gates: build 84 · check 7/7 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.149] - 2026-11-28: Savings-goal E7, mobile thumb targets
 
 A7 found 2 MEDIUM, 1 LOW.
