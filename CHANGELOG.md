@@ -1,3 +1,15 @@
+## [0.7.160] - 2026-11-28: Savings-goal E19, confidence calibration
+
+A19 found 3 HIGH and 1 MEDIUM.
+
+- **H1:** seed context is now “15% assumed annual rate”; typed rates say “10% your annual rate”. “Quoted” appears nowhere in the preview. The static and dynamic strings agree with the page’s own “quick picks are not market quotes” line.
+- **H2:** the delta baseline is captured on field focus, not refreshed on every keystroke. Keyboard typing `6000000` now ends “up ₦35,987 to ₦191,677” (was “up ₦191,677 to ₦191,677”); single-event fills keep their correct line.
+- **H3:** `#sg-progress-row` hides whenever the preview has no figure. Time mode → ₦100,000/month → Clear now hides the stale “0% · ₦6,000,000 left” while the figure asks for the missing saved amount.
+- **M1:** effective yield has its own `Example`/`Last used`/`Yours` pill derived from the rate field, not the whole-plan state; seed 16.08% is Example, fully typed 10.47% is Yours.
+- Gate now 36 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 (CHROME_BIN 1255) · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.159] - 2026-11-28: Savings-goal E18, pre-hydration input and JS-off notice
 
 A18 found 1 HIGH and 1 MEDIUM.

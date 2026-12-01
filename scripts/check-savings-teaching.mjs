@@ -54,6 +54,10 @@ check("always-dark drawer uses bright gold", header.includes(".mno .mlogo .n{col
 check("pre-hydration input is marked before boot", layout.includes("sfTouched") && layout.includes("addEventListener(\"input\""));
 check("touched fields survive normalize and restore", sf.includes("n.dataset.sfTouched") && sf.includes("el(id)?.dataset.sfTouched") && sf.includes("i.dataset.sfTouched"));
 check("JS-off notice exists", src.includes("<noscript>") && src.includes("changing the fields needs JavaScript"));
+check("preview rate is never called a quote", !src.includes("quoted annual rate") && src.includes("assumed annual rate") && src.includes("rateIsSample"));
+check("delta baseline is captured on focus", src.includes('g(id).addEventListener("focus"') && !src.includes("sgLast = curr"));
+check("progress hides without a figure", src.includes("progressRow.hidden = !hasFigure"));
+check("effective yield carries its own trust pill", src.includes('id="sg-eff-trust"') && src.includes('filter((pill) => pill.id !== "sg-eff-trust")'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

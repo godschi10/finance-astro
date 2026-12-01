@@ -41,7 +41,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <span class="sg-preview-lbl" id="sg-preview-lbl">Save monthly</span>
   <strong class="sg-preview-fig" id="sg-preview-fig">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</strong>
   <span class="trust-badge" id="sg-preview-trust" data-trust="example" hidden>Example</span>
-  <span class="sg-preview-ctx" id="sg-preview-ctx">at 24 months · 15% quoted annual rate</span>
+  <span class="sg-preview-ctx" id="sg-preview-ctx">at 24 months · 15% assumed annual rate</span>
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
 <p class="sg-last-change" id="sg-last-change" role="status" hidden></p>
@@ -84,7 +84,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="receipt-row"><span>Your deposits <span class="receipt-dim" id="sg-dep-lbl">(24 months)</span></span><b id="sg-dep">₦{n(seed.monthly * 24)}</b></div>
 <div class="receipt-row"><span>Interest earned</span><b id="sg-int">₦{n(seed.interest)}</b></div>
 <div class="receipt-row"><span>Total at deadline</span><b id="sg-tot">₦{n(seed.total)}</b></div>
-<div class="receipt-row"><span>Effective annual yield</span><b id="sg-eff">{effFrom(15).toFixed(2)}%</b></div>
+<div class="receipt-row"><span>Effective annual yield</span><b id="sg-eff">{effFrom(15).toFixed(2)}%</b><span class="trust-badge" id="sg-eff-trust" data-trust="example">Example</span></div>
 <p class="receipt-foot" id="sg-round" hidden></p>
 <!-- U5 (audit-tail item 2, transferred to this leg by the manager) ; the
      post-goal projection. ONE labelled row, shown ONLY when the goal is
@@ -279,7 +279,7 @@ function render() {
      figure on this receipt, so the >=1e21 e-notation guard applies here too
      (rate 99999 printed "1.294016159715512e+25%"); below the break
      formatGrouped(n, 2) is byte-identical to toFixed(2). */
-  sfFig(t("sg-eff"), ["sg-rate"], formatGrouped(effFrom(ratePct), 2) + "%");
+  sfFig(t("sg-eff"), ["sg-rate"], formatGrouped(effFrom(ratePct), 2) + "%", false);
   const target = Math.max(0, pm(g("sg-target").value) || 0);
   const cur = Math.max(0, pm(g("sg-cur").value) || 0);
   const rate = Math.max(0, pm(g("sg-rate").value) || 0) / 100;
@@ -543,13 +543,17 @@ document.addEventListener("click", (e) => {
   hideSgChange();
   setTimeout(() => { sgBlocked = false; }, 50);
 }, true);
+["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"].forEach((id) => {
+  g(id).addEventListener("focus", () => { if (!sgBlocked) sgLast = readOutcome(); });
+});
 ["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"].forEach((id) =>
   g(id).addEventListener("input", (e) => {
     if (sgBlocked || (window as any).__sfHistoryRepaint) { hideSgChange(); sgLast = null; return; }
     const curr = readOutcome();
-    if (!curr || !sgLast || curr.mode !== sgLast.mode) { hideSgChange(); sgLast = curr; return; }
+    if (!curr || !sgLast || curr.mode !== sgLast.mode) { hideSgChange(); return; }
+    /* Keep the baseline captured at focus: a multi-keystroke edit must compare
+       the final answer with the pre-edit answer, never with itself. */
     paintSgChange(id, sgLast, curr);
-    sgLast = curr;
     setTimeout(syncPreview, 0);
   }));
 /* ── P2-5 ; THE SEGMENTED CONTROL ─────────────────────────────────────────
@@ -728,7 +732,7 @@ const syncPreview = (): void => {
   const pills: HTMLElement[] = [
     ...document.querySelectorAll<HTMLElement>("#sg-receipt .trust-badge[data-trust]"),
     ...(previewTrust ? [previewTrust] : []),
-  ];
+  ].filter((pill) => pill.id !== "sg-eff-trust");
   for (const pill of pills) {
     if (!hasFigure) {
       if (pill === previewTrust) { pill.hidden = true; pill.removeAttribute("data-trust"); pill.textContent = ""; }
@@ -740,6 +744,26 @@ const syncPreview = (): void => {
     pill.classList.toggle("is-partial", kind === "partial");
     if (pill === previewTrust) pill.hidden = false;
   }
+  const progressRow = document.getElementById("sg-progress-row");
+  if (progressRow) progressRow.hidden = !hasFigure;
+  let effPill = document.getElementById("sg-eff-trust");
+  if (!effPill && hasFigure) {
+    const eff = document.getElementById("sg-eff");
+    if (eff?.parentElement) {
+      effPill = document.createElement("span");
+      effPill.id = "sg-eff-trust";
+      effPill.className = "trust-badge";
+      eff.parentElement.appendChild(effPill);
+    }
+  }
+  if (effPill) {
+    const rateWrap = g("sg-rate").closest(".field");
+    const effKind = rateWrap?.hasAttribute("data-sd") ? "example" : rateWrap?.hasAttribute("data-r") ? "last-used" : "user";
+    const effLabel = effKind === "example" ? "Example" : effKind === "last-used" ? "Last used" : "Yours";
+    effPill.hidden = !hasFigure;
+    effPill.textContent = effLabel;
+    effPill.setAttribute("data-trust", effKind);
+  }
   if (previewCtx) {
     const hasFigure = /\d/.test(figTxt);
     previewCtx.hidden = !hasFigure;
@@ -750,7 +774,8 @@ const syncPreview = (): void => {
       } else {
         const mo = g("sg-mo").value.trim();
         const rate = g("sg-rate").value.trim();
-        previewCtx.textContent = `at ${mo || "—"} months · ${rate || "—"}% quoted annual rate`;
+        const rateIsSample = !!g("sg-rate").closest(".field")?.hasAttribute("data-sd");
+        previewCtx.textContent = `at ${mo || "—"} months · ${rate || "—"}% ${rateIsSample ? "assumed" : "your"} annual rate`;
       }
     }
   }
