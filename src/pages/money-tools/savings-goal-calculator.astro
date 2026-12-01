@@ -51,7 +51,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
 <div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value={n(500000)} inputmode="decimal" aria-describedby="sg-cur-hint"></span><p class="hint" id="sg-cur-hint">What you have already saved for this goal.</p></div>
-<div class="field"><label for="sg-rate">Annual interest rate %</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">Use the nominal annual rate your provider quotes, before monthly compounding: 15% nominal earns more than 15% over a full year. The receipt shows the effective yield — what one full year actually returns.</p></div>
+<div class="field"><label for="sg-rate">Annual interest rate %</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">Use the nominal annual rate your provider quotes, before monthly compounding: 15% nominal earns more than 15% over a full year. The receipt shows the effective yield — what one full year actually returns.</p><button type="button" class="sg-fix" id="sg-fix-rate" hidden>Fix the annual rate</button></div>
 <div class="field"><label for="sg-mo">Months</label><input id="sg-mo" type="number" min="1" max="600" step="1" value="24" inputmode="numeric" aria-describedby="sg-mo-hint"><p class="hint" id="sg-mo-hint">Months from today: 2 years is 24 months.</p></div>
 <div class="field" data-cur="NGN" hidden><label for="sg-sav">I can save ₦/month</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-sav" type="text" value="" inputmode="decimal"></span><p class="hint">The monthly amount you can actually commit: the calculator answers how long it takes.</p></div>
 </div>
@@ -125,6 +125,9 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-legend{margin:0 0 10px}
 .sg-guide{margin:0 0 10px;color:var(--text-dim)}
 .sg-rate-check{margin-top:6px;font-size:12px;color:var(--text-dim)}
+.sg-fix{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--gold-b);border-radius:8px;background:transparent;color:var(--gold-b);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.sg-fix[hidden]{display:none!important}
+.sg-fix:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sg-rate-check a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-b);font-weight:700}
 .sg-last-change{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--gold-b);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.55;color:var(--text)}
 .sg-last-change[hidden]{display:none!important}
@@ -305,6 +308,8 @@ const moCapped = moRaw > 1200;
 const mo = moCapped ? 1200 : moRaw;
 const capSfx = moCapped ? " This plan is capped at 100 years: figures price the cap, not the entry." : "";
   const warn = t("sg-warn");
+  const fixRate = document.getElementById("sg-fix-rate") as HTMLButtonElement | null;
+  if (fixRate) fixRate.hidden = true;
   const tb = document.querySelector("#sg-table tbody") as HTMLElement;
   /* A4 E4 ; a text input cannot enforce max="100". Above 100% nominal the
      annuity solution can print a zero monthly against an astronomical total;
@@ -312,6 +317,7 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
   if (ratePct > 100) {
     warn.hidden = false;
     warn.textContent = `"Annual interest rate %" reads ${formatGrouped(ratePct, 2)}%: enter a rate from 0% to 100%. The plan cannot be priced above that.`;
+    if (fixRate) fixRate.hidden = false;
     t("sg-fig").textContent = "Rate out of range";
     t("sg-sub").textContent = "No monthly figure above 100% nominal: lower the rate.";
     sfFig(t("sg-eff"), [], "–");
@@ -645,6 +651,11 @@ function applyShareParams(): void {
   }
   for (const id of ["sg-target", "sg-cur", "sg-rate", "sg-mo", "sg-sav"]) g(id).dispatchEvent(new Event("input", { bubbles: true }));
 }
+document.getElementById("sg-fix-rate")?.addEventListener("click", () => {
+  const rate = g("sg-rate");
+  rate.focus();
+  rate.select();
+});
 smartFields.register(TOOL_FIELDS["savings-goal-calculator"]);
 sfBind("savings-goal-calculator", gv);
 applyShareParams();

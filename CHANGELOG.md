@@ -1,3 +1,15 @@
+## [0.7.156] - 2026-11-28: Savings-goal E15, keyboard recovery at the rate field
+
+A15 found 1 MEDIUM: entering 99,999% produced a warning with `tabIndex="-1"` and no recovery action; Tab moved to Months.
+
+- Added `#sg-fix-rate`, a 44px **Fix the annual rate** button immediately after the rate hint. It appears only on the out-of-range path and is hidden again as soon as the rate is valid.
+- Enter on the button focuses and selects `#sg-rate`; the warning remains `aria-live="polite"`.
+- Keyboard proof: rate 99,999 → button visible h44 → Tab from rate reaches it → Enter focuses rate → 15% hides the button and warning.
+- Boundary: 100% stays valid, no recovery button, ₦22,678.
+- New gate checks pin the button, its focus handoff and its hide-on-valid path; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.155] - 2026-11-28: Savings-goal E14, reproducible sharing
 
 A14 found 2 HIGH.

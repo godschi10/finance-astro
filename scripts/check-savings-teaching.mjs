@@ -36,6 +36,9 @@ check("share bar hides without a figure", sf.includes("bar.hidden = !hasFigure")
 check("share URL carries four inputs", src.includes("data-share-url") && src.includes("q.set(\"target\"") && src.includes("q.set(\"rate\""));
 check("share params applied after register", src.includes("sfBind(\"savings-goal-calculator\", gv);\napplyShareParams();\nrender();"));
 check("share payload adds input note", src.includes("data-share-note") && src.includes("Target ₦"));
+check("out-of-range rate has a recovery action", src.includes("id=\"sg-fix-rate\"") && src.includes("Fix the annual rate") && src.includes("min-height:44px"));
+check("recovery action focuses the rate", src.includes('addEventListener("click"') && src.includes('rate.focus()') && src.includes("sg-fix-rate"));
+check("recovery action hides when valid", src.includes("fixRate.hidden = false") && src.includes("fixRate.hidden = true"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
