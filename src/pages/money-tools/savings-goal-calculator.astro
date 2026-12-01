@@ -47,6 +47,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <p class="sg-last-change" id="sg-last-change" role="status" hidden></p>
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
+<p class="hint sg-scope">This plan assumes the same amount saved at the end of each month; weekly or irregular savers should enter a monthly equivalent.</p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
@@ -126,6 +127,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold);font-size:12px;font-weight:700}
 .sg-legend{margin:0 0 10px}
 .sg-guide{margin:0 0 10px;color:var(--text-dim)}
+.sg-scope{margin:0 0 10px;color:var(--text-dim);font-size:12px;line-height:1.5}
 .sg-rate-check{margin-top:6px;font-size:12px;color:var(--text-dim)}
 .sg-fix{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .sg-fix[hidden]{display:none!important}
@@ -307,7 +309,7 @@ const moZero = !pmBlank(moRawStr) && pm(moRawStr) === 0;
    off vectors.json, not assumed) is bit-identical below it. An over-cap entry
    is priced at the cap and disclosed, never silently rewritten. */
 const moRaw = moZero ? 1 : Math.max(1, Math.trunc(pm(moRawStr) || 24));
-const moCapped = moRaw > 1200;
+const moCapped = moRaw >= 1200;
 const mo = moCapped ? 1200 : moRaw;
 const capSfx = moCapped ? " This plan is capped at 100 years: figures price the cap, not the entry." : "";
   const warn = t("sg-warn");
@@ -336,6 +338,8 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
     warn.textContent = "Enter a target greater than ₦0: a cleared field is not a reached goal." + negSfx + capSfx + hugeSfx;
     t("sg-fig").textContent = "Enter a target";
     t("sg-sub").textContent = sgMode === "time" ? "No time figure until the target is set." : "No monthly figure until the target is set.";
+    sfFig(t("sg-eff"), [], "–");
+    t("sg-effnote").textContent = "No effective yield until a plan has a target.";
     t("sg-tot").textContent = "–";
     t("sg-int").textContent = "–";
     tb.innerHTML = "";
@@ -455,6 +459,24 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
     tb.innerHTML = "";
     return;
   }
+  const monthlyShown = Math.round(r.monthly);
+  if (!r.goal_reached && monthlyShown < 1) {
+    /* A21 ; a sub-₦1 monthly amount rounds to ₦0 and must not be shown
+       beside a ₦10m total built from an invisible fraction. */
+    warn.hidden = false;
+    warn.textContent = "The monthly amount needed is below ₦1 at this deadline. Lengthen the deadline or lower the target." + negSfx + capSfx + hugeSfx;
+    t("sg-fig").textContent = "Monthly below ₦1";
+    t("sg-sub").textContent = "No spendable monthly figure at this horizon.";
+    sfFig(t("sg-eff"), [], "–");
+    t("sg-effnote").textContent = "The plan cannot be priced in whole naira: the monthly saving is below ₦1.";
+    t("sg-tot").textContent = "–";
+    t("sg-int").textContent = "–";
+    tb.innerHTML = "";
+    t("sg-progress-row").hidden = true;
+    t("sg-progress").textContent = "–";
+    paintPostGoal(false, cur, rate);
+    return;
+  }
   warn.hidden = !(neg || moCapped || huge);
   warn.textContent = (negSfx + capSfx + hugeSfx).trim();
   sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly), false);
@@ -463,10 +485,6 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
      other path above returns through the reset at render()'s head. */
   paintPostGoal(r.goal_reached, cur, rate);
   sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false);
-  /* A3 E3 ; the headline monthly figure is rounded before display, so the
-     deposit row uses that same rounded amount and the note explains the small
-     difference from the engine's unrounded total. */
-  const monthlyShown = Math.round(r.monthly);
   paintBreakdown(ALL, cur, monthlyShown, mo, monthlyShown * mo, r.interest, r.total);
   tb.innerHTML = "";
   for (const row of sched) {
@@ -707,7 +725,7 @@ const syncPreview = (): void => {
      sfFig saw earlier in the same input event. smart-fields clears data-sd on
      the document listener AFTER this page's render(), so re-judge here (the
      MutationObserver runs after both listeners) and re-label every pill. */
-  const hasFigure = /\d/.test(figTxt);
+  const hasFigure = /\d/.test(figTxt) && !/^Monthly below ₦1/.test(figTxt);
   const receiptHasFigure = [...document.querySelectorAll<HTMLElement>("#sg-receipt .receipt-fig, #sg-receipt .receipt-row b")].some((n) => /\d/.test(n.textContent || ""));
   const deps = sgMode === "time"
     ? ["sg-target", "sg-cur", "sg-rate", "sg-sav"]
@@ -777,7 +795,7 @@ const syncPreview = (): void => {
     progressPill.setAttribute("data-trust", pKind === "partial" ? "computed" : pKind);
   }
   if (previewCtx) {
-    const hasFigure = /\d/.test(figTxt);
+    const hasFigure = /\d/.test(figTxt) && !/^Monthly below ₦1/.test(figTxt);
     previewCtx.hidden = !hasFigure;
     if (hasFigure) {
       if (sgMode === "time") {

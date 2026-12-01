@@ -1,3 +1,14 @@
+## [0.7.162] - 2026-11-28: Savings-goal E21, cap and scenario boundaries
+
+A21 found 1 HIGH, 1 MEDIUM, 1 LOW.
+
+- **H1:** exact 1,200 months is now capped (`>= 1200`, not `> 1200`), and a sub-₦1 monthly requirement gets its own withheld state: “Monthly below ₦1”, warning names the deadline/cap, table and progress clear, effective yield dashes. No more ₦0/month beside a ₦10,000,000 total and ₦9,999,950 interest.
+- **M1:** the no-income state now dashes the effective-yield row and replaces its note with “No effective yield until a plan has a target.”
+- **L1:** a short scope line above the fields: “This plan assumes the same amount saved at the end of each month; weekly or irregular savers should enter a monthly equivalent.” Measured first field y816 (scope at y715), still within the phone flow.
+- Salary/market/student/retiree and goal-reached figures unchanged. Gate now 43 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.161] - 2026-11-28: Savings-goal E20, trust coverage on every receipt figure
 
 A20 found 1 HIGH and 2 MEDIUM.

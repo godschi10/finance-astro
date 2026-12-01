@@ -61,6 +61,10 @@ check("effective yield carries its own trust pill", src.includes('id="sg-eff-tru
 check("progress carries an ownership pill", src.includes('id="sg-progress-trust"') && src.includes('progressPill.hidden = !receiptHasFigure'));
 check("receipt figures keep badges on zero months", src.includes("receiptHasFigure") && src.includes("#sg-receipt .receipt-fig, #sg-receipt .receipt-row b"));
 check("main figure does not inject a stray badge", src.includes('sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly), false)') && src.includes('sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false)'));
+check("exact 100-year cap is disclosed", src.includes("const moCapped = moRaw >= 1200;") && src.includes("This plan is capped at 100 years"));
+check("sub-naira monthly is withheld", src.includes("monthlyShown < 1") && src.includes("Monthly below ₦1") && src.includes('tb.innerHTML = ""'));
+check("no-income hides effective yield", src.includes('t("sg-effnote").textContent = "No effective yield until a plan has a target."'));
+check("monthly-equivalent scope is above fields", src.includes("weekly or irregular savers should enter a monthly equivalent"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
