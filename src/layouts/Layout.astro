@@ -180,6 +180,20 @@ const newsletterHref = `${base}#newsletter`;
 <meta name="description" content={description}>
 <meta name="deployment" content="GitHub Pages staging, not production">
 {!noCanonical && <link rel="canonical" href={canonical}>}
+<script is:inline>
+/* A18 ; a real input event before hydration marks the field so the boot's
+   normalize/restore cannot silently replace pre-hydration typing with the
+   server default. Browser form restoration does not fire input, so it is
+   still normalized away. */
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (t && t.id) t.dataset.sfTouched = "1";
+}, true);
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (t && t.id) t.dataset.sfTouched = "1";
+}, true);
+</script>
 <link rel="icon" type="image/svg+xml" href={`${base}icons/icon.svg`}>
 <link rel="manifest" href={`${base}manifest.webmanifest`}>
 <link rel="apple-touch-icon" href={`${base}icons/apple-touch-icon.png`}>

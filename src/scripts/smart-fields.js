@@ -172,6 +172,7 @@ function defaultOf(n) {
 function normalizeToDefaults() {
   $$("input,select,textarea", scope()).forEach((n) => {
     if (!n.id || n.id === "sf-remember" || /^(hidden|submit|button|reset|image)$/.test(n.type)) return;
+    if (n.dataset.sfTouched) return; // A18: keep real typing, not server default
     if (n.type === "checkbox" || n.type === "radio") {
       if (n.checked !== n.defaultChecked) n.checked = n.defaultChecked;
       return;
@@ -368,6 +369,7 @@ function restore() {
   const vv = (s.v && typeof s.v === "object") ? s.v : {};
   Object.keys(MEM).forEach((id) => {
     if (!vv[id]) return;
+    if (el(id)?.dataset.sfTouched) return; // A18: a pre-hydration edit outranks old memory
     MEM[id].value = vv[id];
     mark(wrap(id), "data-r", "Last used", "Restored from your last visit · " + when);
   });
@@ -487,6 +489,7 @@ function register(cfg) {
   (cfg.seeds || []).forEach((id) => {
     const f = wrap(id), i = el(id);
     if (!f || !i || dead.has(id)) return;
+    if (i.dataset.sfTouched) { f.removeAttribute("data-sd"); return; } // A18: typed before boot
     mark(f, "data-sd", "Sample", "Example, ours, not yours. Tap to replace it.");
     i.addEventListener("focus", () => { if (f.hasAttribute("data-sd")) i.select(); });
   });

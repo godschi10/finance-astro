@@ -1,3 +1,15 @@
+## [0.7.159] - 2026-11-28: Savings-goal E18, pre-hydration input and JS-off notice
+
+A18 found 1 HIGH and 1 MEDIUM.
+
+- **H1:** an inline head listener marks any real `input`/`change` as `data-sf-touched` before the module boots. `normalizeToDefaults()`, restore and the seed marker now skip touched fields, so pre-hydration typing survives. Proof: delayed-module load + fill `6000000` → **`6000000` / ₦191,677** on **3/3** runs, with the Sample badge removed; before this it reverted to `5,000,000` / ₦155,690 every time.
+- Browser form restoration does not fire `input`, so it is still normalized away; the A27 protection is unchanged.
+- **M1:** added a `<noscript>` notice: “JavaScript is off: the example figure below is server-rendered, but changing the fields needs JavaScript.” The server figure and editable input remain, but the dead recompute is explained.
+- A18’s passing paths are untouched: 4G LCP 1,700 ms, 3G median 2,280 ms, CLS 0.001, cold 95,654 B, input handler 9–41 ms.
+- Gate now pins the pre-hydration marker, touched-field skips and the notice; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.158] - 2026-11-28: Savings-goal E17, light-theme contrast
 
 A17 found 1 HIGH, 2 MEDIUM, 1 LOW in the light theme; dark measured clean.

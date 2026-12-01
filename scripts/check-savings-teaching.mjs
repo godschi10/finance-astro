@@ -18,6 +18,7 @@ const src = readFileSync(join(root, "src/pages/money-tools/savings-goal-calculat
 const sf = readFileSync(join(root, "src/scripts/smart-fields.js"), "utf8");
 const shell = readFileSync(join(root, "src/components/ToolShell.astro"), "utf8");
 const header = readFileSync(join(root, "src/styles/header.css"), "utf8");
+const layout = readFileSync(join(root, "src/layouts/Layout.astro"), "utf8");
 const checks = [];
 const check = (name, ok, detail = "") => checks.push([name, !!ok, detail]);
 
@@ -50,6 +51,9 @@ check("light preview uses accessible gold", /\.sg-preview-fig\{[^}]*color:var\(-
 check("receipt dim uses the dark-surface token", src.includes(".receipt-dim{color:var(--dark-dim)"));
 check("input focus ring uses accessible gold", shell.includes(".field input:focus,.field select:focus{outline:2px solid var(--gold)"));
 check("always-dark drawer uses bright gold", header.includes(".mno .mlogo .n{color:var(--gold-b)}") && header.includes("color: var(--gold-b);"));
+check("pre-hydration input is marked before boot", layout.includes("sfTouched") && layout.includes("addEventListener(\"input\""));
+check("touched fields survive normalize and restore", sf.includes("n.dataset.sfTouched") && sf.includes("el(id)?.dataset.sfTouched") && sf.includes("i.dataset.sfTouched"));
+check("JS-off notice exists", src.includes("<noscript>") && src.includes("changing the fields needs JavaScript"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

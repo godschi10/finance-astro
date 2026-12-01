@@ -72,6 +72,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <button type="button" class="fx-chip" data-sg-rate="15" aria-pressed="false">15%</button>
 </div>
 <div class="sg-rate-check">Rates move. <a href="/finance-astro/money-tools/savings-rate-comparator/">Check today's actual rates →</a></div>
+<noscript><p class="nojs-note">JavaScript is off: the example figure below is server-rendered, but changing the fields needs JavaScript.</p></noscript>
 <div class="receipt" id="sg-receipt" role="group" aria-labelledby="sg-lbl">
 <p class="receipt-lbl" id="sg-lbl">Save monthly</p>
 <p class="receipt-fig" id="sg-fig" aria-live="polite">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</p>
@@ -138,6 +139,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .fx-chips[aria-label="Annual rate quick picks"] .fx-chip{flex:1 1 44px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:6px 2px}
 @media(max-width:420px){.tgrid{gap:10px}}
 .receipt-dim{color:var(--dark-dim);font-weight:400}
+.nojs-note{margin:0 0 10px;padding:10px 12px;border-left:2px solid var(--gold);background:var(--surface-2);border-radius:0 8px 8px 0;color:var(--text);font-size:12px;line-height:1.55}
 @media(max-width:420px){.sg-preview{gap:6px}.sg-preview-link{margin-left:0}}
 </style>
 <script>
