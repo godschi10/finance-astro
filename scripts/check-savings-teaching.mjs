@@ -39,6 +39,11 @@ check("share payload adds input note", src.includes("data-share-note") && src.in
 check("out-of-range rate has a recovery action", src.includes("id=\"sg-fix-rate\"") && src.includes("Fix the annual rate") && src.includes("min-height:44px"));
 check("recovery action focuses the rate", src.includes('addEventListener("click"') && src.includes('rate.focus()') && src.includes("sg-fix-rate"));
 check("recovery action hides when valid", src.includes("fixRate.hidden = false") && src.includes("fixRate.hidden = true"));
+check("Sample badge is hidden from the accessible name", sf.includes('b.setAttribute("aria-hidden", "true")'));
+check("rate and time-mode hints are associated", src.includes('id="sg-rate-hint"') && src.includes('aria-describedby="sg-rate-hint"') && src.includes('id="sg-sav-hint"') && src.includes('aria-describedby="sg-sav-hint"'));
+check("table has a caption and scoped headers", src.includes('<caption class="sr-only">Year-by-year path to the goal</caption>') && (src.match(/scope="col"/g) || []).length >= 4);
+check("last-change line is a status region", src.includes('id="sg-last-change" role="status"'));
+check("preview and receipt are named groups", src.includes('role="group" aria-label="Current answer preview"') && src.includes('role="group" aria-labelledby="sg-lbl"'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

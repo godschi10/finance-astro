@@ -1,3 +1,17 @@
+## [0.7.157] - 2026-11-28: Savings-goal E16, accessible names and table semantics
+
+A16 found 1 HIGH, 3 MEDIUM, 2 LOW in the accessibility tree.
+
+- **H1:** the generated Sample badge is now `aria-hidden="true"`; the AX names are exactly “Target ₦”, “Have now ₦”, “Annual interest rate %” and “Months” instead of ending in “SAMPLE”.
+- **M1:** `sg-rate-hint` and `sg-sav-hint` are associated with their inputs; the AX rate description is the nominal/effective explanation.
+- **M2:** the year-by-year table has a visually hidden caption (“Year-by-year path to the goal”) and `scope="col"` on all four headers; AX table name is no longer empty.
+- **M3:** `#sg-last-change` is now `role="status"`; a Months 36 edit announces the delta as well as the figure.
+- **L2:** preview and receipt are named groups (“Current answer preview”, “Save monthly”); the dead `aria-label` is now exposed.
+- **L1 recorded:** the article “Savings goal questions” and FAQ “Questions” headings still both exist; their questions are not exact duplicates, and consolidating them belongs to the content pass, not this semantics fix.
+- Gate now pins 25 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.156] - 2026-11-28: Savings-goal E15, keyboard recovery at the rate field
 
 A15 found 1 MEDIUM: entering 99,999% produced a warning with `tabIndex="-1"` and no recovery action; Tab moved to Months.

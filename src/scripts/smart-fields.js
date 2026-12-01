@@ -310,6 +310,8 @@ function mark(f, attr, text, title) {
   const b = document.createElement("span");
   b.className = "sd";
   b.textContent = text;
+  /* A16: the badge is provenance, not part of the field's accessible name. */
+  b.setAttribute("aria-hidden", "true");
   if (title) b.title = title;
   l.appendChild(b);
 }

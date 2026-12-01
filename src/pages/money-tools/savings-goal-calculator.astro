@@ -37,23 +37,23 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <button type="button" class="fx-step active" data-sg-mode="target" aria-pressed="true">Monthly needed</button>
   <button type="button" class="fx-step" data-sg-mode="time" aria-pressed="false">Time to goal</button>
 </div>
-<div class="sg-preview" aria-label="Current answer preview">
+<div class="sg-preview" role="group" aria-label="Current answer preview">
   <span class="sg-preview-lbl" id="sg-preview-lbl">Save monthly</span>
   <strong class="sg-preview-fig" id="sg-preview-fig">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</strong>
   <span class="trust-badge" id="sg-preview-trust" data-trust="example" hidden>Example</span>
   <span class="sg-preview-ctx" id="sg-preview-ctx">at 24 months · 15% quoted annual rate</span>
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
-<p class="sg-last-change" id="sg-last-change" hidden></p>
+<p class="sg-last-change" id="sg-last-change" role="status" hidden></p>
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
 <div class="field" data-cur="NGN"><label for="sg-cur">Have now ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-cur" type="text" value={n(500000)} inputmode="decimal" aria-describedby="sg-cur-hint"></span><p class="hint" id="sg-cur-hint">What you have already saved for this goal.</p></div>
-<div class="field"><label for="sg-rate">Annual interest rate %</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal"><p class="hint">Use the nominal annual rate your provider quotes, before monthly compounding: 15% nominal earns more than 15% over a full year. The receipt shows the effective yield — what one full year actually returns.</p><button type="button" class="sg-fix" id="sg-fix-rate" hidden>Fix the annual rate</button></div>
+<div class="field"><label for="sg-rate">Annual interest rate %</label><input id="sg-rate" type="text" max="100" value="15" inputmode="decimal" aria-describedby="sg-rate-hint"><p class="hint" id="sg-rate-hint">Use the nominal annual rate your provider quotes, before monthly compounding: 15% nominal earns more than 15% over a full year. The receipt shows the effective yield — what one full year actually returns.</p><button type="button" class="sg-fix" id="sg-fix-rate" hidden>Fix the annual rate</button></div>
 <div class="field"><label for="sg-mo">Months</label><input id="sg-mo" type="number" min="1" max="600" step="1" value="24" inputmode="numeric" aria-describedby="sg-mo-hint"><p class="hint" id="sg-mo-hint">Months from today: 2 years is 24 months.</p></div>
-<div class="field" data-cur="NGN" hidden><label for="sg-sav">I can save ₦/month</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-sav" type="text" value="" inputmode="decimal"></span><p class="hint">The monthly amount you can actually commit: the calculator answers how long it takes.</p></div>
+<div class="field" data-cur="NGN" hidden><label for="sg-sav">I can save ₦/month</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-sav" type="text" value="" inputmode="decimal" aria-describedby="sg-sav-hint"></span><p class="hint" id="sg-sav-hint">The monthly amount you can actually commit: the calculator answers how long it takes.</p></div>
 </div>
 <!-- RATE QUICK-PICK CHIPS (S5 item 1) ; adopted from
      page-savings-goal-calculator.php:66-74, whose rate chips are 4/6/8/10/
@@ -72,7 +72,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <button type="button" class="fx-chip" data-sg-rate="15" aria-pressed="false">15%</button>
 </div>
 <div class="sg-rate-check">Rates move. <a href="/finance-astro/money-tools/savings-rate-comparator/">Check today's actual rates →</a></div>
-<div class="receipt" id="sg-receipt">
+<div class="receipt" id="sg-receipt" role="group" aria-labelledby="sg-lbl">
 <p class="receipt-lbl" id="sg-lbl">Save monthly</p>
 <p class="receipt-fig" id="sg-fig" aria-live="polite">{seed.goal_reached ? "₦0: goal reached" : `₦${n(seed.monthly)}`}</p>
 <p class="receipt-sub" id="sg-sub">Over 24 months · monthly compounding</p>
@@ -110,7 +110,8 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="hr"></div>
 <h2 class="tool-h2">Path to the goal</h2>
 <div class="st-table-wrap"><table class="st-table" id="sg-table">
-<thead><tr><th>Year</th><th class="n">Balance</th><th class="n">Deposited</th><th class="n">Interest</th></tr></thead>
+<caption class="sr-only">Year-by-year path to the goal</caption>
+<thead><tr><th scope="col">Year</th><th scope="col" class="n">Balance</th><th scope="col" class="n">Deposited</th><th scope="col" class="n">Interest</th></tr></thead>
 <tbody>
 {rows.map((r) => (<tr><td>{r.year}</td><td class="n">₦{n(r.balance)}</td><td class="n">₦{n(r.deposited)}</td><td class="n">₦{n(r.interest)}</td></tr>))}
 </tbody>
