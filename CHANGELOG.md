@@ -1,3 +1,14 @@
+## [0.7.158] - 2026-11-28: Savings-goal E17, light-theme contrast
+
+A17 found 1 HIGH, 2 MEDIUM, 1 LOW in the light theme; dark measured clean.
+
+- **H1:** light preview figure, “See breakdown”, “Check today's actual rates”, “Fix the annual rate” and the input focus ring now use `--gold` #b45309, not `--gold-b` #f59e0b. Measured ratios: figure 4.77, fix 5.02, rate link 5.02, focus 4.77, all above their thresholds. Dark keeps bright gold because `--gold` is #f59e0b there.
+- **M1:** `(24 months)` now uses `--dark-dim` #8f8575 on the permanently dark receipt: **5.41:1**, up from 3.69.
+- **M2/L1:** always-dark drawer and mobile header accents use bright gold; the light mobile header keeps `--gold` on its white surface. Only the decorative `aria-hidden` ◆ remains below 3:1 and is exempt as decoration.
+- Dark theme re-measured **0 failures**. Gate pins the light tokens, focus ring and drawer scopes; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.157] - 2026-11-28: Savings-goal E16, accessible names and table semantics
 
 A16 found 1 HIGH, 3 MEDIUM, 2 LOW in the accessibility tree.

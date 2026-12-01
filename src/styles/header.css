@@ -78,6 +78,9 @@
   text-decoration: none;
 }
 .logo .n { color: var(--gold); text-shadow: 0 0 14px var(--gold-glow); margin-right: 0.14em; }
+.sh .logo .n{color:var(--gold)}
+.mh .mlogo .n{color:var(--gold)}
+.mno .mlogo .n{color:var(--gold-b)}
 .logo .nm { color: var(--text); }
 .logo::after {
   content: '';
@@ -721,7 +724,7 @@
   justify-content: center;
   border: 1px solid var(--dark-b);
   border-radius: 8px;
-  color: var(--gold);
+  color: var(--gold-b);
   font-size: 11px;
   line-height: 1;
   background: var(--dark-s);
@@ -758,7 +761,7 @@
   min-height: 44px;
   text-decoration: none;
 }
-.mno-list .sub-menu a::before { content: '◆'; font-size: 7px; color: var(--gold); margin-right: 10px; opacity: 0.8; }
+.mno-list .sub-menu a::before { content: '◆'; font-size: 7px; color: var(--gold-b); margin-right: 10px; opacity: 0.8; }
 .mno-list .sub-menu a:active { color: var(--gold-b); }
 .mno-bot { padding: 16px 20px; border-top: 1px solid var(--dark-b); }
 .mno-cta { display: block; width: 100%; text-align: center; background: var(--gold); color: #ffffff; border: none; font-size: 13px; font-weight: 700; padding: 14px; border-radius: var(--r-sm); transition: background var(--t); text-decoration: none; }

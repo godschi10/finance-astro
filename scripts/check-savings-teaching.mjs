@@ -16,6 +16,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const src = readFileSync(join(root, "src/pages/money-tools/savings-goal-calculator.astro"), "utf8");
 const sf = readFileSync(join(root, "src/scripts/smart-fields.js"), "utf8");
+const shell = readFileSync(join(root, "src/components/ToolShell.astro"), "utf8");
+const header = readFileSync(join(root, "src/styles/header.css"), "utf8");
 const checks = [];
 const check = (name, ok, detail = "") => checks.push([name, !!ok, detail]);
 
@@ -44,6 +46,10 @@ check("rate and time-mode hints are associated", src.includes('id="sg-rate-hint"
 check("table has a caption and scoped headers", src.includes('<caption class="sr-only">Year-by-year path to the goal</caption>') && (src.match(/scope="col"/g) || []).length >= 4);
 check("last-change line is a status region", src.includes('id="sg-last-change" role="status"'));
 check("preview and receipt are named groups", src.includes('role="group" aria-label="Current answer preview"') && src.includes('role="group" aria-labelledby="sg-lbl"'));
+check("light preview uses accessible gold", /\.sg-preview-fig\{[^}]*color:var\(--gold\)/.test(src));
+check("receipt dim uses the dark-surface token", src.includes(".receipt-dim{color:var(--dark-dim)"));
+check("input focus ring uses accessible gold", shell.includes(".field input:focus,.field select:focus{outline:2px solid var(--gold)"));
+check("always-dark drawer uses bright gold", header.includes(".mno .mlogo .n{color:var(--gold-b)}") && header.includes("color: var(--gold-b);"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
