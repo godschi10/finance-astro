@@ -1,3 +1,14 @@
+## [0.7.161] - 2026-11-28: Savings-goal E20, trust coverage on every receipt figure
+
+A20 found 1 HIGH and 2 MEDIUM.
+
+- **H1:** zero-month receipts keep their row trust badges. The preview still hides its own pill for “No time left”, but `receiptHasFigure` now recognises the ₦0/₦500,000 rows and keeps their Example/ownership pills; invalid and blank states still remove every badge.
+- **M1:** “Progress to goal” now has its own pill: Example when Target/Have are both sample, Partly yours when one is typed, Yours when both are typed. It hides with the progress row.
+- **M2:** `#sg-fig` and `#sg-sub` no longer auto-inject a trust pill into `.receipt`; the stray bottom “Example” is gone and Reset no longer duplicates it. Seed/reset both have exactly 7 row badges (6 figures + progress + yield) and no receipt-level stray.
+- Gate now 39 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.160] - 2026-11-28: Savings-goal E19, confidence calibration
 
 A19 found 3 HIGH and 1 MEDIUM.

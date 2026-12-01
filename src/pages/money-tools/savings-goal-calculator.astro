@@ -80,7 +80,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="receipt-div" aria-hidden="true"></div>
 <div class="receipt-row"><span>Monthly saving</span><b id="sg-monthly">₦{n(seed.monthly)}</b></div>
 <div class="receipt-row"><span>Already saved</span><b id="sg-principal">₦{n(500000)}</b></div>
-<div class="receipt-row" id="sg-progress-row"><span>Progress to goal</span><b id="sg-progress">10% · ₦{n(4500000)} left</b></div>
+<div class="receipt-row" id="sg-progress-row"><span>Progress to goal</span><b id="sg-progress">10% · ₦{n(4500000)} left</b><span class="trust-badge" id="sg-progress-trust" data-trust="example">Example</span></div>
 <div class="receipt-row"><span>Your deposits <span class="receipt-dim" id="sg-dep-lbl">(24 months)</span></span><b id="sg-dep">₦{n(seed.monthly * 24)}</b></div>
 <div class="receipt-row"><span>Interest earned</span><b id="sg-int">₦{n(seed.interest)}</b></div>
 <div class="receipt-row"><span>Total at deadline</span><b id="sg-tot">₦{n(seed.total)}</b></div>
@@ -412,8 +412,8 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
     const last = sched[sched.length - 1];
     warn.hidden = !(neg || moRcapped || huge);
     warn.textContent = (negSfx + rCapSfx + hugeSfx).trim();
-    sfFig(t("sg-fig"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `${moR} months`);
-    sfFig(t("sg-sub"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `Saving ${nn(sav)}/month · ${ym(moR)} to goal`);
+    sfFig(t("sg-fig"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `${moR} months`, false);
+    sfFig(t("sg-sub"), ["sg-target", "sg-cur", "sg-rate", "sg-sav"], `Saving ${nn(sav)}/month · ${ym(moR)} to goal`, false);
     paintBreakdown(["sg-target", "sg-cur", "sg-rate", "sg-sav"], cur, sav, moR, sav * moR, cg.interest, cg.future);
     tb.innerHTML = "";
     for (const row of sched) {
@@ -457,12 +457,12 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
   }
   warn.hidden = !(neg || moCapped || huge);
   warn.textContent = (negSfx + capSfx + hugeSfx).trim();
-  sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly));
+  sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly), false);
   /* U5 ; the row appears exactly where the page itself declares the goal
      reached (the engine's own goal_reached field), and nowhere else: every
      other path above returns through the reset at render()'s head. */
   paintPostGoal(r.goal_reached, cur, rate);
-  sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`);
+  sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false);
   /* A3 E3 ; the headline monthly figure is rounded before display, so the
      deposit row uses that same rounded amount and the note explains the small
      difference from the engine's unrounded total. */
@@ -708,6 +708,7 @@ const syncPreview = (): void => {
      the document listener AFTER this page's render(), so re-judge here (the
      MutationObserver runs after both listeners) and re-label every pill. */
   const hasFigure = /\d/.test(figTxt);
+  const receiptHasFigure = [...document.querySelectorAll<HTMLElement>("#sg-receipt .receipt-fig, #sg-receipt .receipt-row b")].some((n) => /\d/.test(n.textContent || ""));
   const deps = sgMode === "time"
     ? ["sg-target", "sg-cur", "sg-rate", "sg-sav"]
     : ["sg-target", "sg-cur", "sg-rate", "sg-mo"];
@@ -732,11 +733,12 @@ const syncPreview = (): void => {
   const pills: HTMLElement[] = [
     ...document.querySelectorAll<HTMLElement>("#sg-receipt .trust-badge[data-trust]"),
     ...(previewTrust ? [previewTrust] : []),
-  ].filter((pill) => pill.id !== "sg-eff-trust");
+  ].filter((pill) => pill.id !== "sg-eff-trust" && pill.id !== "sg-progress-trust");
   for (const pill of pills) {
-    if (!hasFigure) {
-      if (pill === previewTrust) { pill.hidden = true; pill.removeAttribute("data-trust"); pill.textContent = ""; }
-      else pill.remove();
+    if (pill === previewTrust) {
+      if (!hasFigure) { pill.hidden = true; pill.removeAttribute("data-trust"); pill.textContent = ""; continue; }
+    } else if (!receiptHasFigure) {
+      pill.remove();
       continue;
     }
     pill.textContent = label[kind];
@@ -747,7 +749,7 @@ const syncPreview = (): void => {
   const progressRow = document.getElementById("sg-progress-row");
   if (progressRow) progressRow.hidden = !hasFigure;
   let effPill = document.getElementById("sg-eff-trust");
-  if (!effPill && hasFigure) {
+  if (!effPill && receiptHasFigure) {
     const eff = document.getElementById("sg-eff");
     if (eff?.parentElement) {
       effPill = document.createElement("span");
@@ -760,9 +762,19 @@ const syncPreview = (): void => {
     const rateWrap = g("sg-rate").closest(".field");
     const effKind = rateWrap?.hasAttribute("data-sd") ? "example" : rateWrap?.hasAttribute("data-r") ? "last-used" : "user";
     const effLabel = effKind === "example" ? "Example" : effKind === "last-used" ? "Last used" : "Yours";
-    effPill.hidden = !hasFigure;
+    effPill.hidden = !receiptHasFigure;
     effPill.textContent = effLabel;
     effPill.setAttribute("data-trust", effKind);
+  }
+  const progressPill = document.getElementById("sg-progress-trust");
+  if (progressPill) {
+    const pDeps = ["sg-target", "sg-cur"];
+    const pSample = pDeps.filter((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-sd")).length;
+    const pTyped = pDeps.filter((id) => { const e = document.getElementById(id) as HTMLInputElement | null; return !e?.closest(".field")?.hasAttribute("data-sd") && (e?.value || "").trim() !== ""; }).length;
+    const pKind = pSample === pDeps.length ? "example" : pSample > 0 ? "partial" : "user";
+    progressPill.hidden = !receiptHasFigure || t("sg-progress-row").hidden;
+    progressPill.textContent = pKind === "example" ? "Example" : pKind === "user" ? "Yours" : `Partly yours: ${pTyped} field${pTyped === 1 ? "" : "s"} yours; ${pSample} still our worked example.`;
+    progressPill.setAttribute("data-trust", pKind === "partial" ? "computed" : pKind);
   }
   if (previewCtx) {
     const hasFigure = /\d/.test(figTxt);

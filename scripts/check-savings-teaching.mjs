@@ -57,7 +57,10 @@ check("JS-off notice exists", src.includes("<noscript>") && src.includes("changi
 check("preview rate is never called a quote", !src.includes("quoted annual rate") && src.includes("assumed annual rate") && src.includes("rateIsSample"));
 check("delta baseline is captured on focus", src.includes('g(id).addEventListener("focus"') && !src.includes("sgLast = curr"));
 check("progress hides without a figure", src.includes("progressRow.hidden = !hasFigure"));
-check("effective yield carries its own trust pill", src.includes('id="sg-eff-trust"') && src.includes('filter((pill) => pill.id !== "sg-eff-trust")'));
+check("effective yield carries its own trust pill", src.includes('id="sg-eff-trust"') && src.includes('filter((pill) => pill.id !== "sg-eff-trust" && pill.id !== "sg-progress-trust")'));
+check("progress carries an ownership pill", src.includes('id="sg-progress-trust"') && src.includes('progressPill.hidden = !receiptHasFigure'));
+check("receipt figures keep badges on zero months", src.includes("receiptHasFigure") && src.includes("#sg-receipt .receipt-fig, #sg-receipt .receipt-row b"));
+check("main figure does not inject a stray badge", src.includes('sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly), false)') && src.includes('sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false)'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
