@@ -1,3 +1,16 @@
+## [0.7.164] - 2026-11-28: Savings-goal E23, reader-language labels and hints
+
+A23 found 1 HIGH, 2 MEDIUM, 1 LOW.
+
+- **H1:** the rate hint is now action-first and 26 words: “Enter the yearly rate your bank shows (the nominal rate, before monthly interest). 15 means 15%, not 0.15. The receipt shows what one year actually pays.”
+- **M1:** labels are reader language: “Saved so far ₦”, “Yearly interest rate %”, “Yearly return after monthly interest”. The old “Have now”, “Annual interest rate” and “Effective annual yield” are gone from the rendered page (annual 0, effective annual yield 0, yield 0).
+- **M2:** the yearly-return note is 26 words, down from 50: “Enter the nominal yearly rate before monthly interest is added. The yearly return above is what one full year actually pays after that interest is added.”
+- **L1:** the rate error, “Fix the yearly rate”, share note, delta line and missing-field names all moved with the rename. The FAQ now asks “before or after monthly interest?” and points to the yearly-return row.
+- 320/390 layout unchanged: no horizontal overflow; chips 44px; first field y816/1021 (recorded layout limit, not claimed fixed).
+- Gate now 48 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.163] - 2026-11-28: Savings-goal E22, low-numeracy unit rails
 
 A22 found 1 HIGH and 1 MEDIUM.

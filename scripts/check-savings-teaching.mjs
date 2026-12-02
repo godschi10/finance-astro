@@ -39,7 +39,7 @@ check("share bar hides without a figure", sf.includes("bar.hidden = !hasFigure")
 check("share URL carries four inputs", src.includes("data-share-url") && src.includes("q.set(\"target\"") && src.includes("q.set(\"rate\""));
 check("share params applied after register", src.includes("sfBind(\"savings-goal-calculator\", gv);\napplyShareParams();\nrender();"));
 check("share payload adds input note", src.includes("data-share-note") && src.includes("Target ₦"));
-check("out-of-range rate has a recovery action", src.includes("id=\"sg-fix-rate\"") && src.includes("Fix the annual rate") && src.includes("min-height:44px"));
+check("out-of-range rate has a recovery action", src.includes("id=\"sg-fix-rate\"") && src.includes("Fix the yearly rate") && src.includes("min-height:44px"));
 check("recovery action focuses the rate", src.includes('addEventListener("click"') && src.includes('rate.focus()') && src.includes("sg-fix-rate"));
 check("recovery action hides when valid", src.includes("fixRate.hidden = false") && src.includes("fixRate.hidden = true"));
 check("Sample badge is hidden from the accessible name", sf.includes('b.setAttribute("aria-hidden", "true")'));
@@ -54,7 +54,7 @@ check("always-dark drawer uses bright gold", header.includes(".mno .mlogo .n{col
 check("pre-hydration input is marked before boot", layout.includes("sfTouched") && layout.includes("addEventListener(\"input\""));
 check("touched fields survive normalize and restore", sf.includes("n.dataset.sfTouched") && sf.includes("el(id)?.dataset.sfTouched") && sf.includes("i.dataset.sfTouched"));
 check("JS-off notice exists", src.includes("<noscript>") && src.includes("changing the fields needs JavaScript"));
-check("preview rate is never called a quote", !src.includes("quoted annual rate") && src.includes("assumed annual rate") && src.includes("rateIsSample"));
+check("preview rate is never called a quote", !src.includes("quoted annual rate") && src.includes("assumed yearly rate") && src.includes("rateIsSample"));
 check("delta baseline is captured on focus", src.includes('g(id).addEventListener("focus"') && !src.includes("sgLast = curr"));
 check("progress hides without a figure", src.includes("progressRow.hidden = !hasFigure"));
 check("effective yield carries its own trust pill", src.includes('id="sg-eff-trust"') && src.includes('filter((pill) => pill.id !== "sg-eff-trust" && pill.id !== "sg-progress-trust")'));
@@ -63,11 +63,13 @@ check("receipt figures keep badges on zero months", src.includes("receiptHasFigu
 check("main figure does not inject a stray badge", src.includes('sfFig(t("sg-fig"), ALL, r.goal_reached ? "₦0: goal reached" : nn(r.monthly), false)') && src.includes('sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false)'));
 check("exact 100-year cap is disclosed", src.includes("const moCapped = moRaw >= 1200;") && src.includes("This plan is capped at 100 years"));
 check("sub-naira monthly is withheld", src.includes("monthlyShown < 1") && src.includes("Monthly below ₦1") && src.includes('tb.innerHTML = ""'));
-check("no-income hides effective yield", src.includes('t("sg-effnote").textContent = "No effective yield until a plan has a target."'));
+check("no-income hides effective yield", src.includes('t("sg-effnote").textContent = "No yearly return until a plan has a target."'));
 check("monthly-equivalent scope is above fields", src.includes("weekly or irregular savers should enter a monthly equivalent"));
-check("rate unit instruction is visible", src.includes("Enter 15 for 15%, not 0.15") && src.includes('id="sg-rate-unit"'));
+check("rate unit instruction is visible", src.includes("15 means 15%, not 0.15") && src.includes('id="sg-rate-unit"'));
 check("months unit instruction is visible", src.includes("Enter months, not years") && src.includes('id="sg-mo-unit"'));
 check("soft unit rails are wired", src.includes("function syncUnitRails") && src.includes("Check the rate:") && src.includes("Check the unit:") && src.includes("enter ${months * 12} months"));
+check("low-literacy labels are in place", src.includes("Saved so far ₦") && src.includes("Yearly interest rate %") && src.includes("Yearly return after monthly interest"));
+check("rate hint is action-first and short", src.includes("Enter the yearly rate your bank shows") && src.includes("15 means 15%, not 0.15"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
