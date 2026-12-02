@@ -65,6 +65,9 @@ check("exact 100-year cap is disclosed", src.includes("const moCapped = moRaw >=
 check("sub-naira monthly is withheld", src.includes("monthlyShown < 1") && src.includes("Monthly below ₦1") && src.includes('tb.innerHTML = ""'));
 check("no-income hides effective yield", src.includes('t("sg-effnote").textContent = "No effective yield until a plan has a target."'));
 check("monthly-equivalent scope is above fields", src.includes("weekly or irregular savers should enter a monthly equivalent"));
+check("rate unit instruction is visible", src.includes("Enter 15 for 15%, not 0.15") && src.includes('id="sg-rate-unit"'));
+check("months unit instruction is visible", src.includes("Enter months, not years") && src.includes('id="sg-mo-unit"'));
+check("soft unit rails are wired", src.includes("function syncUnitRails") && src.includes("Check the rate:") && src.includes("Check the unit:") && src.includes("enter ${months * 12} months"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

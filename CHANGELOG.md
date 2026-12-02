@@ -1,3 +1,14 @@
+## [0.7.163] - 2026-11-28: Savings-goal E22, low-numeracy unit rails
+
+A22 found 1 HIGH and 1 MEDIUM.
+
+- **H1:** the rate hint now says “Enter 15 for 15%, not 0.15.” A soft rail appears for any rate above 0 and below 1: “Check the rate: 0.15% is less than 1%. If you meant 15%, enter 15.” It never refuses the figure; the visitor decides.
+- **M1:** the Months hint now says “Enter months, not years: 2 years is 24 months.” A soft rail appears for 1–11 months: “Check the unit: 2 months means 2 months. If you meant 2 years, enter 24 months.”
+- Rails are hidden at seed, 15%, 12 months and all normal values; no horizontal overflow at 390 or 320; chips stay 44px high (two rows at 320).
+- Gate now 46 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.162] - 2026-11-28: Savings-goal E21, cap and scenario boundaries
 
 A21 found 1 HIGH, 1 MEDIUM, 1 LOW.
