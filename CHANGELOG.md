@@ -1,3 +1,14 @@
+## [0.7.166] - 2026-11-28: Savings-goal E27, Back-forward ownership
+
+A27 found 1 HIGH and 1 LOW.
+
+- **H1:** a `clearStaleSeedBadges()` pass now runs before the history repaint. If a bfcache-restored field still carries `data-sd` but its value differs from the server default, the marker is removed first; the page's trust sync then labels the visible values “Partly yours: 2 fields yours; 2 still our worked example.” Live Back proof: 6,000,000 / 1,000,000 → ₦167,433 → Partly yours, last-change hidden.
+- Untouched seed fields still re-arm as Example; Reset/Back returns Example; true-return/reload/Restore paths unchanged.
+- **L1 recorded:** true-return Target still paints raw `6000000` vs stored `6,000,000`; figure correct, A13 formatting class, not a memory rewrite.
+- Gate now 50 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.165] - 2026-11-28: Savings-goal E25, night toggle boundary
 
 A25 found 1 MEDIUM: the off-state Remember toggle track was #211f1a on #0d0b08 — 1.00:1 against its own fill, 1.19:1 against the page.

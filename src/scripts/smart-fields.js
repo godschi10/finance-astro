@@ -705,6 +705,17 @@ window.addEventListener("load", () => { storageReady = true; });
 /* A39 ; browser form restoration can strip the Sample badges before this
    pageshow handler runs. Re-arm only untouched seed values: a restored
    pension (data-r) and a shortcut stay theirs. */
+function clearStaleSeedBadges() {
+  /* A27 ; bfcache restores the visitor's field values but can also restore the
+     old SAMPLE marker. A touched-looking value (not the server default) must
+     not keep calling itself our example. Run this BEFORE the history repaint
+     so the page's own trust/pill sync sees the corrected provenance. */
+  (CFG.seeds || []).forEach((id) => {
+    const f = wrap(id), i = el(id);
+    if (!f || !i || !f.hasAttribute("data-sd")) return;
+    if (String(i.value) !== String(defaultOf(i))) mark(f, "", "", "");
+  });
+}
 function rearmSeedBadges() {
   (CFG.seeds || []).forEach((id) => {
     const f = wrap(id), i = el(id);
@@ -725,6 +736,7 @@ window.addEventListener("pageshow", (e) => {
       normalizeToDefaults();
       if (rememberOn()) restore();
     }
+    clearStaleSeedBadges();
     repaintAfterHistory();
     rearmSeedBadges();
     storageReady = true;
