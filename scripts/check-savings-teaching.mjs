@@ -69,6 +69,7 @@ check("rate unit instruction is visible", src.includes("15 means 15%, not 0.15")
 check("months unit instruction is visible", src.includes("Enter months, not years") && src.includes('id="sg-mo-unit"'));
 check("soft unit rails are wired", src.includes("function syncUnitRails") && src.includes("Check the rate:") && src.includes("Check the unit:") && src.includes("enter ${months * 12} months"));
 check("low-literacy labels are in place", src.includes("Saved so far ₦") && src.includes("Yearly interest rate %") && src.includes("Yearly return after monthly interest"));
+check("dark remember toggle has a visible boundary", shell.includes('[data-theme="dark"] .tgl-track{background:var(--surface-3);border-color:#8a7c63}'));
 check("rate hint is action-first and short", src.includes("Enter the yearly rate your bank shows") && src.includes("15 means 15%, not 0.15"));
 
 let bad = 0;

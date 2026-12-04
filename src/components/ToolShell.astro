@@ -457,6 +457,9 @@ details.faq p{margin-top:12px;font-size:1rem;line-height:1.8;color:var(--text-mi
 .tgl input:checked+.tgl-track .tgl-thumb{transform:translateX(18px);background:#0d0b08}
 .tgl input:checked~.tgl-lbl{color:var(--text)}
 .tgl input:focus-visible+.tgl-track{outline:2px solid var(--gold-b);outline-offset:2px}
+/* A25 ; the off-state track disappeared into the night page (#211f1a on
+   #0d0b08 = 1.19:1). Scoped to dark form controls; light mode is untouched. */
+[data-theme="dark"] .tgl-track{background:var(--surface-3);border-color:#8a7c63}
 .crumbs{font-size:12px;color:var(--text-dim);margin-bottom:16px}
 .crumbs a{color:var(--gold)}
 .slink{color:var(--gold);font-weight:700}

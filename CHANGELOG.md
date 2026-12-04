@@ -1,3 +1,12 @@
+## [0.7.165] - 2026-11-28: Savings-goal E25, night toggle boundary
+
+A25 found 1 MEDIUM: the off-state Remember toggle track was #211f1a on #0d0b08 — 1.00:1 against its own fill, 1.19:1 against the page.
+
+- Scoped `[data-theme="dark"] .tgl-track` to `background: var(--surface-3); border-color: #8a7c63`. Measured border vs page **4.81:1**, border vs fill **4.26:1**; the 16px thumb and checked gold state are unchanged.
+- Light mode untouched. Gate now 49 checks; check 8/8.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.164] - 2026-11-28: Savings-goal E23, reader-language labels and hints
 
 A23 found 1 HIGH, 2 MEDIUM, 1 LOW.
