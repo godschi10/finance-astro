@@ -229,6 +229,7 @@ function reset() {
      (verified in all 16), so dispatching the two events the page already listens
      for re-runs its own maths on the restored values. The page keeps every figure
      it owns; we only press its own buttons. */
+  groupDisplayValues(); // A27-L1: reset must hand back the same grouped display as boot
   restored.forEach((s) => s.el.dispatchEvent(new Event(s.checked || s.el.tagName === "SELECT" ? "change" : "input", { bubbles: true })));
   if (!restored.length) { // Reset with nothing to put back must still repaint
     const f = SNAP.find((s) => !s.checked && s.el.tagName === "INPUT");
@@ -496,6 +497,7 @@ function register(cfg) {
   (cfg.context || []).forEach(ctx);
   (cfg.derive || []).forEach(offer);
   restore(); // after the seeds: your own remembered number outranks our example
+  groupDisplayValues(); // A27-L1: restored raw digits get the same grouping as typed ones
   paint();
   syncClear();
 }
@@ -705,6 +707,21 @@ window.addEventListener("load", () => { storageReady = true; });
 /* A39 ; browser form restoration can strip the Sample badges before this
    pageshow handler runs. Re-arm only untouched seed values: a restored
    pension (data-r) and a shortcut stay theirs. */
+function groupDisplayValues() {
+  /* A27-L1 ; a true back-forward return restores the visitor's raw keystrokes
+     (`6000000`) while the server-rendered fields use group separators. The
+     maths is fine, but the field reads like a different number. Group only a
+     plain digit string; already-grouped values, decimals and empty fields are
+     left alone, and this runs before the history repaint so the page's own pm()
+     parser sees the same value it already accepted. */
+  $$('.field[data-cur] input[inputmode="decimal"]', scope()).forEach((n) => {
+    const m = String(n.value).match(/^(\s*)(\d+)(\.\d*)?(\s*)$/);
+    if (!m) return;
+    const digits = m[2].replace(/^0+(?=\d)/, '');
+    const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    n.value = m[1] + grouped + (m[3] || '') + m[4];
+  });
+}
 function clearStaleSeedBadges() {
   /* A27 ; bfcache restores the visitor's field values but can also restore the
      old SAMPLE marker. A touched-looking value (not the server default) must
@@ -737,6 +754,7 @@ window.addEventListener("pageshow", (e) => {
       if (rememberOn()) restore();
     }
     clearStaleSeedBadges();
+    groupDisplayValues();
     repaintAfterHistory();
     rearmSeedBadges();
     storageReady = true;

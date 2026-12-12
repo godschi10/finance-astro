@@ -1,3 +1,11 @@
+## [0.7.168] - 2026-12-09: A27-L1, restored raw money formatting
+
+- A true return / remembered reload could restore Target as raw `6000000` while the page uses grouped naira. `groupDisplayValues()` now groups a plain digit string on the history repaint and after `restore()`; already-grouped, decimal and empty values are untouched, and the page's own `pm()` parser accepts the same number.
+- Live proof: true-return Target **6,000,000**, figure **₦167,433**, ownership “Partly yours”; Back same; remembered 7,777,777 / 222,222 restores grouped, **₦269,121**.
+- Savings-teaching gate **52/52**.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39.
+
 ## [0.7.167] - 2026-12-09: Savings-goal E28 cross-tool links; NGX table refresh
 
 **E28 (A28 M1):** the two calculators the savings-goal article names now have real targets. A “Keep planning” row links to the Inflation-Adjusted Savings Calculator and the Naira Value Calculator; the note says plainly that they answer a different question and **do not carry this goal's target or saved amount**. Both CTAs are 97px high and fit 390/320 without overflow.
