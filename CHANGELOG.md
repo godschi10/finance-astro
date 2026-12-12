@@ -1,3 +1,13 @@
+## [0.7.167] - 2026-12-09: Savings-goal E28 cross-tool links; NGX table refresh
+
+**E28 (A28 M1):** the two calculators the savings-goal article names now have real targets. A “Keep planning” row links to the Inflation-Adjusted Savings Calculator and the Naira Value Calculator; the note says plainly that they answer a different question and **do not carry this goal's target or saved amount**. Both CTAs are 97px high and fit 390/320 without overflow.
+
+**A28 L1 kept as a resource:** “Check today's actual rates” still opens the comparator with its own sample, not the savings result. It is a rates resource, not a result handoff.
+
+**Maintained NGX table:** re-checked against the **NGX Daily Official List (Equities) for 02/12/2026**, the table and curated examples now carry one stamp: `2026-12-02`. Prices and dividend-per-share values refreshed; the pinned vector expectation was updated with them. `check-maintained-staleness` is green (0 tables needing recheck), not date-silenced.
+
+Gates: build 84 · check **8/8** · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39 · savings-teaching **51/51**.
+
 ## [0.7.166] - 2026-11-28: Savings-goal E27, Back-forward ownership
 
 A27 found 1 HIGH and 1 LOW.

@@ -2,7 +2,7 @@
 //
 // The WordPress port kept one shared "verified" string for three tables, but
 // those tables have different verification histories. The NGX table was
-// re-verified on 2026-10-24; the savings-rate and transfer-fee tables were not,
+// re-verified on 2026-12-02; the savings-rate and transfer-fee tables were not,
 // so their honest stamps remain "September 2026".
 //
 // Each table owns its stamp in its own module (dividend.ts, savings-rate.ts,

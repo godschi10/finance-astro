@@ -71,6 +71,7 @@ check("soft unit rails are wired", src.includes("function syncUnitRails") && src
 check("low-literacy labels are in place", src.includes("Saved so far ₦") && src.includes("Yearly interest rate %") && src.includes("Yearly return after monthly interest"));
 check("dark remember toggle has a visible boundary", shell.includes('[data-theme="dark"] .tgl-track{background:var(--surface-3);border-color:#8a7c63}'));
 check("back clears stale Sample markers before repaint", sf.includes("function clearStaleSeedBadges") && sf.includes("clearStaleSeedBadges();\n    repaintAfterHistory();") && sf.includes('if (String(i.value) !== String(defaultOf(i))) mark(f, "", "", "");'));
+check("cross-tool CTAs are real links", src.includes("ctaTitle=\"Keep planning\"") && src.includes("money-tools/inflation-savings-calculator/") && src.includes("money-tools/naira-value-calculator/") && src.includes("do not carry this goal"));
 check("rate hint is action-first and short", src.includes("Enter the yearly rate your bank shows") && src.includes("15 means 15%, not 0.15"));
 
 let bad = 0;

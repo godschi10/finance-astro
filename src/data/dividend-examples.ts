@@ -2,7 +2,7 @@
 // for the Dividend & ROI estimator. MAINTAINED DATA, single-sourced: each
 // example's share PRICE and DIVIDEND-PER-SHARE are read from the SAME maintained
 // NGX table the tool's dropdown reads (src/lib/dividend.ts ngxDividendStocks(),
-// verified 2026-09-01), so a chip can never print a figure the maintained table
+// verified 2026-12-02), so a chip can never print a figure the maintained table
 // does not also carry and no quoted price is invented. The GROWTH figures are
 // the tool's own default assumptions (10%/8%), labelled illustrative ;  never a
 // forecast ;  and the projection the page shows is net of the 10% WHT the page's
@@ -37,7 +37,7 @@ export interface DividendExample {
 }
 
 /** Date the maintained NGX table these examples draw from was last verified. */
-const DIV_EXAMPLES_VERIFIED_ON = "2026-10-24";
+const DIV_EXAMPLES_VERIFIED_ON = "2026-12-02";
 export function dividendExamplesVerifiedOn(): string {
   return DIV_EXAMPLES_VERIFIED_ON;
 }

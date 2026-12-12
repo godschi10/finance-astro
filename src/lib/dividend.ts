@@ -3,7 +3,7 @@
 // This table's own frozen verification stamp. Only this table's data may be
 // re-verified independently; do not reuse the retiring PHP theme's shared
 // maintained stamp here.
-export const NGX_PRICES_VERIFIED_ON = "2026-10-24";
+export const NGX_PRICES_VERIFIED_ON = "2026-12-02";
 
 export interface NgxStock {
   name: string;
@@ -13,17 +13,18 @@ export interface NgxStock {
   freq: number;
 }
 
-/** Maintained NGX table (verified 2026-10-24; indicative, not live quotes). */
+/** Maintained NGX table (prices and dividends re-checked 2026-12-02 against the
+ *  NGX Daily Official List for 02/12/2026; indicative, not live quotes). */
 export function ngxDividendStocks(): NgxStock[] {
   return [
-    { name: "Dangote Cement", ticker: "DANGCEM", price: 1010.0, dps: 45.0, freq: 1 },
-    { name: "BUA Cement", ticker: "BUACEMENT", price: 297.0, dps: 10.0, freq: 1 },
-    { name: "MTN Nigeria", ticker: "MTNN", price: 825.0, dps: 41.0, freq: 2 },
-    { name: "GTCO", ticker: "GTCO", price: 122.0, dps: 11.76, freq: 1 },
-    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 121.50, dps: 8.75, freq: 1 },
-    { name: "Stanbic IBTC", ticker: "STANBIC", price: 160.0, dps: 6.0, freq: 1 },
-    { name: "United Capital", ticker: "UCAP", price: 16.55, dps: 1.0, freq: 1 },
-    { name: "Nigerian Breweries", ticker: "NB", price: 75.0, dps: 0.0, freq: 1 },
+    { name: "Dangote Cement", ticker: "DANGCEM", price: 1323.0, dps: 45.63, freq: 2 },
+    { name: "BUA Cement", ticker: "BUACEMENT", price: 298.0, dps: 10.0, freq: 1 },
+    { name: "MTN Nigeria", ticker: "MTNN", price: 796.0, dps: 26.01, freq: 2 },
+    { name: "GTCO", ticker: "GTCO", price: 114.5, dps: 8.10, freq: 2 },
+    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 103.0, dps: 14.80, freq: 2 },
+    { name: "Stanbic IBTC", ticker: "STANBIC", price: 163.0, dps: 12.73, freq: 2 },
+    { name: "United Capital", ticker: "UCAP", price: 16.50, dps: 1.23, freq: 2 },
+    { name: "Nigerian Breweries", ticker: "NB", price: 72.0, dps: 2.63, freq: 2 },
   ];
 }
 

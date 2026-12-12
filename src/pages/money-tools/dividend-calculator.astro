@@ -19,7 +19,7 @@ const pctCagr = (v: number) => formatGrouped(v, 1);
 const seed = dividendProject(DIVIDEND_SEED.investment, DIVIDEND_SEED.price, DIVIDEND_SEED.dps, DIVIDEND_SEED.price_growth, DIVIDEND_SEED.div_growth, DIVIDEND_SEED.years, DIVIDEND_SEED.drip, 10);
 const stocks = ngxDividendStocks();
 /* #10 (fifth audit) ; curated dated NGX worked examples. Real figures only:
-   price/DPS resolve against the maintained NGX table (verified 2026-10-24),
+   price/DPS resolve against the maintained NGX table (verified 2026-12-02),
    growth is the tool's own default 10%/8% (illustrative), net of 10% WHT. */
 const examples = dividendExamples();
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
@@ -69,7 +69,7 @@ const artTitle = await articleTitleOf();
     assumptions ; never a quoted or invented price. BUTTONS, not inputs: the
     behavioural suite's control inventory and its first-two-live-field slots
     (dv-inv, dv-pg) are unchanged, and these sit AFTER the .tgrid so no live
-    field loses its slot. Indicative figures, verified 2026-10-24; growth
+    field loses its slot. Indicative figures, verified 2026-12-02; growth
     10%/8% is illustrative; net of 10% WHT. */}
 <div class="fx-chips" style="margin-top:10px" role="group" aria-label="Curated NGX stock examples">
 <span class="hint">Try a curated NGX example:</span>
