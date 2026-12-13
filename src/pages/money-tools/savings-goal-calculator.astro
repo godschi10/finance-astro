@@ -19,8 +19,12 @@ const rows = savingsSchedule(5000000, 500000, 0.15, 24, "monthly");
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ---
 <ToolShell title="Savings Goal Calculator, Monthly Target - GWill Finance" description="What must you save monthly to hit your target? Exact monthly figure plus a year-by-year path from where you stand." slug="savings-goal-calculator" tool="Savings Goal Calculator" lede="Name the target and the deadline: the calculator names the monthly price. Already there? It tells you straight." verified="Monthly saving · monthly compounding" faqs={[
-  { q: "What if I already passed the target?", a: "Monthly drops to zero and the receipt says the goal is reached. Protect the win: move the surplus to the next goal." },
-  { q: "Does a higher rate really change the monthly?", a: "Dramatically over long deadlines. In our worked example, 0% needs ₦187,500 a month and 15% needs ₦155,690 — ₦31,810 less each month for the same ₦5,000,000 goal. The interest pays part of the goal for you." },
+  { q: "What is the difference between Target and Saved so far?", a: "Target is the amount you want to reach. Saved so far is money already set aside for this goal. The monthly figure is the gap after the future value of what you already have; swapping the two gives a believable but wrong plan." },
+  { q: "What is the difference between Monthly needed and Time to goal?", a: "Monthly needed solves the payment for the deadline you set. Time to goal flips the question: enter what you can save each month, and it answers how long the target takes. Both modes use the same target, saved amount and rate." },
+  { q: "What if I already passed the target?", a: "In Monthly needed mode, the monthly drops to zero and the receipt says the goal is reached. Time to goal works the other way: it waits for a monthly amount, so the same already-passed target shows Enter what you can save rather than a zero. Protect the win: move the surplus to the next goal." },
+  { q: "Do I enter 15 or 0.15 for the rate, and months or years?", a: "Enter 15 for 15%, not 0.15. Enter months in the timeline: 2 years is 24 months. If you type a rate below 1% or a timeline below 2 months, the page shows a soft check; it does not silently convert the unit." },
+  { q: "What do Example, Partly yours and assumed mean?", a: "Example means the field still holds our worked example, not your number. Partly yours means some fields are yours and some are still the example. Yours means you replaced every field. Assumed on the rate line means it is our 15% example, not a provider's quote." },
+  { q: "Does a higher rate really change the monthly?", a: "Dramatically over long deadlines. In our worked example, 0% needs ₦187,500 a month and 15% needs ₦155,690, which is ₦31,810 less each month for the same ₦5,000,000 goal. The interest pays part of the goal for you." },
   { q: "Is the rate I type before or after monthly interest?", a: "Enter the nominal rate before monthly interest is added. We add interest every month, so a typed 15% actually pays 16.08% over a full year once that monthly interest is counted. The yearly return row shows that figure; compare it with what a provider advertises." },
 ]}
 
@@ -54,6 +58,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
 <p class="hint sg-scope">This plan assumes the same amount saved at the end of each month; weekly or irregular savers should enter a monthly equivalent.</p>
+<p class="hint sg-jump"><a href="#fx-faq-h">Questions about these fields ↓</a></p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="sg-target">Target ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="sg-target" type="text" value={n(5000000)} inputmode="decimal"></span></div>
@@ -134,6 +139,8 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .sg-legend{margin:0 0 10px}
 .sg-guide{margin:0 0 10px;color:var(--text-dim)}
 .sg-scope{margin:0 0 10px;color:var(--text-dim);font-size:12px;line-height:1.5}
+.sg-jump{margin:0 0 6px}
+.sg-jump a{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font-weight:700;font-size:12px}
 .sg-unit{margin:6px 0 0;padding:7px 10px;border-left:2px solid var(--amber-border);background:var(--amber-muted);border-radius:0 7px 7px 0;color:var(--amber);font-size:12px;line-height:1.5}
 .sg-unit[hidden]{display:none!important}
 .sg-rate-check{margin-top:6px;font-size:12px;color:var(--text-dim)}

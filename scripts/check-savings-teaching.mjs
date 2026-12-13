@@ -75,6 +75,12 @@ check("cross-tool CTAs are real links", src.includes("ctaTitle=\"Keep planning\"
 check("restored raw money is grouped", sf.includes("function groupDisplayValues") && sf.includes("groupDisplayValues(); // A27-L1") && sf.includes("groupDisplayValues();\n    repaintAfterHistory();"));
 check("bare trailing dot is completed before grouping", sf.includes("if (frac === '.') frac = '.0';"));
 check("rate hint is action-first and short", src.includes("Enter the yearly rate your bank shows") && src.includes("15 means 15%, not 0.15"));
+check("FAQ count is seven", (src.match(/\{ q: "/g) || []).length === 7);
+check("FAQ covers target and saved", src.includes("What is the difference between Target and Saved so far?") && src.includes("swapping the two gives a believable but wrong plan"));
+check("FAQ covers the two modes", src.includes("What is the difference between Monthly needed and Time to goal?") && src.includes("Time to goal works the other way"));
+check("FAQ covers rate and month units", src.includes("Enter 15 for 15%, not 0.15") && src.includes("2 years is 24 months"));
+check("FAQ explains ownership words", src.includes("What do Example, Partly yours and assumed mean?") && src.includes("Assumed on the rate line"));
+check("FAQ jump points at a real section", src.includes('href="#fx-faq-h"') && shell.includes('id="fx-faq-h"'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

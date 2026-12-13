@@ -1,3 +1,14 @@
+## [0.7.170] - 2026-12-13: Savings-goal E29, FAQ coverage and jump
+
+A29 found 2 HIGH / 2 MEDIUM / 1 LOW in the three-question FAQ.
+
+- Added **Target vs Saved** and **Monthly needed vs Time to goal** questions; the “already passed the target” answer now says it applies in Monthly needed mode and that Time to goal shows “Enter what you can save”.
+- Added **15 vs 0.15 / months vs years** and **Example / Partly yours / assumed** answers. No duplicate of the nominal-rate question.
+- Added a 44px **Questions about these fields ↓** jump at y779 to `#fx-faq-h`; it lands the heading at 76px, no overflow at 390/320.
+- FAQ count **7** visible and **7** FAQPage questions, all schema answers plain text.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39 · savings-teaching **59/59**.
+
 ## [0.7.169] - 2026-12-13: Corrective NGX DPS + trailing-dot restore
 
 Independent review caught two shipped defects.
