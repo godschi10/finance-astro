@@ -82,7 +82,7 @@ export function dividendExamples(): DividendExample[] {
       years: base.years,
       verifiedOn: DIV_EXAMPLES_VERIFIED_ON,
       sourceNote:
-        `Indicative ₦${s.price.toLocaleString("en-US")} price and ₦${s.dps.toLocaleString("en-US")} DPS from the maintained NGX table (verified ${DIV_EXAMPLES_VERIFIED_ON}); ` +
+        `Indicative ₦${s.price.toLocaleString("en-US")} price and ₦${s.dps.toLocaleString("en-US")} latest declared DPS from the maintained NGX table (verified ${DIV_EXAMPLES_VERIFIED_ON}); ` +
         `${base.priceGrowthPct}%/${base.divGrowthPct}% growth is illustrative, not a forecast; figures net of 10% WHT. Check your broker for a tradable price.`,
     };
   });

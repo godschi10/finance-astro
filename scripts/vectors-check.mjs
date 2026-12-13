@@ -425,19 +425,19 @@ const extra = Object.keys(byName).filter((n) => !cases.some(([c]) => c === n) &&
 {
   const a = D.ngxDividendStocks();
   const expected = [
-    { name: "Dangote Cement", ticker: "DANGCEM", price: 1323.0, dps: 45.63, freq: 2 },
+    { name: "Dangote Cement", ticker: "DANGCEM", price: 1323.0, dps: 45.00, freq: 1 },
     { name: "BUA Cement", ticker: "BUACEMENT", price: 298.0, dps: 10.0, freq: 1 },
-    { name: "MTN Nigeria", ticker: "MTNN", price: 796.0, dps: 26.01, freq: 2 },
-    { name: "GTCO", ticker: "GTCO", price: 114.5, dps: 8.10, freq: 2 },
-    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 103.0, dps: 14.80, freq: 2 },
-    { name: "Stanbic IBTC", ticker: "STANBIC", price: 163.0, dps: 12.73, freq: 2 },
-    { name: "United Capital", ticker: "UCAP", price: 16.50, dps: 1.23, freq: 2 },
-    { name: "Nigerian Breweries", ticker: "NB", price: 72.0, dps: 2.63, freq: 2 },
+    { name: "MTN Nigeria", ticker: "MTNN", price: 796.0, dps: 26.00, freq: 2 },
+    { name: "GTCO", ticker: "GTCO", price: 113.10, dps: 1.00, freq: 1 },
+    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 103.0, dps: 1.50, freq: 1 },
+    { name: "Stanbic IBTC", ticker: "STANBIC", price: 165.0, dps: 4.50, freq: 1 },
+    { name: "United Capital", ticker: "UCAP", price: 16.50, dps: 0.30, freq: 1 },
+    { name: "Nigerian Breweries", ticker: "NB", price: 72.0, dps: 1.03, freq: 1 },
   ];
   const r = cmp(a, expected, "dividend_stocks[corrected]");
   if (r) { fail++; console.log(`FAIL ${r}`); }
   else pass++;
-  console.log("DECLARED DIVERGENCE dividend_stocks: TS NGX table re-verified 2026-12-02 from the NGX Daily Official List; retiring PHP theme still carries older figures, intentional divergence, current values asserted. See CHANGELOG 0.7.64 Divergences.");
+  console.log("DECLARED DIVERGENCE dividend_stocks: TS NGX table re-verified 2026-12-02 from the NGX Daily Official List dividend column (latest declared DPS, never dividend + EPS); retiring PHP theme still carries older figures, intentional divergence, current values asserted. See CHANGELOG 0.7.64 Divergences.");
 }
 // The three vectors above stopped comparing against the PHP oracle because the
 // oracle snapshot pins the bare 1.045 street premium. They are NOT dropped, 

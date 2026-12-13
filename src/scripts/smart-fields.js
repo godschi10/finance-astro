@@ -719,7 +719,12 @@ function groupDisplayValues() {
     if (!m) return;
     const digits = m[2].replace(/^0+(?=\d)/, '');
     const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    n.value = m[1] + grouped + (m[3] || '') + m[4];
+    let frac = m[3] || '';
+    /* A27 regression ; pmHonest() rejects a grouped number with a bare dot
+       ("6,000,000.") although it accepts the ungrouped "6000000.". Finish the
+       half-typed decimal as ".0" before grouping, so the value survives. */
+    if (frac === '.') frac = '.0';
+    n.value = m[1] + grouped + frac + m[4];
   });
 }
 function clearStaleSeedBadges() {

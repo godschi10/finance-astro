@@ -73,6 +73,7 @@ check("dark remember toggle has a visible boundary", shell.includes('[data-theme
 check("back clears stale Sample markers before repaint", sf.includes("function clearStaleSeedBadges") && sf.includes("clearStaleSeedBadges();\n    groupDisplayValues();\n    repaintAfterHistory();") && sf.includes('if (String(i.value) !== String(defaultOf(i))) mark(f, "", "", "");'));
 check("cross-tool CTAs are real links", src.includes("ctaTitle=\"Keep planning\"") && src.includes("money-tools/inflation-savings-calculator/") && src.includes("money-tools/naira-value-calculator/") && src.includes("do not carry this goal"));
 check("restored raw money is grouped", sf.includes("function groupDisplayValues") && sf.includes("groupDisplayValues(); // A27-L1") && sf.includes("groupDisplayValues();\n    repaintAfterHistory();"));
+check("bare trailing dot is completed before grouping", sf.includes("if (frac === '.') frac = '.0';"));
 check("rate hint is action-first and short", src.includes("Enter the yearly rate your bank shows") && src.includes("15 means 15%, not 0.15"));
 
 let bad = 0;

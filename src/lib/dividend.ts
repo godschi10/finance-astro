@@ -14,17 +14,22 @@ export interface NgxStock {
 }
 
 /** Maintained NGX table (prices and dividends re-checked 2026-12-02 against the
- *  NGX Daily Official List for 02/12/2026; indicative, not live quotes). */
+ *  NGX Daily Official List for 02/12/2026; indicative, not live quotes).
+ *
+ *  `dps` is the LATEST DECLARED dividend per share (the NGX dividends column),
+ *  never dividend + EPS. The old table had annual-looking totals; do not add
+ *  interim/final columns or EPS here without a documented annual-total source.
+ *  `freq` is metadata only and is not used by dividendProject(). */
 export function ngxDividendStocks(): NgxStock[] {
   return [
-    { name: "Dangote Cement", ticker: "DANGCEM", price: 1323.0, dps: 45.63, freq: 2 },
+    { name: "Dangote Cement", ticker: "DANGCEM", price: 1323.0, dps: 45.00, freq: 1 },
     { name: "BUA Cement", ticker: "BUACEMENT", price: 298.0, dps: 10.0, freq: 1 },
-    { name: "MTN Nigeria", ticker: "MTNN", price: 796.0, dps: 26.01, freq: 2 },
-    { name: "GTCO", ticker: "GTCO", price: 114.5, dps: 8.10, freq: 2 },
-    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 103.0, dps: 14.80, freq: 2 },
-    { name: "Stanbic IBTC", ticker: "STANBIC", price: 163.0, dps: 12.73, freq: 2 },
-    { name: "United Capital", ticker: "UCAP", price: 16.50, dps: 1.23, freq: 2 },
-    { name: "Nigerian Breweries", ticker: "NB", price: 72.0, dps: 2.63, freq: 2 },
+    { name: "MTN Nigeria", ticker: "MTNN", price: 796.0, dps: 26.00, freq: 2 },
+    { name: "GTCO", ticker: "GTCO", price: 113.10, dps: 1.00, freq: 1 },
+    { name: "Zenith Bank", ticker: "ZENITHBANK", price: 103.0, dps: 1.50, freq: 1 },
+    { name: "Stanbic IBTC", ticker: "STANBIC", price: 165.00, dps: 4.50, freq: 1 },
+    { name: "United Capital", ticker: "UCAP", price: 16.50, dps: 0.30, freq: 1 },
+    { name: "Nigerian Breweries", ticker: "NB", price: 72.0, dps: 1.03, freq: 1 },
   ];
 }
 

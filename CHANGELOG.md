@@ -1,3 +1,15 @@
+## [0.7.169] - 2026-12-13: Corrective NGX DPS + trailing-dot restore
+
+Independent review caught two shipped defects.
+
+**HIGH — NGX “DPS” included EPS.** The 2026-12-02 refresh read the PDF’s dividend column plus the EPS column for 7 of 8 stocks. The table now carries the **latest declared dividend per share only** — DANGCEM 45.00, BUACEMENT 10.00, MTNN 26.00, GTCO 1.00, ZENITHBANK 1.50, STANBIC 4.50, UCAP 0.30, NB 1.03 — and the chip provenance says “latest declared DPS”, never annual total. GTCO price corrected to **113.10** and STANBIC to **165.00** (the first price column is the market price; the second is the scrip/alternative column). `freq` is back to its prior metadata values; it is not used by `dividendProject()`.
+
+**MEDIUM — bare trailing dot regression.** Grouping `6000000.` produced `6,000,000.`, which `pmHonest()` rejects after restore. A bare dot now becomes `.0` before grouping: **6,000,000.0**, figure **₦191,677**, “Partly yours” survive reload. Static gate pins the guard; live repro confirmed.
+
+**Verified:** corrected GTCO chip reads **₦113.1 price / ₦1 latest declared DPS** in the built page; trailing-dot restore computes `₦191,677`; table vectors 94/0; staleness 0 tables.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39 · savings-teaching 53/53.
+
 ## [0.7.168] - 2026-12-09: A27-L1, restored raw money formatting
 
 - A true return / remembered reload could restore Target as raw `6000000` while the page uses grouped naira. `groupDisplayValues()` now groups a plain digit string on the history repaint and after `restore()`; already-grouped, decimal and empty values are untouched, and the page's own `pm()` parser accepts the same number.
