@@ -299,6 +299,7 @@ function computeTrustKind(deps: readonly string[], empty: boolean): TrustKind {
   if (empty) return "example";
   let hasSample = false;
   let hasLastUsed = false;
+  let hasShortcut = false;
   let allUser = true;
   for (const id of deps) {
     const field = document.getElementById(id);
@@ -306,11 +307,14 @@ function computeTrustKind(deps: readonly string[], empty: boolean): TrustKind {
     if (!wrap) continue;
     if (wrap.hasAttribute("data-sd")) { hasSample = true; allUser = false; }
     else if (wrap.hasAttribute("data-r")) { hasLastUsed = true; allUser = false; }
+    else if (wrap.hasAttribute("data-shortcut")) { hasShortcut = true; allUser = false; }
     else if (field && field.value.trim() === "") { allUser = false; }
   }
-  if (hasSample) return "example";
+  if (hasSample && !hasShortcut) return "example";
   if (hasLastUsed) return "last-used";
+  if (hasShortcut) return "computed";
   if (allUser && deps.length > 0) return "user";
+  if (hasSample) return "example";
   return "computed";
 }
 

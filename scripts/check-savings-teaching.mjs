@@ -81,6 +81,11 @@ check("FAQ covers the two modes", src.includes("What is the difference between M
 check("FAQ covers rate and month units", src.includes("Enter 15 for 15%, not 0.15") && src.includes("2 years is 24 months"));
 check("FAQ explains ownership words", src.includes("What do Example, Partly yours and assumed mean?") && src.includes("Assumed on the rate line"));
 check("FAQ jump points at a real section", src.includes('href="#fx-faq-h"') && shell.includes('id="fx-faq-h"'));
+check("rate quick-picks are marked shortcuts", src.includes('smartFields.markShortcut("sg-rate"') && sf.includes("function markShortcut") && sf.includes("data-shortcut"));
+check("shortcuts are never saved as visitor memory", sf.includes('w.hasAttribute("data-sd") || w.hasAttribute("data-shortcut")'));
+check("Clear examples clears shortcuts", sf.includes('$$(".field[data-sd], .field[data-shortcut]")'));
+check("Clear rule names Samples and Shortcuts", src.includes("Clear examples</strong> removes only our Sample and Shortcut values"));
+check("quick-pick delta names its source", src.includes('" Rate quick pick."'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

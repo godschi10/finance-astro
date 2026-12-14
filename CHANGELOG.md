@@ -1,3 +1,14 @@
+## [0.7.171] - 2026-12-13: Savings-goal E30, shortcut provenance
+
+A30 found 2 HIGH / 1 MEDIUM / 1 LOW.
+
+- A rate quick-pick is now marked by `smartFields.markShortcut()`: the field carries a visible **Shortcut** badge, is excluded from `save()`, and is **not** restored as “Last used”. Live-local proof: chip 10% writes no `gwill-sf-*` key; reload returns the 15% seed; ownership says **“1 shortcut; 3 still our worked example”**; effective return says **Computed**, not Yours.
+- The last-change line now ends **“Rate quick pick.”**
+- **Clear examples** clears both Sample and Shortcut fields; the shortcut rate no longer survives, and the button hides when nothing site-written remains. The legend states the rule: it removes only our Sample/Shortcut values, never typed values.
+- A30 correction: the earlier “stale preview context” claim was withdrawn after re-measuring `display:none`; no code was spent on it.
+
+Gates: build 84 · check 8/8 · check:ux 33/33 · test:calc 131/0/7 + salary contract 39/39 · savings-teaching **64/64**.
+
 ## [0.7.170] - 2026-12-13: Savings-goal E29, FAQ coverage and jump
 
 A29 found 2 HIGH / 2 MEDIUM / 1 LOW in the three-question FAQ.

@@ -306,6 +306,9 @@ function mark(f, attr, text, title) {
   if (p) p.remove();
   f.removeAttribute("data-sd");
   f.removeAttribute("data-r");
+  /* Preserve a shortcut on a bare field clear; Clear examples removes it explicitly.
+     A new Sample/Last-used mark still replaces a stale shortcut. */
+  if (attr && attr !== "data-shortcut") f.removeAttribute("data-shortcut");
   const l = f.querySelector("label");
   if (!attr || !l) return;
   f.setAttribute(attr, "");
@@ -321,6 +324,13 @@ function mark(f, attr, text, title) {
 /* Storage. Both directions are wrapped for private mode; a value the user
    cleared is dropped from the record rather than written as "" ; so a cleared
    seed can never come back wearing LAST USED. */
+/* E30 ; a site-written shortcut (rate quick-pick, derived offer) is not the
+   visitor's number. Mark it with the same visible provenance grammar as a
+   Sample, and keep it out of save()/Clear-the-samples ambiguity. */
+function markShortcut(id, text = "Shortcut", title = "") {
+  mark(wrap(id), "data-shortcut", text, title);
+}
+
 function save() {
   /* P2-8/D5: the opt-in is OFF by default ; no write at all while it is off.
      `resetting` stays first: during a reset, silence is the contract. */
@@ -334,7 +344,7 @@ function save() {
      what the visitor actually entered (badge gone, value present, not derived)
      is ever remembered. */
   Object.keys(MEM).forEach((id) => {
-    const w = wrap(id); if (w && w.hasAttribute("data-sd")) return;
+    const w = wrap(id); if (w && (w.hasAttribute("data-sd") || w.hasAttribute("data-shortcut"))) return;
     const s = MEM[id].value;
     // A27 ; a default is already what a reload shows. Writing it back makes
     // "Clear my saved numbers" look defeated on the next load for no gain.
@@ -460,16 +470,17 @@ function markEmpty(box, isEmpty) {
    survives (§2a/§3.2). Reset is untouched ; its meaning changes, not its code. */
 function syncClear() {
   const b = $("[data-sf-clear]");
-  if (b) b.hidden = !$(".field[data-sd]");
+  if (b) b.hidden = !$(".field[data-sd], .field[data-shortcut]");
 }
 
 function clearExamples() {
-  $$(".field[data-sd]").forEach((f) => {
+  $$(".field[data-sd], .field[data-shortcut]").forEach((f) => {
     const i = f.querySelector("input");
     if (!i) return;
     if (i.value !== "") { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); }
     if (i.id) dead.add(i.id);
     mark(f, "", "", "");
+    f.removeAttribute("data-shortcut");
   });
   save(); // a cleared value is never persisted, and the stored one is gone
   $$(".receipt").forEach((r) => markEmpty(r, true));
@@ -766,7 +777,7 @@ window.addEventListener("pageshow", (e) => {
   }, 0);
 });
 
-const smartFields = { register: register, markEmpty: markEmpty };
+const smartFields = { register: register, markEmpty: markEmpty, markShortcut: markShortcut };
 if (typeof window !== "undefined") window.smartFields = smartFields;
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();

@@ -55,7 +55,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <a class="sg-preview-link" href="#sg-receipt">See breakdown</a>
 </div>
 <p class="sg-last-change" id="sg-last-change" role="status" hidden></p>
-<p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
+<p class="hint sg-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it. <strong>Clear examples</strong> removes only our Sample and Shortcut values; it never deletes what you typed.</p>
 <p class="hint sg-guide" id="sg-guide" role="status" aria-live="polite" hidden></p>
 <p class="hint sg-scope">This plan assumes the same amount saved at the end of each month; weekly or irregular savers should enter a monthly equivalent.</p>
 <p class="hint sg-jump"><a href="#fx-faq-h">Questions about these fields ↓</a></p>
@@ -593,6 +593,9 @@ function paintSgChange(id: string, prev: SgOutcome, curr: SgOutcome): void {
       ? `${name} ${v}: time to goal unchanged at ${curr.value} months.`
       : `${name} ${v}: time to goal ${diff > 0 ? "up" : "down"} ${Math.abs(diff)} month${Math.abs(diff) === 1 ? "" : "s"} to ${curr.value} months.`;
   }
+  if (id === "sg-rate" && g("sg-rate").closest(".field")?.hasAttribute("data-shortcut")) {
+    line = line.trim().replace(/\.$/, "") + " Rate quick pick.";
+  }
   sgLcBox.textContent = line.trim();
   sgLcBox.hidden = false;
 }
@@ -655,7 +658,10 @@ function syncRateChips(): void {
 }
 for (const b of RATE_CHIPS) {
   b.addEventListener("click", () => {
+    if (!sgBlocked) sgLast = readOutcome();
     g("sg-rate").value = b.dataset.sgRate as string;
+    /* E30 ; a quick-pick is a shortcut, not the visitor's quote. */
+    smartFields.markShortcut("sg-rate", "Shortcut", "Rate quick pick, not your own quote.");
     g("sg-rate").dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -775,9 +781,11 @@ const syncPreview = (): void => {
     : ["sg-target", "sg-cur", "sg-rate", "sg-mo"];
   const sampleCount = deps.filter((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-sd")).length;
   const lastUsed = deps.some((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-r"));
+  const shortcutCount = deps.filter((id) => document.getElementById(id)?.closest(".field")?.hasAttribute("data-shortcut")).length;
   const typedCount = deps.filter((id) => {
     const el = document.getElementById(id) as HTMLInputElement | null;
-    return !el?.closest(".field")?.hasAttribute("data-sd") && (el?.value || "").trim() !== "";
+    const field = el?.closest(".field");
+    return !field?.hasAttribute("data-sd") && !field?.hasAttribute("data-shortcut") && (el?.value || "").trim() !== "";
   }).length;
   let kind: "example" | "last-used" | "user" | "computed" | "partial" = "computed";
   if (sampleCount === deps.length) kind = "example";
@@ -789,7 +797,7 @@ const syncPreview = (): void => {
     "last-used": "Last used",
     user: "Yours",
     computed: "Computed",
-    partial: `Partly yours: ${typedCount} field${typedCount === 1 ? "" : "s"} yours; ${sampleCount} still our worked example.`,
+    partial: `Partly yours: ${[typedCount ? `${typedCount} field${typedCount === 1 ? "" : "s"} yours` : "", shortcutCount ? `${shortcutCount} shortcut${shortcutCount === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ")}; ${sampleCount} still our worked example.`,
   };
   const pills: HTMLElement[] = [
     ...document.querySelectorAll<HTMLElement>("#sg-receipt .trust-badge[data-trust]"),
@@ -821,8 +829,8 @@ const syncPreview = (): void => {
   }
   if (effPill) {
     const rateWrap = g("sg-rate").closest(".field");
-    const effKind = rateWrap?.hasAttribute("data-sd") ? "example" : rateWrap?.hasAttribute("data-r") ? "last-used" : "user";
-    const effLabel = effKind === "example" ? "Example" : effKind === "last-used" ? "Last used" : "Yours";
+    const effKind = rateWrap?.hasAttribute("data-sd") ? "example" : rateWrap?.hasAttribute("data-r") ? "last-used" : rateWrap?.hasAttribute("data-shortcut") ? "computed" : "user";
+    const effLabel = effKind === "example" ? "Example" : effKind === "last-used" ? "Last used" : effKind === "computed" ? "Computed" : "Yours";
     effPill.hidden = !receiptHasFigure;
     effPill.textContent = effLabel;
     effPill.setAttribute("data-trust", effKind);
