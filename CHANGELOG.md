@@ -1,3 +1,11 @@
+## [0.7.172] - 2026-12-13: Savings-goal E31, blank time share
+
+A31 found one HIGH: Time to goal with the monthly field empty still emitted `?mode=time&sav=` and a note saying **“I can save ₦0/month”**, while the page said **“Enter what you can save.”**
+
+- `shareFmt()` now returns empty for an empty field; empty never normalizes to `0`.
+- `syncShareData()` removes both `data-share-url` and `data-share-note` in Time mode until a monthly saving exists; filled ₦100,000 still emits `sav=100000` and **35 months**.
+- Savings gate **65/65**.
+
 ## [0.7.171] - 2026-12-13: Savings-goal E30, shortcut provenance
 
 A30 found 2 HIGH / 1 MEDIUM / 1 LOW.

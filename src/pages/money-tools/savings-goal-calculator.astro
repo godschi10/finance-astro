@@ -671,7 +671,9 @@ function shareNum(raw: string): string {
   return (raw || "").replace(/,/g, "").trim();
 }
 function shareFmt(raw: string): string {
-  const n = Number(shareNum(raw));
+  const digits = shareNum(raw);
+  if (digits === "") return ""; // an empty field is not ₦0
+  const n = Number(digits);
   return Number.isFinite(n) ? formatGrouped(n, 0) : "";
 }
 function syncShareData(): void {
@@ -681,14 +683,18 @@ function syncShareData(): void {
   const have = shareFmt(g("sg-cur").value);
   const rate = g("sg-rate").value.trim();
   const months = g("sg-mo").value.trim();
-  const sav = shareFmt(g("sg-sav").value);
+  const savRaw = g("sg-sav").value.trim();
+  const sav = shareFmt(savRaw);
   if (!target || !have || !rate) { receipt.removeAttribute("data-share-url"); receipt.removeAttribute("data-share-note"); return; }
   const u = new URL(location.href); u.search = ""; u.hash = "";
   const q = new URLSearchParams();
   q.set("target", shareNum(g("sg-target").value));
   q.set("have", shareNum(g("sg-cur").value));
   q.set("rate", rate);
-  if (sgMode === "time" && sav) {
+  if (sgMode === "time") {
+    /* A31 ; an empty monthly saving is "not set", not ₦0/month. Do not emit a
+       share payload the recipient would read as a zero-income plan. */
+    if (!savRaw || sav === "") { receipt.removeAttribute("data-share-url"); receipt.removeAttribute("data-share-note"); return; }
     q.set("mode", "time");
     q.set("sav", shareNum(g("sg-sav").value));
   } else if (months) {

@@ -86,6 +86,7 @@ check("shortcuts are never saved as visitor memory", sf.includes('w.hasAttribute
 check("Clear examples clears shortcuts", sf.includes('$$(".field[data-sd], .field[data-shortcut]")'));
 check("Clear rule names Samples and Shortcuts", src.includes("Clear examples</strong> removes only our Sample and Shortcut values"));
 check("quick-pick delta names its source", src.includes('" Rate quick pick."'));
+check("blank time share is not zero", src.includes('if (!savRaw || sav === "")') && src.includes('if (digits === "") return "";'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
