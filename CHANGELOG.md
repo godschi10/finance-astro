@@ -1,3 +1,13 @@
+## [0.7.173] - 2026-12-13: Savings-goal E32, print surface
+
+A32 found 1 HIGH / 2 MEDIUM: the 2-page PDF still carried every dead screen control, the Sample legend/jump copy, and the privacy paragraph.
+
+- Print CSS now hides: theme picker, search/menu chrome, mode stepper, Copy/Share bar, Clear examples/Reset/Clear saved, Keep-planning CTAs (and their heading), jump links, “See breakdown”, the rates link, the skip link, the legend and the privacy notice.
+- The share bar is tagged `data-print-hide` at injection, so every tool's Copy/Share drops without new selectors.
+- Kept on paper: the receipt with ownership pills, the scope/assumption line, the year table, the method footnote and the disclaimer.
+- Verified: PDF **2 pages**, zero visible interactive elements in print emulation, no legend/jump/privacy/CTA text; receipt ₦155,690 with 8 Example pills intact.
+- Savings gate **66/66**.
+
 ## [0.7.172] - 2026-12-13: Savings-goal E31, blank time share
 
 A31 found one HIGH: Time to goal with the monthly field empty still emitted `?mode=time&sav=` and a note saying **“I can save ₦0/month”**, while the page said **“Enter what you can save.”**

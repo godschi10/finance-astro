@@ -87,6 +87,7 @@ check("Clear examples clears shortcuts", sf.includes('$$(".field[data-sd], .fiel
 check("Clear rule names Samples and Shortcuts", src.includes("Clear examples</strong> removes only our Sample and Shortcut values"));
 check("quick-pick delta names its source", src.includes('" Rate quick pick."'));
 check("blank time share is not zero", src.includes('if (!savRaw || sav === "")') && src.includes('if (digits === "") return "";'));
+check("print hides dead controls and web-only copy", shell.includes(".tp,.sf-mem,.sg-jump,.sg-legend,.sg-preview-link,.nojs-note{display:none!important}") && shell.includes("[data-print-hide],.sf-share,[data-sf-copy]") && shell.includes(".skip,.sg-rate-check{display:none!important}") && shell.includes('data-print-hide><span class="stitle">'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

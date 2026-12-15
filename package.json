@@ -1,6 +1,6 @@
 {
   "name": "finance-astro",
-  "version": "0.7.172",
+  "version": "0.7.173",
   "type": "module",
   "scripts": {
     "build": "node scripts/gen-og.mjs && node scripts/fetch-snapshot.mjs && astro build",

@@ -96,7 +96,7 @@ if (faqs.length) graph.push({
 <div class="con" style="margin-top:32px;padding-bottom:48px">
   <div class="ad-bg"></div>
   <slot />
-  <div class="sf-ctrls" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:24px;align-items:center">
+  <div class="sf-ctrls" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:24px;align-items:center" data-print-hide>
     <button class="btn b-ghost b-sm" type="button" data-sf-clear hidden>Clear examples</button>
     <button class="btn b-ghost b-sm" type="button" data-sf-reset>Reset</button>
     <button class="btn b-ghost b-sm sf-forge" type="button" data-sf-clear-saved aria-live="polite">Clear my saved numbers</button>
@@ -152,8 +152,8 @@ if (faqs.length) graph.push({
   )}
   {(ctas.length > 0 || ctaNote) && (
     <>
-      <div class="shd" style="margin:28px 0 16px"><span class="stitle">{ctaTitle}</span></div>
-      <div class="fx-aff">
+      <div class="shd" style="margin:28px 0 16px" data-print-hide><span class="stitle">{ctaTitle}</span></div>
+      <div class="fx-aff" data-print-hide>
         {ctaNote && <p style="font-size:13px;line-height:1.7;color:var(--text-dim);margin:0 0 12px">{ctaNote}</p>}
         <div style="display:flex;flex-wrap:wrap;gap:8px">
           {ctas.map((c) => (<a class={`btn ${c.ghost ? "b-ghost" : "b-green"}`} style="flex:1;justify-content:center" href={c.href}>{c.label}</a>))}
@@ -294,6 +294,13 @@ if (faqs.length) graph.push({
   .ticker,.sh,.mh,.mno,.gs,.footer,.mfooter{display:none!important}
   .ad-bg,.sf-ctrls,.sf-share,.fx-aff,.g3,.slink,.gwill-breadcrumbs{display:none!important}
   .fx-stepper,.st-jump,.offer,.fx-chips,.fx-chip,.fx-copy.art-body{display:none!important}
+  /* A32 ; dead-on-paper controls and web-only copy do not print. The theme
+     picker, search chrome and mode stepper are screen furniture; the controls
+     row, jump links and privacy notice are interactions or web policy, not
+     part of a paper plan. Screen-only teaching (legend) drops; the scope line
+     stays: it describes the printed assumption. */
+  .tp,.sf-mem,.sg-jump,.sg-legend,.sg-preview-link,.nojs-note{display:none!important}
+  [data-print-hide],.sf-share,[data-sf-copy],[data-sf-share],[data-sf-reset],[data-sf-clear],[data-sf-clear-saved],.fx-aff a,.fx-aff button,.skip,.sg-rate-check{display:none!important}
   .receipt,.st-table,table.st{break-inside:avoid}
   .field input,.field select{background:#fff!important;color:#111!important;border-color:#999!important}
   .apps-hero{background:none!important;border-bottom:none}

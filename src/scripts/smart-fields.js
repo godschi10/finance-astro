@@ -591,6 +591,7 @@ function initShare() {
     if (r.nextElementSibling && r.nextElementSibling.classList.contains("sf-share")) return;
     const bar = document.createElement("div");
     bar.className = "sf-share";
+    bar.setAttribute("data-print-hide", "");
     const copy = document.createElement("button");
     copy.type = "button";
     copy.className = "btn b-ghost b-sm";
