@@ -88,6 +88,9 @@ check("Clear rule names Samples and Shortcuts", src.includes("Clear examples</st
 check("quick-pick delta names its source", src.includes('" Rate quick pick."'));
 check("blank time share is not zero", src.includes('if (!savRaw || sav === "")') && src.includes('if (digits === "") return "";'));
 check("print hides dead controls and web-only copy", shell.includes(".tp,.sf-mem,.sg-jump,.sg-legend,.sg-preview-link,.nojs-note{display:none!important}") && shell.includes("[data-print-hide],.sf-share,[data-sf-copy]") && shell.includes(".skip,.sg-rate-check{display:none!important}") && shell.includes('data-print-hide><span class="stitle">'));
+check("junk target gets the not-a-number sentence", src.includes('reads "${targetRaw}": not a number') && src.includes('const junk = targetRaw !== "" && pmBlank(targetRaw)'));
+check("negative target leads its own sentence", src.includes('"Enter a target greater than ₦0. " + negTarget'));
+check("cleared-field clause only for empty fields", src.includes(': "Enter a target greater than ₦0: a cleared field is not a reached goal."'));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

@@ -1,3 +1,13 @@
+## [0.7.174] - 2026-12-13: Savings-goal E34, error voice by cause
+
+A34 found 1 MEDIUM / 2 LOW in the target-field error branch.
+
+- Typed junk (`abc`) now gets the fleet's not-a-number sentence: **“"Target ₦" reads "abc": not a number. Retype it as a plain number.”** — it no longer claims the field was cleared.
+- The “a cleared field is not a reached goal” clause now prints **only** for a genuinely empty field.
+- A negative target leads with the demand and carries the rewrite as its own sentence: **“Enter a target greater than ₦0. "Target ₦" is negative: it is treated as ₦0.”**
+- All other A34-proven voices unchanged: out-of-range rate with the 44px fix button, soft unit rails, cap and too-large sentences, goal-reached line.
+- Savings gate **69/69**.
+
 ## [0.7.173] - 2026-12-13: Savings-goal E32, print surface
 
 A32 found 1 HIGH / 2 MEDIUM: the 2-page PDF still carried every dead screen control, the Sample legend/jump copy, and the privacy paragraph.

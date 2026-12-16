@@ -164,7 +164,7 @@ import { savingsCalculate, savingsSchedule, savingsMonthsToGoal, compoundGrowth,
 import { formatGrouped } from "../../lib/format";
 import { pm, pmBlank } from "../../scripts/pm";
 import smartFields from "../../scripts/smart-fields";
-import { TOOL_FIELDS, sfEmpty, sfIsEmpty, sfBind, sfFig, sfNegative, sfTooLarge } from "../../data/tool-fields";
+import { TOOL_FIELDS, sfEmpty, sfIsEmpty, sfBind, sfFig, sfNegative, sfTooLarge, labelOf } from "../../data/tool-fields";
 /* F1 ; fleet-wide negative shape (the crypto tool's winner): a negative prints
    −₦X (U+2212 minus before the symbol), never ₦-X. format.ts stays
    PHP-parity-pinned (it mirrors gwill_paye_number), so this is fixed per page
@@ -377,8 +377,20 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
   }
   const targetRaw = g("sg-target").value.trim();
   if (targetRaw === "" || target <= 0) {
+    /* A34 ; the cause decides the sentence. A genuinely cleared field says
+       "a cleared field is not a reached goal"; typed junk gets the fleet's
+       not-a-number sentence; a negative entry leads with the negative
+       rewrite instead of appending it to the blank line. */
     warn.hidden = false;
-    warn.textContent = "Enter a target greater than ₦0: a cleared field is not a reached goal." + negSfx + capSfx + hugeSfx;
+    const junk = targetRaw !== "" && pmBlank(targetRaw)
+      ? `"${labelOf("sg-target")}" reads "${targetRaw}": not a number. Retype it as a plain number.`
+      : "";
+    const negTarget = pm(g("sg-target").value) < 0 ? `"${labelOf("sg-target")}" is negative: it is treated as ₦0.` : "";
+    warn.textContent = (junk
+      ? junk
+      : negTarget
+        ? "Enter a target greater than ₦0. " + negTarget
+        : "Enter a target greater than ₦0: a cleared field is not a reached goal.") + capSfx + hugeSfx;
     t("sg-fig").textContent = "Enter a target";
     t("sg-sub").textContent = sgMode === "time" ? "No time figure until the target is set." : "No monthly figure until the target is set.";
     sfFig(t("sg-eff"), [], "–");
