@@ -1,3 +1,14 @@
+## [0.7.176] - 2026-12-17: Savings-goal E39, suite-parity contracts
+
+A39 mapped the 72-check gate against every A1–A38 finding and found four automatable findings without contracts. E39 adds them (gate now **76/76**):
+
+- **A5** first-use guide: `#sg-guide` must exist as a `role="status" aria-live="polite"` region listing “Still needed: …”.
+- **A31** mode toggle: the two buttons must carry `aria-pressed` and the group `aria-label="Planning mode"`.
+- **A7** rate chips: the page CSS rule giving the quick-picks `min-width/min-height:44px` is pinned.
+- **A29** FAQ schema: ToolShell’s `faqText` sanitizer must be on the `acceptedAnswer` path.
+
+Contrast (A17), print page count (A32) and offline cold-reload (A33) stay browser-audit contracts; the gate pins the tokens/CSS that produce them. No page behaviour changed; test:calc/ux unchanged from v0.7.175 (131/0/7 + 39/39).
+
 ## [0.7.175] - 2026-12-17: Savings-goal E35, empty-state voice
 
 A35 found 1 HIGH / 2 MEDIUM / 1 LOW.

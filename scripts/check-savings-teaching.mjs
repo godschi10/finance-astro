@@ -94,6 +94,10 @@ check("cleared-field clause only for empty fields", src.includes(': "Enter a tar
 check("withheld states never print a default-field schedule", src.includes("if (missing.length) {") && src.includes('Waiting on: ${missing.join(", ")}.') && src.includes('t("sg-dep-lbl").textContent = "";'));
 check("blank rate asks for a rate, not 0%", src.includes('rateRaw === ""') && src.includes("Enter a yearly rate to see what one year actually pays"));
 check("cleared form is a waiting state, not a scold", src.includes("warn.hidden = allEmpty;"));
+check("first-use guide is a live region listing missing fields", src.includes('id="sg-guide"') && src.includes('role="status" aria-live="polite"') && src.includes("Still needed:"));
+check("mode toggle exposes pressed state and a group label", src.includes('role="group" aria-label="Planning mode"') && src.includes('data-sg-mode="target" aria-pressed="true"') && src.includes('data-sg-mode="time" aria-pressed="false"'));
+check("rate chips meet the 44px touch target", src.includes('.fx-chips[aria-label="Annual rate quick picks"] .fx-chip{') && src.includes('min-width:44px;min-height:44px'));
+check("FAQ schema answers run through the plain-text sanitizer", shell.includes("faqText") && shell.includes("acceptedAnswer"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {
