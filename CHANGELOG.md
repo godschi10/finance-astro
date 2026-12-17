@@ -1,3 +1,14 @@
+## [0.7.175] - 2026-12-17: Savings-goal E35, empty-state voice
+
+A35 found 1 HIGH / 2 MEDIUM / 1 LOW.
+
+- **H1:** a withheld receipt no longer prints a year-by-year schedule built from default fields. With Target-only or Target+Saved+Rate (Months missing) the table is now empty, the deposits parenthetical is cleared, and the sub-line reads “Waiting on: …” instead of a bare dash.
+- **M1:** a blank rate is no longer described as 0%; the footnote asks “Enter a yearly rate…” and the 0% no-interest sentence only appears for a real 0%.
+- **M2:** a fully cleared form is a waiting state, not a scold — the target warning hides when every field is empty and returns the moment one field holds a value.
+- **L1:** the receipt sub-line carries a waiting line in partial states instead of “–”.
+- Full states unchanged: seed still prints the 2-row schedule, ₦155,690 and “(24 months)”.
+- Savings gate **72/72**.
+
 ## [0.7.174] - 2026-12-13: Savings-goal E34, error voice by cause
 
 A34 found 1 MEDIUM / 2 LOW in the target-field error branch.

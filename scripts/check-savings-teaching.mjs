@@ -91,6 +91,9 @@ check("print hides dead controls and web-only copy", shell.includes(".tp,.sf-mem
 check("junk target gets the not-a-number sentence", src.includes('reads "${targetRaw}": not a number') && src.includes('const junk = targetRaw !== "" && pmBlank(targetRaw)'));
 check("negative target leads its own sentence", src.includes('"Enter a target greater than ₦0. " + negTarget'));
 check("cleared-field clause only for empty fields", src.includes(': "Enter a target greater than ₦0: a cleared field is not a reached goal."'));
+check("withheld states never print a default-field schedule", src.includes("if (missing.length) {") && src.includes('Waiting on: ${missing.join(", ")}.') && src.includes('t("sg-dep-lbl").textContent = "";'));
+check("blank rate asks for a rate, not 0%", src.includes('rateRaw === ""') && src.includes("Enter a yearly rate to see what one year actually pays"));
+check("cleared form is a waiting state, not a scold", src.includes("warn.hidden = allEmpty;"));
 
 let bad = 0;
 for (const [name, ok, detail] of checks) {

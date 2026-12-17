@@ -306,6 +306,10 @@ function render() {
   paintPostGoal(false, 0, 0);
   clearBreakdown();
   syncGuide();
+  /* A35 ; one snapshot of the still-missing fields decides every withheld
+     surface below: the table, the deposits parenthetical and the receipt
+     sub-line must not print a schedule for fields nobody has filled. */
+  const missing = missingFields();
   /* P2-1 ; effective yield first: a pure function of the rate field, so it is
      never withheld by a missing TARGET or DEADLINE (only by a missing rate,
      which is the honest dependency). Going through sfFig rather than a bare
@@ -317,9 +321,12 @@ function render() {
   const ratePct = Math.max(0, pm(g("sg-rate").value) || 0);
   /* A3 E3 ; the generic nominal/effective footnote is false at 0%. Keep the
      explanation for an actual rate; state the no-interest case plainly. */
-  t("sg-effnote").innerHTML = ratePct <= 0
-    ? "A <strong>0%</strong> rate adds no interest: the monthly figure is simply the gap spread across the months. Set a rate above 0% to see compounding."
-    : "Enter the <strong>nominal</strong> yearly rate before monthly interest is added. The yearly return above is what one full year actually pays after that interest is added.";
+  const rateRaw = g("sg-rate").value.trim();
+  t("sg-effnote").innerHTML = rateRaw === ""
+    ? "Enter a yearly rate to see what one year actually pays after monthly interest is added."
+    : ratePct <= 0
+      ? "A <strong>0%</strong> rate adds no interest: the monthly figure is simply the gap spread across the months. Set a rate above 0% to see compounding."
+      : "Enter the <strong>nominal</strong> yearly rate before monthly interest is added. The yearly return above is what one full year actually pays after that interest is added.";
   /* A30 (v0.7.93): the yield goes through formatGrouped like every other
      figure on this receipt, so the >=1e21 e-notation guard applies here too
      (rate 99999 printed "1.294016159715512e+25%"); below the break
@@ -381,7 +388,8 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
        "a cleared field is not a reached goal"; typed junk gets the fleet's
        not-a-number sentence; a negative entry leads with the negative
        rewrite instead of appending it to the blank line. */
-    warn.hidden = false;
+    const allEmpty = ["sg-target", "sg-cur", "sg-rate", "sg-mo"].every((id) => g(id).value.trim() === "");
+    warn.hidden = allEmpty; // A35 M2 ; a cleared form is a waiting state, not a scold
     const junk = targetRaw !== "" && pmBlank(targetRaw)
       ? `"${labelOf("sg-target")}" reads "${targetRaw}": not a number. Retype it as a plain number.`
       : "";
@@ -541,6 +549,14 @@ const capSfx = moCapped ? " This plan is capped at 100 years: figures price the 
   paintPostGoal(r.goal_reached, cur, rate);
   sfFig(t("sg-sub"), ALL, r.goal_reached ? "Nothing left to save into this goal." : `Over ${mo} months · monthly compounding`, false);
   paintBreakdown(ALL, cur, monthlyShown, mo, monthlyShown * mo, r.interest, r.total);
+  if (missing.length) {
+    /* A35 H1/L1 ; the headline is withheld, so the year-by-year path, the
+       deposits parenthetical and the sub-line must withhold too. */
+    tb.innerHTML = "";
+    t("sg-dep-lbl").textContent = "";
+    t("sg-sub").textContent = `Waiting on: ${missing.join(", ")}.`;
+    return;
+  }
   tb.innerHTML = "";
   for (const row of sched) {
     const tr = document.createElement("tr");
