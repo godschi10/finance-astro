@@ -29,7 +29,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="field" data-cur="NGN"><label for="ci-prin">Starting principal ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-prin" type="text" value="100000" inputmode="decimal"></span></div>
 <div class="field" data-cur="NGN"><label for="ci-dep">Deposit per period ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-dep" type="text" value="50000" inputmode="decimal" aria-describedby="ci-dep-hint"></span><p class="hint" id="ci-dep-hint">Per the Deposit frequency below — default monthly.</p></div>
 <div class="field"><label for="ci-freq">Deposit frequency</label><select id="ci-freq" aria-describedby="ci-freq-hint"><option value="monthly" selected>Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select><p class="hint" id="ci-freq-hint">How often you add money to the plan.</p></div>
-<div class="field"><label for="ci-rate">Annual rate %</label><input id="ci-rate" type="text" max="100" value="10" inputmode="decimal" aria-describedby="ci-rate-hint"><p class="hint" id="ci-rate-hint">Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. At 10% nominal applied monthly, the effective rate is 10.47%.</p></div>
+<div class="field"><label for="ci-rate">Annual rate %</label><input id="ci-rate" type="text" max="100" value="10" inputmode="decimal" aria-describedby="ci-rate-hint"><p class="hint" id="ci-rate-hint">Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. At 10% nominal applied monthly, the effective rate is 10.47%.</p><button type="button" class="ci-fix" id="ci-fix-rate" hidden>Fix the annual rate</button></div>
 <div class="field"><label for="ci-yrs">Years</label><input id="ci-yrs" type="number" min="1" max="50" step="1" value="5" inputmode="numeric"></div>
 <div class="field"><label for="ci-cmp">Compounding</label><select id="ci-cmp" aria-describedby="ci-cmp-hint"><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="daily">Daily</option><option value="annual">Annual</option></select><p class="hint" id="ci-cmp-hint">How often interest is added to the balance.</p></div>
 </div>
@@ -90,6 +90,9 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .ci-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
 .ci-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold);font-size:12px;font-weight:700}
 .ci-legend{margin:0 0 10px}
+.ci-fix{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.ci-fix[hidden]{display:none!important}
+.ci-fix:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:420px){.ci-preview{gap:6px}.ci-preview-link{margin-left:0}}
 </style>
 <script>
@@ -119,6 +122,53 @@ function render() {
   const negSfx = neg ? " " + neg : "";
   const huge = sfTooLarge([["ci-prin", 1e12], ["ci-dep", 1e12]]);
   const hugeSfx = huge ? " " + huge : "";
+  const tbHead = document.querySelector("#ci-table tbody") as HTMLElement;
+  const warn = t("ci-warn");
+  const fixRate = document.getElementById("ci-fix-rate") as HTMLButtonElement | null;
+  if (fixRate) fixRate.hidden = true;
+  const rateRaw = g("ci-rate").value.trim();
+  const ratePct = Math.max(0, pm(g("ci-rate").value) || 0);
+  /* A4 ; blank fields get a named demand line and a cleared table; junk rate
+     gets the fleet's not-a-number sentence; >100% is refused with a fix
+     action. None of these ever reaches the engine. */
+  const blankId = ALL.find((id) => g(id).value.trim() === "");
+  const demands: Record<string, { fig: string; warn: string }> = {
+    "ci-prin": { fig: "Enter a starting principal", warn: 'Enter what you start with: "Starting principal ₦" is empty. A cleared field is not ₦0.' },
+    "ci-dep": { fig: "Enter a deposit", warn: 'Enter a deposit per period: "Deposit per period ₦" is empty. A cleared field is not ₦0 (enter 0 if you add nothing).' },
+    "ci-rate": { fig: "Enter an annual rate", warn: 'Enter an annual rate: "Annual rate %" is empty.' },
+    "ci-yrs": { fig: "Enter the years", warn: 'Enter the number of years: "Years" is empty.' },
+  };
+  if (blankId) {
+    warn.hidden = false;
+    warn.textContent = demands[blankId].warn;
+    t("ci-fig").textContent = demands[blankId].fig;
+    t("ci-sub").textContent = "No projection until the missing field is filled.";
+    t("ci-dep2").textContent = "–";
+    t("ci-int").textContent = "–";
+    tbHead.innerHTML = "";
+    return;
+  }
+  if (pmBlank(rateRaw)) {
+    warn.hidden = false;
+    warn.textContent = `"Annual rate %" reads "${rateRaw}": not a number. Retype it as a plain number.`;
+    t("ci-fig").textContent = "Rate not a number";
+    t("ci-sub").textContent = "No projection until the rate is a number.";
+    t("ci-dep2").textContent = "–";
+    t("ci-int").textContent = "–";
+    tbHead.innerHTML = "";
+    return;
+  }
+  if (ratePct > 100) {
+    warn.hidden = false;
+    warn.textContent = `"Annual rate %" reads ${formatGrouped(ratePct, 2)}%: enter a rate from 0% to 100%. The plan cannot be priced above that.`;
+    if (fixRate) fixRate.hidden = false;
+    t("ci-fig").textContent = "Rate out of range";
+    t("ci-sub").textContent = "No projection above 100% a year: lower the rate.";
+    t("ci-dep2").textContent = "–";
+    t("ci-int").textContent = "–";
+    tbHead.innerHTML = "";
+    return;
+  }
   /* M2 ; THE ZERO LAW. A typed 0 used to short-circuit to the 5-year seed, so
    "how much if I save for 0 years" was silently answered with a 5-year plan.
    Zero years is the honest and meaningful answer ; nothing compounds, nothing is
@@ -144,7 +194,6 @@ const yrsCapped = yrsRaw > 100;
 const yrs = yrsCapped ? 100 : yrsRaw;
 const capSfx = yrsCapped ? " Horizon capped at 100 years: figures price the cap, not the entry." : "";
   const r = compoundGrowth(p, d, rate, yrs * 12, sel("ci-cmp"), sel("ci-freq"));
-  const warn = t("ci-warn");
   const tb = document.querySelector("#ci-table tbody") as HTMLElement;
   if (!Number.isFinite(r.future) || !Number.isFinite(r.interest) || !Number.isFinite(r.deposited)) {
     warn.hidden = false;
@@ -231,10 +280,12 @@ function syncPreview(): void {
     const n = perYear[cmp] || 12;
     const nominal = rateRaw !== "" && !pmBlank(rateRaw) ? pm(rateRaw) / 100 : NaN;
     const eff = Number.isFinite(nominal) && nominal >= 0 ? (Math.pow(1 + nominal / n, n) - 1) * 100 : NaN;
-    rh.textContent = "Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. " +
-      (Number.isFinite(eff)
-        ? `At ${rateRaw}% nominal applied with ${cmp} compounding, the effective rate is ${eff.toFixed(2)}%.`
-        : "Enter a nominal rate to see the effective one.");
+    rh.textContent = rateRaw !== "" && !pmBlank(rateRaw) && pm(rateRaw) > 100
+      ? 'Enter a rate from 0% to 100%: the plan cannot be priced above that.'
+      : "Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. " +
+        (Number.isFinite(eff)
+          ? `At ${rateRaw}% nominal applied with ${cmp} compounding, the effective rate is ${eff.toFixed(2)}%.`
+          : "Enter a nominal rate to see the effective one.");
   }
   const ctx = document.getElementById("ci-preview-ctx");
   if (ctx) {
@@ -249,6 +300,11 @@ function syncPreview(): void {
     if (assume) assume.textContent = `At ${years} · ${rate} · ${cmp} compounding · ${fr} deposits`;
   }
 }
+document.getElementById("ci-fix-rate")?.addEventListener("click", () => {
+  const r = g("ci-rate");
+  r.focus();
+  r.select();
+});
 smartFields.register(TOOL_FIELDS["compound-interest-calculator"]);
 sfBind("compound-interest-calculator", gv);
 render();

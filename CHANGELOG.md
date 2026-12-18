@@ -1,3 +1,12 @@
+## [0.7.180] - 2026-12-18: Compound-interest E4, error recovery
+
+A4 found 2 HIGH / 1 MEDIUM.
+
+- **H1:** rates above 100% are refused before pricing: “Annual rate %” reads 99,999.00%: enter a rate from 0% to 100%. The plan cannot be priced above that.” plus a 44px **Fix the annual rate** button that focuses/selects the rate; figure shows “Rate out of range”, table clears.
+- **H2:** blank Principal/Deposit gets a named demand line and a cleared table — “Enter what you start with: ‘Starting principal ₦’ is empty…” / “Enter a deposit per period…” (0 allowed); no default-field schedule.
+- **M1:** junk rate (`abc`) gets the fleet not-a-number sentence; table clears.
+- Verified: fix button focused/selected rate (selection 0–5); correction returns ₦4,036,385 and hides the warning; years-0 / cap / huge / negative voices unchanged.
+
 ## [0.7.179] - 2026-12-18: Compound-interest E3, receipt assumptions + plain label
 
 A3 found 1 HIGH / 1 MEDIUM.
