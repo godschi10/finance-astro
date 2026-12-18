@@ -18,7 +18,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="fx-card">
 <p class="echo" data-sf-card hidden>Nothing here is filled in for you. Enter your numbers and the receipt waits.</p>
 <div class="ci-preview" role="group" aria-label="Current answer preview">
-  <span class="ci-preview-lbl">Future value</span>
+  <span class="ci-preview-lbl">What you'll have</span>
   <strong class="ci-preview-fig" id="ci-preview-fig">₦{n(seed.future)}</strong>
   <a class="ci-preview-link" href="#ci-receipt">See breakdown</a>
   <span class="ci-preview-ctx" id="ci-preview-ctx">at 5 years · 10% nominal · monthly compounding · monthly deposits</span>
@@ -53,9 +53,10 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <button type="button" class="fx-chip" data-ci-rate="20" aria-pressed="false">20%</button>
 </div>
 <div class="receipt" id="ci-receipt">
-<p class="receipt-lbl">Future value</p>
+<p class="receipt-lbl">What you'll have</p>
 <p class="receipt-fig" id="ci-fig" aria-live="polite">₦{n(seed.future)}</p>
 <p class="receipt-sub" id="ci-sub">You put in ₦{n(seed.deposited)} · interest earned ₦{n(seed.interest)}</p>
+<p class="receipt-note" id="ci-assume">At 5 years · 10% nominal · monthly compounding · monthly deposits</p>
 <div class="receipt-div" aria-hidden="true"></div>
 <div class="receipt-row"><span>Deposited</span><b id="ci-dep2">₦{n(seed.deposited)}</b></div>
 <div class="receipt-row"><span>Interest</span><b id="ci-int">₦{n(seed.interest)}</b></div>
@@ -244,6 +245,8 @@ function syncPreview(): void {
     const years = y ? `${y} year${y === "1" ? "" : "s"}` : "years not set";
     const rate = r ? `${r}% nominal` : "rate not set";
     ctx.textContent = `at ${years} · ${rate} · ${cmp} compounding · ${fr} deposits`;
+    const assume = document.getElementById("ci-assume");
+    if (assume) assume.textContent = `At ${years} · ${rate} · ${cmp} compounding · ${fr} deposits`;
   }
 }
 smartFields.register(TOOL_FIELDS["compound-interest-calculator"]);

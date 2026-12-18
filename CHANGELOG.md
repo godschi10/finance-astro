@@ -1,3 +1,11 @@
+## [0.7.179] - 2026-12-18: Compound-interest E3, receipt assumptions + plain label
+
+A3 found 1 HIGH / 1 MEDIUM.
+
+- **H1:** the receipt now carries its live assumptions under the sub-line: “At 5 years · 10% nominal · monthly compounding · monthly deposits”, updating with years, rate, compounding and deposit frequency. After 7% / 12 years it reads “At 12 years · 7% nominal · …”.
+- **M1:** “Future value” is now plain **“What you'll have”** on the receipt and the preview strip.
+- Seed receipt still: ₦4,036,385, You put in ₦3,100,000 · interest earned ₦936,385.
+
 ## [0.7.178] - 2026-12-18: Compound-interest E2, field comprehension
 
 A2 found 1 HIGH / 1 MEDIUM / 1 LOW.
