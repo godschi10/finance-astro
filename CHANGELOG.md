@@ -1,3 +1,13 @@
+## [0.7.181] - 2026-12-18: Compound-interest E5, blank-to-first-figure
+
+A5 found 2 HIGH / 1 MEDIUM / 1 LOW.
+
+- **H1:** a live guide line above the fields now lists missing fields in form order: “Enter your numbers; no figure is shown until they are all known. Still needed: Starting principal, Deposit per period, Annual rate, Years.” It updates on every input and hides only when complete.
+- **H2:** Clear examples now returns to and focuses the first empty field (scrollIntoView + focus); verified active = `ci-prin`.
+- **M1:** the Sample legend hides when no visible Sample badge exists (after Clear, every partial fill and all-four typed); Reset brings it back.
+- **L1:** the cleared preview shows the next-missing prompt (“Enter a starting principal”) instead of “–”; the receipt hero stays a withheld dash (the generic empty-state contract).
+- Verified: cleared guide lists all four, legend none, focus ci-prin; partial prompts deposit → rate → years; complete ₦4,036,385, guide hidden.
+
 ## [0.7.180] - 2026-12-18: Compound-interest E4, error recovery
 
 A4 found 2 HIGH / 1 MEDIUM.

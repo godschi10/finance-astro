@@ -24,6 +24,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   <span class="ci-preview-ctx" id="ci-preview-ctx">at 5 years · 10% nominal · monthly compounding · monthly deposits</span>
 </div>
 <p class="hint ci-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
+<p class="hint ci-guide" id="ci-guide" role="status" aria-live="polite" hidden></p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="ci-prin">Starting principal ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-prin" type="text" value="100000" inputmode="decimal"></span></div>
@@ -90,6 +91,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .ci-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
 .ci-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold);font-size:12px;font-weight:700}
 .ci-legend{margin:0 0 10px}
+.ci-guide{margin:0 0 10px;color:var(--text-dim)}
 .ci-fix{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .ci-fix[hidden]{display:none!important}
 .ci-fix:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -141,7 +143,7 @@ function render() {
   if (blankId) {
     warn.hidden = false;
     warn.textContent = demands[blankId].warn;
-    t("ci-fig").textContent = demands[blankId].fig;
+    t("ci-fig").textContent = "–"; // A5 L1: preview names the missing field; receipt hero stays a withheld dash
     t("ci-sub").textContent = "No projection until the missing field is filled.";
     t("ci-dep2").textContent = "–";
     t("ci-int").textContent = "–";
@@ -266,10 +268,51 @@ for (const b of RATE_CHIPS) {
     g("ci-rate").dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+function syncGuide(): void {
+  const guide = document.getElementById("ci-guide");
+  if (!guide) return;
+  const names: Record<string, string> = {
+    "ci-prin": "Starting principal",
+    "ci-dep": "Deposit per period",
+    "ci-rate": "Annual rate",
+    "ci-yrs": "Years",
+  };
+  const missing = ALL.filter((id) => g(id).value.trim() === "").map((id) => names[id]);
+  guide.hidden = missing.length === 0;
+  guide.textContent = missing.length
+    ? `Enter your numbers; no figure is shown until they are all known. Still needed: ${missing.join(", ")}.`
+    : "";
+}
+function syncLegend(): void {
+  const legend = document.querySelector(".ci-legend") as HTMLElement | null;
+  if (!legend) return;
+  const visible = [...document.querySelectorAll(".ci-legend")].length && [...document.querySelectorAll(".sd")].filter((e) => {
+    const r = e.getBoundingClientRect();
+    const cs = getComputedStyle(e);
+    return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 1 && r.height > 1;
+  }).length;
+  legend.hidden = visible === 0;
+}
 function syncPreview(): void {
   const fig = document.getElementById("ci-preview-fig");
   const src = document.getElementById("ci-fig");
-  if (fig && src) fig.textContent = (src.textContent || "").trim();
+  /* A5 L1 ; after Clear the spine's empty-state mark blanks the figure after
+     the page render; restore the next-missing prompt so the cleared receipt
+     and preview say what to enter, not just a dash. */
+  let previewText = src ? (src.textContent || "").trim() : "";
+  /* A5 L1 ; the receipt hero stays a withheld dash (the generic empty-state
+     contract), while the preview names what to enter next. */
+  if (previewText === "–") {
+    const missing = ALL.filter((id) => g(id).value.trim() === "");
+    const prompts: Record<string, string> = {
+      "ci-prin": "Enter a starting principal",
+      "ci-dep": "Enter a deposit",
+      "ci-rate": "Enter an annual rate",
+      "ci-yrs": "Enter the years",
+    };
+    if (missing.length) previewText = prompts[missing[0]];
+  }
+  if (fig) fig.textContent = previewText;
   /* A2 ; the rate hint follows the SELECTED compounding and recomputes the
      effective yearly yield, instead of always claiming monthly / 10.47%. */
   const rh = document.getElementById("ci-rate-hint");
@@ -299,7 +342,20 @@ function syncPreview(): void {
     const assume = document.getElementById("ci-assume");
     if (assume) assume.textContent = `At ${years} · ${rate} · ${cmp} compounding · ${fr} deposits`;
   }
+  syncGuide();
+  syncLegend();
 }
+document.querySelector<HTMLButtonElement>("[data-sf-clear]")?.addEventListener("click", () => {
+  requestAnimationFrame(() => {
+    render();
+    syncPreview();
+    const first = ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"].map((id) => g(id)).find((el) => !el.value.trim());
+    if (first) {
+      first.scrollIntoView({ block: "center", behavior: "auto" });
+      first.focus({ preventScroll: true });
+    }
+  });
+});
 document.getElementById("ci-fix-rate")?.addEventListener("click", () => {
   const r = g("ci-rate");
   r.focus();
