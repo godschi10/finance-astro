@@ -1,3 +1,10 @@
+## [0.7.182] - 2026-12-18: Compound-interest E7, 44px quick-pick chips
+
+A7 found 1 MEDIUM / 1 LOW on the mobile thumb flow.
+
+- Rate quick-pick chips now meet the 44px minimum height: 7 chips measure 44×44 / 52×44 in two rows at y1500/1552; 44px was 34px.
+- First input remains y771 inside the fold; no horizontal overflow; shared-chrome breadcrumb/footer link sizes recorded as a sitewide limit.
+
 ## [0.7.181] - 2026-12-18: Compound-interest E5, blank-to-first-figure
 
 A5 found 2 HIGH / 1 MEDIUM / 1 LOW.
