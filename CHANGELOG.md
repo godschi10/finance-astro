@@ -1,3 +1,12 @@
+## [0.7.177] - 2026-12-17: Compound-interest E1, first-use preview + Sample legend
+
+A1 found 2 MEDIUM / 1 LOW on the compound-interest first screen.
+
+- **M1:** a compact **Future value** preview strip now sits above the fields (figure + context “at 5 years · 10% nominal · monthly compounding · monthly deposits” + 44px “See breakdown” anchor to `#ci-receipt`). It is a visual `role="group"` (not a live region) synced from the real `ci-fig` with a MutationObserver, so every render path stays in step.
+- **M2:** the Sample legend is above the field grid: “Sample means our worked example, not your numbers: type over any value to replace it.”
+- **L1:** the deposit field hint now says “Per the Deposit frequency below — default monthly.”
+- Measured: preview figure y511 + context y593 + legend y648 + first input y767 — still inside the 844 fold; typing 200000 moves the preview to ₦4,200,915 at scrollY 0; switching compounding to daily updates the context to “daily compounding” and the figure to ₦4,205,712; no overflow, 0 errors.
+
 ## [0.7.176] - 2026-12-17: Savings-goal E39, suite-parity contracts
 
 A39 mapped the 72-check gate against every A1–A38 finding and found four automatable findings without contracts. E39 adds them (gate now **76/76**):

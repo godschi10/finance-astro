@@ -17,10 +17,17 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
   disclaimer="This calculator is for informational guidance only and is not financial or investment advice. Rates are not guaranteed, confirm your plan with a licensed financial adviser.">
 <div class="fx-card">
 <p class="echo" data-sf-card hidden>Nothing here is filled in for you. Enter your numbers and the receipt waits.</p>
+<div class="ci-preview" role="group" aria-label="Current answer preview">
+  <span class="ci-preview-lbl">Future value</span>
+  <strong class="ci-preview-fig" id="ci-preview-fig">₦{n(seed.future)}</strong>
+  <a class="ci-preview-link" href="#ci-receipt">See breakdown</a>
+  <span class="ci-preview-ctx" id="ci-preview-ctx">at 5 years · 10% nominal · monthly compounding · monthly deposits</span>
+</div>
+<p class="hint ci-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="ci-prin">Starting principal ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-prin" type="text" value="100000" inputmode="decimal"></span></div>
-<div class="field" data-cur="NGN"><label for="ci-dep">Deposit per period ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-dep" type="text" value="50000" inputmode="decimal"></span></div>
+<div class="field" data-cur="NGN"><label for="ci-dep">Deposit per period ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-dep" type="text" value="50000" inputmode="decimal" aria-describedby="ci-dep-hint"></span><p class="hint" id="ci-dep-hint">Per the Deposit frequency below — default monthly.</p></div>
 <div class="field"><label for="ci-freq">Deposit frequency</label><select id="ci-freq"><option value="monthly" selected>Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></div>
 <div class="field"><label for="ci-rate">Annual rate %</label><input id="ci-rate" type="text" max="100" value="10" inputmode="decimal"><p class="hint">The rate you type is a nominal annual rate applied monthly (the default compounding): the effective annual yield of 10% nominal is 10.47%.</p></div>
 <div class="field"><label for="ci-yrs">Years</label><input id="ci-yrs" type="number" min="1" max="50" step="1" value="5" inputmode="numeric"></div>
@@ -45,7 +52,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <button type="button" class="fx-chip" data-ci-rate="15" aria-pressed="false">15%</button>
 <button type="button" class="fx-chip" data-ci-rate="20" aria-pressed="false">20%</button>
 </div>
-<div class="receipt">
+<div class="receipt" id="ci-receipt">
 <p class="receipt-lbl">Future value</p>
 <p class="receipt-fig" id="ci-fig" aria-live="polite">₦{n(seed.future)}</p>
 <p class="receipt-sub" id="ci-sub">You put in ₦{n(seed.deposited)} · interest earned ₦{n(seed.interest)}</p>
@@ -75,6 +82,15 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 </tbody>
 </table></div>
 </ToolShell>
+<style>
+.ci-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.ci-preview-lbl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.ci-preview-fig{font-size:1.08rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ci-preview-ctx{flex-basis:100%;font-size:11px;color:var(--text-dim);margin-top:-2px}
+.ci-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold);font-size:12px;font-weight:700}
+.ci-legend{margin:0 0 10px}
+@media(max-width:420px){.ci-preview{gap:6px}.ci-preview-link{margin-left:0}}
+</style>
 <script>
 import { compoundGrowth, compoundSchedule } from "../../lib/savings";
 import { formatGrouped } from "../../lib/format";
@@ -200,8 +216,27 @@ for (const b of RATE_CHIPS) {
     g("ci-rate").dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+function syncPreview(): void {
+  const fig = document.getElementById("ci-preview-fig");
+  const src = document.getElementById("ci-fig");
+  if (fig && src) fig.textContent = (src.textContent || "").trim();
+  const ctx = document.getElementById("ci-preview-ctx");
+  if (ctx) {
+    const y = g("ci-yrs").value.trim();
+    const r = g("ci-rate").value.trim();
+    const cmp = sel("ci-cmp");
+    const fr = sel("ci-freq");
+    const years = y ? `${y} year${y === "1" ? "" : "s"}` : "years not set";
+    const rate = r ? `${r}% nominal` : "rate not set";
+    ctx.textContent = `at ${years} · ${rate} · ${cmp} compounding · ${fr} deposits`;
+  }
+}
 smartFields.register(TOOL_FIELDS["compound-interest-calculator"]);
 sfBind("compound-interest-calculator", gv);
 render();
+syncPreview();
 syncRateChips();
+new MutationObserver(syncPreview).observe(document.getElementById("ci-fig") as HTMLElement, { childList: true, characterData: true, subtree: true });
+["ci-prin", "ci-dep", "ci-rate", "ci-yrs"].forEach((id) => g(id).addEventListener("input", syncPreview));
+["ci-freq", "ci-cmp"].forEach((id) => (document.getElementById(id) as HTMLSelectElement).addEventListener("change", syncPreview));
 </script>
