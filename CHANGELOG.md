@@ -1,3 +1,12 @@
+## [0.7.178] - 2026-12-18: Compound-interest E2, field comprehension
+
+A2 found 1 HIGH / 1 MEDIUM / 1 LOW.
+
+- **H1:** the rate hint now follows the selected **Compounding** and recomputes the effective yearly yield. Monthly: 10.47% · Daily: 10.52% · Quarterly: 10.38% · Annual: 10.00%. No more fixed “applied monthly” after a switch.
+- **M1:** one-line hints distinguish the twin selects: Deposit frequency = “How often you add money to the plan.”; Compounding = “How often interest is added to the balance.”
+- **L1:** the hint opens with a plain gloss: “Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding.”
+- Live-local proof: Compounding → Daily changes the hint to “applied with daily compounding, the effective rate is 10.52%” while the preview context says daily; both selects now carry hints.
+
 ## [0.7.177] - 2026-12-17: Compound-interest E1, first-use preview + Sample legend
 
 A1 found 2 MEDIUM / 1 LOW on the compound-interest first screen.

@@ -28,10 +28,10 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 
 <div class="field" data-cur="NGN"><label for="ci-prin">Starting principal ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-prin" type="text" value="100000" inputmode="decimal"></span></div>
 <div class="field" data-cur="NGN"><label for="ci-dep">Deposit per period ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-dep" type="text" value="50000" inputmode="decimal" aria-describedby="ci-dep-hint"></span><p class="hint" id="ci-dep-hint">Per the Deposit frequency below — default monthly.</p></div>
-<div class="field"><label for="ci-freq">Deposit frequency</label><select id="ci-freq"><option value="monthly" selected>Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select></div>
-<div class="field"><label for="ci-rate">Annual rate %</label><input id="ci-rate" type="text" max="100" value="10" inputmode="decimal"><p class="hint">The rate you type is a nominal annual rate applied monthly (the default compounding): the effective annual yield of 10% nominal is 10.47%.</p></div>
+<div class="field"><label for="ci-freq">Deposit frequency</label><select id="ci-freq" aria-describedby="ci-freq-hint"><option value="monthly" selected>Monthly</option><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="quarterly">Quarterly</option><option value="annual">Annual</option></select><p class="hint" id="ci-freq-hint">How often you add money to the plan.</p></div>
+<div class="field"><label for="ci-rate">Annual rate %</label><input id="ci-rate" type="text" max="100" value="10" inputmode="decimal" aria-describedby="ci-rate-hint"><p class="hint" id="ci-rate-hint">Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. At 10% nominal applied monthly, the effective rate is 10.47%.</p></div>
 <div class="field"><label for="ci-yrs">Years</label><input id="ci-yrs" type="number" min="1" max="50" step="1" value="5" inputmode="numeric"></div>
-<div class="field"><label for="ci-cmp">Compounding</label><select id="ci-cmp"><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="daily">Daily</option><option value="annual">Annual</option></select></div>
+<div class="field"><label for="ci-cmp">Compounding</label><select id="ci-cmp" aria-describedby="ci-cmp-hint"><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option><option value="daily">Daily</option><option value="annual">Annual</option></select><p class="hint" id="ci-cmp-hint">How often interest is added to the balance.</p></div>
 </div>
 <!-- RATE QUICK-PICK CHIPS (S5 item 1) ; adopted from
      page-compound-interest-calculator.php:70-78, whose rate chips are 4/6/8/
@@ -220,6 +220,21 @@ function syncPreview(): void {
   const fig = document.getElementById("ci-preview-fig");
   const src = document.getElementById("ci-fig");
   if (fig && src) fig.textContent = (src.textContent || "").trim();
+  /* A2 ; the rate hint follows the SELECTED compounding and recomputes the
+     effective yearly yield, instead of always claiming monthly / 10.47%. */
+  const rh = document.getElementById("ci-rate-hint");
+  if (rh) {
+    const rateRaw = g("ci-rate").value.trim();
+    const cmp = sel("ci-cmp");
+    const perYear: Record<string, number> = { monthly: 12, quarterly: 4, daily: 365, annual: 1 };
+    const n = perYear[cmp] || 12;
+    const nominal = rateRaw !== "" && !pmBlank(rateRaw) ? pm(rateRaw) / 100 : NaN;
+    const eff = Number.isFinite(nominal) && nominal >= 0 ? (Math.pow(1 + nominal / n, n) - 1) * 100 : NaN;
+    rh.textContent = "Nominal is the quoted yearly rate; effective is what a full year actually pays after compounding. " +
+      (Number.isFinite(eff)
+        ? `At ${rateRaw}% nominal applied with ${cmp} compounding, the effective rate is ${eff.toFixed(2)}%.`
+        : "Enter a nominal rate to see the effective one.");
+  }
   const ctx = document.getElementById("ci-preview-ctx");
   if (ctx) {
     const y = g("ci-yrs").value.trim();
