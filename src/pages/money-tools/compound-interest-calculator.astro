@@ -312,6 +312,59 @@ function syncLegend(): void {
   }).length;
   legend.hidden = visible === 0;
 }
+function shareNum(raw: string): string {
+  return (raw || "").replace(/,/g, "").trim();
+}
+function shareFmt(raw: string): string {
+  const digits = shareNum(raw);
+  if (digits === "") return "";
+  const n = Number(digits);
+  return Number.isFinite(n) ? formatGrouped(n, 0) : "";
+}
+function syncShareData(): void {
+  const receipt = document.getElementById("ci-receipt");
+  if (!receipt) return;
+  const prin = shareFmt(g("ci-prin").value);
+  const dep = shareFmt(g("ci-dep").value);
+  const rate = shareNum(g("ci-rate").value);
+  const yrs = shareNum(g("ci-yrs").value);
+  const freq = sel("ci-freq");
+  const cmp = sel("ci-cmp");
+  if (!prin || !dep || !rate || !yrs || pmBlank(rate) || pmBlank(yrs)) {
+    receipt.removeAttribute("data-share-url");
+    receipt.removeAttribute("data-share-note");
+    return;
+  }
+  const u = new URL(location.href); u.search = ""; u.hash = "";
+  const q = new URLSearchParams();
+  q.set("prin", shareNum(g("ci-prin").value));
+  q.set("dep", shareNum(g("ci-dep").value));
+  q.set("rate", rate);
+  q.set("yrs", yrs);
+  q.set("freq", freq);
+  q.set("cmp", cmp);
+  receipt.setAttribute("data-share-url", u.toString() + "?" + q.toString());
+  receipt.setAttribute("data-share-note", `Starting amount ₦${prin} · Deposit ₦${dep} · Rate ${rate}% nominal · ${yrs} years · ${freq} deposits · ${cmp} compounding`);
+}
+function applyShareParams(): void {
+  const q = new URLSearchParams(location.search);
+  if (!["prin", "dep", "rate", "yrs", "freq", "cmp"].every((k) => q.has(k))) return;
+  const prin = Number(shareNum(q.get("prin") || ""));
+  const dep = Number(shareNum(q.get("dep") || ""));
+  if (![prin, dep].every(Number.isFinite)) return;
+  const freq = q.get("freq") || "";
+  const cmp = q.get("cmp") || "";
+  if (![...(document.getElementById("ci-freq") as HTMLSelectElement).options].some((o) => o.value === freq)) return;
+  if (![...(document.getElementById("ci-cmp") as HTMLSelectElement).options].some((o) => o.value === cmp)) return;
+  g("ci-prin").value = formatGrouped(prin, 0);
+  g("ci-dep").value = formatGrouped(dep, 0);
+  g("ci-rate").value = shareNum(q.get("rate") || "");
+  g("ci-yrs").value = shareNum(q.get("yrs") || "");
+  g("ci-freq").value = freq;
+  g("ci-cmp").value = cmp;
+  for (const id of ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"]) g(id).dispatchEvent(new Event("input", { bubbles: true }));
+  for (const id of ["ci-freq", "ci-cmp"]) (document.getElementById(id) as HTMLSelectElement).dispatchEvent(new Event("change", { bubbles: true }));
+}
 function syncPreview(): void {
   const fig = document.getElementById("ci-preview-fig");
   const src = document.getElementById("ci-fig");
@@ -372,6 +425,7 @@ function syncPreview(): void {
   }
   syncGuide();
   syncLegend();
+  syncShareData();
 }
 /* A11 ; last-change delta: baseline captured on focus (and chip click),
    direction in naira against the previous figure, hidden on blank/invalid/
@@ -454,6 +508,7 @@ document.getElementById("ci-fix-rate")?.addEventListener("click", () => {
 });
 smartFields.register(TOOL_FIELDS["compound-interest-calculator"]);
 sfBind("compound-interest-calculator", gv);
+applyShareParams();
 render();
 syncPreview();
 syncRateChips();

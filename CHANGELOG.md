@@ -1,3 +1,11 @@
+## [0.7.189] - 2026-12-18: Compound-interest E14, share URL + note
+
+A14 found 1 HIGH / 1 MEDIUM / 1 LOW.
+
+- Added a six-input share URL contract — `?prin=&dep=&rate=&yrs=&freq=&cmp=` — on `#ci-receipt` as `data-share-url`, plus a `data-share-note`: “Starting amount ₦200,000 · Deposit ₦60,000 · Rate 8% nominal · 7 years · weekly deposits · daily compounding.”
+- `shareText()` prefers the URL; typing keeps the address bar clean. `applyShareParams()` runs after register before first render; fresh open of the typed URL reproduces **₦29,527,894** and all six fields.
+- Invalid/blank states remove the share attributes.
+
 ## [0.7.188] - 2026-12-18: Compound-interest E13, remember selects
 
 A13 found 1 HIGH: Remember restored the four amount fields but reset Deposit frequency and Compounding to monthly, changing a ₦29,527,894 plan into ₦7,076,283.
