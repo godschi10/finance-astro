@@ -20,6 +20,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="ci-preview" role="group" aria-label="Current answer preview">
   <span class="ci-preview-lbl">What you'll have</span>
   <strong class="ci-preview-fig" id="ci-preview-fig">₦{n(seed.future)}</strong>
+  <span class="trust-badge" id="ci-preview-trust" data-trust="example">Example</span>
   <a class="ci-preview-link" href="#ci-receipt">See breakdown</a>
   <span class="ci-preview-ctx" id="ci-preview-ctx">at 5 years · 10% nominal · monthly compounding · monthly deposits</span>
 </div>
@@ -253,6 +254,11 @@ const capSfx = yrsCapped ? " Horizon capped at 100 years: figures price the cap,
   sfEmpty(sfIsEmpty("compound-interest-calculator", gv));
 ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"].forEach((id) => g(id).addEventListener("input", render));
 ["ci-freq", "ci-cmp"].forEach((id) => (document.getElementById(id) as HTMLSelectElement).addEventListener("change", render));
+/* A8 ; the spine clears data-sd on the document bubble after this page's
+   render; re-run once on a macrotask so trust recomputes from the cleared
+   markers (all-typed = Yours, never a stale Example). */
+["ci-prin", "ci-dep", "ci-rate", "ci-yrs"].forEach((id) => g(id).addEventListener("input", () => setTimeout(render, 0)));
+["ci-freq", "ci-cmp"].forEach((id) => (document.getElementById(id) as HTMLSelectElement).addEventListener("change", () => setTimeout(render, 0)));
 /* Rate quick-pick chips (S5 item 1) ; the inflation-savings page's exact
    component: one tap writes the rate field and re-renders through the same
    input path a keystroke takes. aria-pressed tracks the TYPED value, never
@@ -314,6 +320,15 @@ function syncPreview(): void {
     if (missing.length) previewText = prompts[missing[0]];
   }
   if (fig) fig.textContent = previewText;
+  const pt = document.getElementById("ci-preview-trust");
+  if (pt) {
+    const rb = document.querySelector("#ci-receipt > .trust-badge[data-trust]") as HTMLElement | null;
+    pt.hidden = !rb;
+    if (rb) {
+      pt.textContent = rb.textContent || "";
+      pt.setAttribute("data-trust", rb.getAttribute("data-trust") || "example");
+    }
+  }
   /* A2 ; the rate hint follows the SELECTED compounding and recomputes the
      effective yearly yield, instead of always claiming monthly / 10.47%. */
   const rh = document.getElementById("ci-rate-hint");

@@ -1,3 +1,12 @@
+## [0.7.183] - 2026-12-18: Compound-interest E8, trust recompute + dedupe
+
+A8 found 1 HIGH / 1 MEDIUM / 1 LOW.
+
+- **H1:** trust now recomputes after the spine clears its Sample markers (macrotask re-render): all-typed reads **Yours** on the receipt figure, rows and preview — never a stale Example.
+- **M1:** the preview strip carries its own ownership pill (`ci-preview-trust`) synced from the receipt badge.
+- **L1:** `injectTrustBadge` now removes every prior pill in the parent, so badges stop stacking — seed 3 → edits no longer grow; all-typed has 4 (preview, 2 rows, receipt).
+- Verified: seed Example + 4 Sample; all-typed Yours; chip Yours; no duplicated trust pills.
+
 ## [0.7.182] - 2026-12-18: Compound-interest E7, 44px quick-pick chips
 
 A7 found 1 MEDIUM / 1 LOW on the mobile thumb flow.

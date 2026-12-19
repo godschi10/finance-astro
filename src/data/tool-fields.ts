@@ -278,8 +278,7 @@ const TRUST_LABEL: Record<TrustKind, string> = {
    on every input). The pill is removed/replaced on each call ; no stale badges. */
 function injectTrustBadge(el: HTMLElement, kind: TrustKind): void {
   if (!el) return;
-  const existing = el.parentElement?.querySelector(".trust-badge[data-trust]");
-  if (existing) existing.remove();
+  el.parentElement?.querySelectorAll(".trust-badge[data-trust]").forEach((n) => n.remove());
   if (kind === "example" || kind === "computed" || kind === "last-used" || kind === "user") {
     const pill = document.createElement("span");
     pill.className = "trust-badge";
@@ -326,8 +325,7 @@ export function sfFig(el: HTMLElement | null, deps: readonly string[], real: str
     el.setAttribute(NO, "");
     el.style.color = "var(--text-dim)";
     /* Withheld figures get no trust badge ; they show "; " not a value. */
-    const existing = el.parentElement?.querySelector(".trust-badge[data-trust]");
-    if (existing) existing.remove();
+    el.parentElement?.querySelectorAll(".trust-badge[data-trust]").forEach((n) => n.remove());
   } else {
     el.textContent = real;
     el.removeAttribute(NO);
@@ -337,8 +335,7 @@ export function sfFig(el: HTMLElement | null, deps: readonly string[], real: str
        a badge on a withheld figure (real === SF_DASH): "; " means nothing was
        entered, so there is no value to label as example/computed/user. */
     if (real === SF_DASH) {
-      const existing = el.parentElement?.querySelector(".trust-badge[data-trust]");
-      if (existing) existing.remove();
+      el.parentElement?.querySelectorAll(".trust-badge[data-trust]").forEach((n) => n.remove());
     } else if (trust !== false) {
       const kind = trust ?? computeTrustKind(deps, empty);
       injectTrustBadge(el, kind);
