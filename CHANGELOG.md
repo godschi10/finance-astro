@@ -1,3 +1,10 @@
+## [0.7.185] - 2026-12-18: Compound-interest E10, teaching question condition
+
+A10 found one MEDIUM: the article question omitted the ₦50,000/month condition its answer assumes.
+
+- Question now reads: “How much will ₦100,000 grow to in 5 years at 10% **with ₦50,000 added each month**?” Answer and figures unchanged (₦4,036,385 · ₦936,385 interest).
+- Seed, article and table already matched exactly; no other change.
+
 ## [0.7.184] - 2026-12-18: Compound-interest E9, jargon sweep
 
 A9 found 1 HIGH / 1 MEDIUM / 1 LOW.
