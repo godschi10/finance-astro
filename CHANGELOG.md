@@ -1,3 +1,10 @@
+## [0.7.190] - 2026-12-18: Compound-interest E16, table semantics + duplicate question
+
+A16 found 1 MEDIUM / 1 LOW.
+
+- **M1:** `#ci-table` now has `<caption class="sr-only">Year-by-year compound growth</caption>` and `scope="col"` on Year/Balance/Deposited/Interest, mirroring the savings table.
+- **L1:** FAQ summary is now “Should I use the highest rate I can find?” (answer starts “No — …”), distinct from the article H3 “What interest rate should I assume?”.
+
 ## [0.7.189] - 2026-12-18: Compound-interest E14, share URL + note
 
 A14 found 1 HIGH / 1 MEDIUM / 1 LOW.

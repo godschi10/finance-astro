@@ -9,7 +9,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 ---
 <ToolShell title="Compound Interest Calculator, Nigeria - GWill Finance" description="Project compound growth with flexible deposits: starting amount, monthly top-ups, rate, and year-by-year balance schedule." slug="compound-interest-calculator" tool="Compound Interest Calculator" lede="Small deposits, boring consistency, absurd endings. Compound interest is interest earned on interest — set your starting amount and top-up, then watch each year's balance." verified="Monthly compounding default · deposit frequency aware" faqs={[
   { q: "Why does the schedule matter more than the final number?", a: "Because year three is where most people quit. Seeing the curve bend upward is what keeps the deposits going." },
-  { q: "What rate should I assume?", a: "Use a rate you can actually get (check the savings-rate comparator), not the 30% a friend's plug promised." },
+  { q: "Should I use the highest rate I can find?", a: "No — use a rate you can actually get (check the savings-rate comparator), not the 30% a friend's plug promised." },
 ]}
 
   badge="Compound interest · interest added monthly",
@@ -88,7 +88,8 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="hr"></div>
 <h2 class="tool-h2">Year by year</h2>
 <div class="st-table-wrap"><table class="st-table" id="ci-table">
-<thead><tr><th>Year</th><th class="n">Balance</th><th class="n">Deposited</th><th class="n">Interest</th></tr></thead>
+<caption class="sr-only">Year-by-year compound growth</caption>
+<thead><tr><th scope="col">Year</th><th scope="col" class="n">Balance</th><th scope="col" class="n">Deposited</th><th scope="col" class="n">Interest</th></tr></thead>
 <tbody>
 {rows.map((r) => (<tr><td>{r.year}</td><td class="n">₦{n(r.balance)}</td><td class="n">₦{n(r.deposited)}</td><td class="n">₦{n(r.interest)}</td></tr>))}
 </tbody>
