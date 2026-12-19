@@ -579,7 +579,7 @@ export const TOOL_FIELDS: Record<string, SfTool> = {
     seeds: ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"],
     derive: [],
     context: [],
-    remember: ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"],
+    remember: ["ci-prin", "ci-dep", "ci-rate", "ci-yrs", "ci-freq", "ci-cmp"],
     required: ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"],
   },
 

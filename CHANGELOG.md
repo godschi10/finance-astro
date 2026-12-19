@@ -1,3 +1,10 @@
+## [0.7.188] - 2026-12-18: Compound-interest E13, remember selects
+
+A13 found 1 HIGH: Remember restored the four amount fields but reset Deposit frequency and Compounding to monthly, changing a ₦29,527,894 plan into ₦7,076,283.
+
+- `ci-freq` and `ci-cmp` now join the compound-interest remember contract.
+- Verified with real select input: saved record carries `ci-freq: weekly`, `ci-cmp: daily`; reload restores all six fields as Last used and the same **₦29,527,894**; Reset restores defaults and clears the key.
+
 ## [0.7.187] - 2026-12-18: Compound-interest E12, continuation CTAs
 
 A12 found 1 MEDIUM: the article named four sibling calculators with no links and no CTA row.
