@@ -1,3 +1,12 @@
+## [0.7.184] - 2026-12-18: Compound-interest E9, jargon sweep
+
+A9 found 1 HIGH / 1 MEDIUM / 1 LOW.
+
+- **H1:** the hero lede now defines the term at first use: “Compound interest is interest earned on interest — set your starting amount and top-up, then watch each year's balance.”
+- **M1:** “Starting principal” → **“Starting amount”** in the lede, field label, demand lines and guide; meta description updated.
+- **L1:** badge now “Compound interest · interest added monthly”; preview context and receipt assumption read “10% nominal (quoted yearly)”.
+- Verified: no visible “principal”; hero definition present; labels Starting amount; badge plain.
+
 ## [0.7.183] - 2026-12-18: Compound-interest E8, trust recompute + dedupe
 
 A8 found 1 HIGH / 1 MEDIUM / 1 LOW.
