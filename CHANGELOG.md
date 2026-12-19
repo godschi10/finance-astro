@@ -1,3 +1,10 @@
+## [0.7.186] - 2026-12-18: Compound-interest E11, last-change delta
+
+A11 found 1 MEDIUM: no vs-last-time comparison after an edit.
+
+- Added `#ci-last-change` (role=status): focus-captured baseline, field name + up/down ₦X against the previous figure. Years 5→10: “Years 10: future value up ₦6,476,568 to ₦10,512,953.” Rate 10→8: “Annual rate 8%: future value down ₦1,143,687 to ₦9,369,266.”
+- Hidden on blank/invalid/Clear/Reset and history repaint; chip click captures its own baseline; print-hidden via data-print-hide.
+
 ## [0.7.185] - 2026-12-18: Compound-interest E10, teaching question condition
 
 A10 found one MEDIUM: the article question omitted the ₦50,000/month condition its answer assumes.

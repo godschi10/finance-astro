@@ -26,6 +26,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 </div>
 <p class="hint ci-legend"><strong>Sample</strong> means our worked example, not your numbers: type over any value to replace it.</p>
 <p class="hint ci-guide" id="ci-guide" role="status" aria-live="polite" hidden></p>
+<p class="ci-last-change" id="ci-last-change" role="status" hidden data-print-hide></p>
 <div class="tgrid c3">
 
 <div class="field" data-cur="NGN"><label for="ci-prin">Starting amount ₦</label><span class="fi"><span class="fi-sym" aria-hidden="true">₦</span><input id="ci-prin" type="text" value="100000" inputmode="decimal"></span></div>
@@ -93,6 +94,8 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 .ci-preview-link{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:4px 2px;color:var(--gold);font-size:12px;font-weight:700}
 .ci-legend{margin:0 0 10px}
 .ci-guide{margin:0 0 10px;color:var(--text-dim)}
+.ci-last-change{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--gold-b);background:var(--surface-2);border-radius:0 8px 8px 0;font-size:12px;line-height:1.55;color:var(--text)}
+.ci-last-change[hidden]{display:none!important}
 .ci-fix{margin-top:8px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--gold);border-radius:8px;background:transparent;color:var(--gold);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .fx-chips[aria-label="Annual rate quick picks"] .fx-chip{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .ci-fix[hidden]{display:none!important}
@@ -271,6 +274,7 @@ function syncRateChips(): void {
 }
 for (const b of RATE_CHIPS) {
   b.addEventListener("click", () => {
+    if (!ciBlocked) ciLast = readCiOutcome();
     g("ci-rate").value = b.dataset.ciRate as string;
     g("ci-rate").dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -361,6 +365,69 @@ function syncPreview(): void {
   syncGuide();
   syncLegend();
 }
+/* A11 ; last-change delta: baseline captured on focus (and chip click),
+   direction in naira against the previous figure, hidden on blank/invalid/
+   Clear/Reset/history. */
+let ciLast: number | null = null;
+let ciBlocked = false;
+function readCiOutcome(): number | null {
+  const txt = (t("ci-fig").textContent || "").trim();
+  if (!/^₦[\d,]+$/.test(txt)) return null;
+  const v = Number(txt.replace(/[^\d]/g, ""));
+  return Number.isFinite(v) ? v : null;
+}
+function hideCiChange(): void {
+  const box = document.getElementById("ci-last-change");
+  if (!box) return;
+  box.hidden = true;
+  box.textContent = "";
+}
+function ciFieldName(id: string): string {
+  const names: Record<string, string> = {
+    "ci-prin": "Starting amount", "ci-dep": "Deposit per period", "ci-rate": "Annual rate",
+    "ci-yrs": "Years", "ci-freq": "Deposit frequency", "ci-cmp": "Compounding",
+  };
+  return names[id] || "Field";
+}
+function ciFieldValue(id: string): string {
+  if (id === "ci-prin" || id === "ci-dep") return nn(pm(g(id).value));
+  if (id === "ci-rate") return `${g("ci-rate").value.trim()}%`;
+  if (id === "ci-yrs") return g("ci-yrs").value.trim();
+  const selEl = document.getElementById(id) as HTMLSelectElement;
+  return selEl?.selectedOptions?.[0]?.textContent?.trim() || "";
+}
+function paintCiChange(id: string, prev: number, curr: number): void {
+  const box = document.getElementById("ci-last-change");
+  if (!box) return;
+  const name = ciFieldName(id), val = ciFieldValue(id), diff = curr - prev;
+  box.textContent = diff === 0
+    ? `${name} ${val}: future value unchanged at ${nn(curr)}.`
+    : `${name} ${val}: future value ${diff > 0 ? "up" : "down"} ${nn(Math.abs(diff))} to ${nn(curr)}.`;
+  box.hidden = false;
+}
+["ci-prin", "ci-dep", "ci-rate", "ci-yrs", "ci-freq", "ci-cmp"].forEach((id) => {
+  const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+  if (!el) return;
+  el.addEventListener("focus", () => { if (!ciBlocked) ciLast = readCiOutcome(); });
+});
+["ci-prin", "ci-dep", "ci-rate", "ci-yrs"].forEach((id) => g(id).addEventListener("input", (e) => {
+  if (ciBlocked || (window as any).__sfHistoryRepaint) { hideCiChange(); ciLast = null; return; }
+  const curr = readCiOutcome();
+  if (curr === null || ciLast === null) { hideCiChange(); return; }
+  paintCiChange(id, ciLast, curr);
+}));
+["ci-freq", "ci-cmp"].forEach((id) => (document.getElementById(id) as HTMLSelectElement).addEventListener("change", () => {
+  if (ciBlocked || (window as any).__sfHistoryRepaint) { hideCiChange(); ciLast = null; return; }
+  const curr = readCiOutcome();
+  if (curr === null || ciLast === null) { hideCiChange(); return; }
+  paintCiChange(id, ciLast, curr);
+}));
+document.addEventListener("click", (e) => {
+  const el = e.target as HTMLElement | null;
+  if (!el || !el.closest || !el.closest("[data-sf-clear],[data-sf-reset]")) return;
+  ciBlocked = true; ciLast = null; hideCiChange();
+  setTimeout(() => { ciBlocked = false; }, 50);
+}, true);
 document.querySelector<HTMLButtonElement>("[data-sf-clear]")?.addEventListener("click", () => {
   requestAnimationFrame(() => {
     render();
