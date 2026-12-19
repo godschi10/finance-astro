@@ -1,3 +1,11 @@
+## [0.7.187] - 2026-12-18: Compound-interest E12, continuation CTAs
+
+A12 found 1 MEDIUM: the article named four sibling calculators with no links and no CTA row.
+
+- Added a **Keep planning** row: Savings Goal Calculator (primary), Inflation-Adjusted Savings, Naira Value Calculator, Dividend & ROI Estimator — real links.
+- Note is explicit: “These answer a different question. This future-value figure does not carry a target, a monthly plan or a deadline into them.”
+- Verified: CTA row true; four hrefs correct.
+
 ## [0.7.186] - 2026-12-18: Compound-interest E11, last-change delta
 
 A11 found 1 MEDIUM: no vs-last-time comparison after an edit.
