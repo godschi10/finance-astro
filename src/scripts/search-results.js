@@ -83,11 +83,28 @@ import { toks, smartMatch, highlight, escHtml } from './search-core.js';
     var excerpt = highlight(it.desc || '', qtoks);
     var meta = it.kind === 'tool'
       ? 'Calculator'
-      : (cm.categoryName + ' · ' + escHtml(it.date || '') + ' · ' + (it.readMins || 1) + ' min read');
+      : (it.kind === 'amount'
+        ? 'Conversion'
+        : (cm.categoryName + ' · ' + escHtml(it.date || '') + ' · ' + (it.readMins || 1) + ' min read'));
+    // Only article rows carry an emoji/art pair. Tool AND amount rows have
+    // emoji:"" art:"", so the theme's 196px tile rendered as an empty black
+    // block on all 25 money-tools cards (measured rgb(13,11,8), 196px tall on
+    // a 390px phone); drop the tile for every non-article kind and let the
+    // text card carry the result (amount card 393px → 198px, two hits above
+    // the fold).
+    var tile = it.kind === 'article'
+      ? '<div class="ac-img ' + cm.art + '"><span class="ac-emoji">' + cm.emoji + '</span></div>'
+      : '';
+    // Badge is a link only on article cards (→ category archive). On tool and
+    // amount cards the title link sits 2px below, so a second 85×24 link to
+    // /money-tools/ was two tap targets for one thumb; plain text instead.
+    var badge = it.kind === 'article'
+      ? '<a class="badge ' + badgeCls + '" href="' + homeHref + 'category/' + it.category + '/">' + escHtml(cm.categoryName) + '</a>'
+      : '<span class="badge ' + badgeCls + '">' + escHtml(cm.categoryName) + '</span>';
     return '<article class="ac">'
-      + '<div class="ac-img ' + cm.art + '"><span class="ac-emoji">' + cm.emoji + '</span></div>'
+      + tile
       + '<div class="ac-body">'
-      + '<a class="badge ' + badgeCls + '" href="' + (it.kind === 'tool' ? homeHref + 'money-tools/' : homeHref + 'category/' + it.category + '/') + '">' + escHtml(cm.categoryName) + '</a>'
+      + badge
       + '<h2 class="ac-t"><a href="' + href(it) + '">' + title + '</a></h2>'
       + (excerpt ? '<div class="ac-ex"><p>' + excerpt + '</p></div>' : '')
       + '<div class="ac-ft"><span class="a-dt">' + meta + '</span><a class="a-rd" href="' + href(it) + '">Read →</a></div>'
@@ -109,7 +126,11 @@ import { toks, smartMatch, highlight, escHtml } from './search-core.js';
         readMins: p.readMins || p.mins || 1,
       });
     });
-    var matches = smartMatch(q, pool, 50);
+    // Empty query means "show all" (the theme's "Showing all N entries"):
+    // smartMatch returns [] for an empty string, so pass the whole pool
+    // through as zero-score matches instead ;  before this, /search/ with no
+    // ?q= printed "Showing all 0 entries" and rendered nothing.
+    var matches = q ? smartMatch(q, pool, 50) : pool.map(function (p) { return { p: p, s: 0 }; });
     // Category pill filter applies AFTER scoring (the theme filters the pool
     // by cat; scoring orders within it).
     if (cat) matches = matches.filter(function (m) { return m.p.category === cat; });

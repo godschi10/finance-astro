@@ -108,6 +108,13 @@ export function smartMatch(query, posts, maxResults) {
     else if (titleN.indexOf(q) === 0) score += 110;
     else if (q.length >= 3 && titleN.indexOf(q) !== -1) score += 70;
 
+    // The slug IS the query (or starts with it): the row names exactly what
+    // was typed. "1000 dollars" → 1000-dollars-to-naira (+50), while the
+    // 10000-naira-to-dollars row only gets its +12 substring token score.
+    // Mirrors the title-prefix rule; token-level slug hits stay at +12.
+    if (slugN === q) score += 80;
+    else if (slugN.indexOf(q) === 0) score += 50;
+
     for (var ti = 0; ti < qtoks.length; ti++) {
       var t = qtoks[ti];
       var best = 0;

@@ -48,8 +48,9 @@ const catList = CATEGORIES.filter((c) => c.slug !== "uncategorized");
   <div class="cp-strip-wrap" style="margin-bottom:24px" role="group" aria-label="Filter by section">
     <div class="cp-strip">
       <button type="button" class="cp on" data-scat="" aria-pressed="true">Everything</button>
-      {catList.map((c) => (<button type="button" class="cp" data-scat={c.slug} aria-pressed="false">{c.name}</button>))}
+      <button type="button" class="cp" data-scat="amounts" aria-pressed="false">Conversions</button>
       <button type="button" class="cp" data-scat="tools" aria-pressed="false">Calculators</button>
+      {catList.map((c) => (<button type="button" class="cp" data-scat={c.slug} aria-pressed="false">{c.name}</button>))}
     </div>
   </div>
   <div class="g3" id="search-results-grid"></div>

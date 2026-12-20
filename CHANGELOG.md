@@ -1,3 +1,15 @@
+## [0.7.192] - 2026-12-20: Search finds the conversion pages
+
+Searching "1000 dollars" returned articles and never the page built for that query — the 10 amount pages were linked from `/money-tools/` but absent from `search-index.json`.
+
+- `src/data/search-index.ts`: one row per amount slug (10) — H1 as title, `kind: "amount"`, `cat: "Conversion"`, `category: "amounts"`, rate-free excerpt carrying the unformatted amount ("1000 dollars") because `smartMatch` normalises "1,000" to "1 000". Index 32 → **42 rows** (17 article / 15 tool / 10 amount), 10,993 → 14,294 B.
+- `src/scripts/search-core.js`: slug exact/prefix scoring (+80 / +50) so "1000 dollars" puts 1,000 Dollars to Naira first instead of tying 1000 / 10000 / 100000.
+- `src/pages/search.astro`: **Conversions** pill, ordered Everything → Conversions → Calculators, then categories (was after 9 category pills, off-screen at 390).
+- `src/scripts/search-results.js`: non-article cards drop the 196px empty tile (`emoji:""` / `art:""`); badge is plain text on non-article cards (was a second link 2px above the title link); empty `?q=` now shows all 42 entries instead of "Showing all 0 entries".
+- `src/scripts/spotlight-search.js`: amount rows read "Conversion", not "1 min read".
+
+Gate: `npm run check` PASS 8/8 · build 84 pages · local Chromium 1280/768/390/320: "1000 dollars" → #1 1,000 Dollars to Naira in spotlight and `/search/?q=`, 0 duplicate URLs, 0 console errors, 0 horizontal overflow. `astro check` still red (38 pre-existing type errors, 0 in touched files).
+
 ## [0.7.191] - 2026-12-18: Compound-interest E18, noscript note
 
 A18 found one MEDIUM: no `<noscript>` on the compound page.

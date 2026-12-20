@@ -76,7 +76,8 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     if (snippet) html += '<span class="gs-excerpt">' + snippet + '</span>';
     html += '<span class="gs-meta">';
     if (date) html += '<span class="gs-date">' + escHtml(date) + '</span><span class="gs-dot">·</span>';
-    html += '<span>' + mins + ' min read</span></span>'
+    // Amount rows read "Conversion" like the /search/ card, not "1 min read".
+    html += '<span>' + (p.kind === 'amount' ? 'Conversion' : mins + ' min read') + '</span></span>'
       + '</span>'
       + '<span class="gs-pill">' + escHtml(cat || 'article') + '</span>'
       + '</a>';
