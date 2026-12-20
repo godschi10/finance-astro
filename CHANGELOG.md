@@ -1,3 +1,16 @@
+## [0.7.193] - 2026-12-20: Amount pages answer the modifiers people search
+
+The 10 conversion pages carried a static figure and four prints of the same timestamp; "black market", "aboki" and "in words" appeared nowhere.
+
+- **Live amount input** on `[amount].astro`: `#am-amt` prefilled with the page amount (16px, `inputmode="decimal"`, 46px tall), 3 same-currency chips at 44px (half / double / fivefold), figure + words + street estimate recompute from the page's own snapshot unit rate. Empty or non-numeric input leaves the last valid figure (no ₦0 answer).
+- **"in words"** line (server-rendered): the 5 USD→naira pages and `/1-million-naira-to-dollars/` — `$1,000 in words is one million, three hundred and ninety thousand, five hundred and twenty-four naira.` Deterministic arithmetic (`numberToWords` / `amountWords` in `src/lib/amount.ts`).
+- **Black market (parallel) estimate** on all 10: same `FX_PARALLEL_SPREAD` constant as the converter, caveat verbatim (`estimated, not a quote · street premium modelled at 3.3% … range 2.2%–4.4%`), aboki naming. **No street figure for GBP/EUR** — honest note + converter link instead; never an invented cross.
+- **One timestamp** per page (was 4): the hero unit line only.
+- FAQ `Is $1,000 a lot of money in Nigeria?` on the 5 USD→naira pages (answer reuses the page's lede + both figures).
+- Phone order (390×844): input → official figure → street figure → words → unit → chips; street figure bottom y=749 (was 864, under the fold). Light-mode AA on the hero fine print (`.fxap-hero .fx-result-note` → var(--text-mid), 3.63:1 → 12.7:1). GBP/EUR note opens "We don't model a black market rate for pounds" (plain English).
+
+Gate: `npm run check` PASS 8/8 · build 84 pages · Chromium 390/320/768: 0 console errors, 0 overflow, input 46px, chips 44px, stamp count 1 on 10/10, "black market" 10/10, "in words" 6/10 as scoped, street figure inside fold at 390. `astro check` unchanged (38 pre-existing errors, none in touched files). 20 Dec snapshot: $1,000 = ₦1,390,524 mid, ₦1,436,411 street.
+
 ## [0.7.192] - 2026-12-20: Search finds the conversion pages
 
 Searching "1000 dollars" returned articles and never the page built for that query — the 10 amount pages were linked from `/money-tools/` but absent from `search-index.json`.

@@ -3,8 +3,11 @@ import ToolShell from "../../components/ToolShell.astro";
 import {
   amountSlugs, amountPageData, amountTokens, amountRenderText,
   amountSiblings, amountOpposite, amountSeo, amountConfig, amountFmt, amountRate,
+  amountWords, amountParallel,
 } from "../../lib/amount";
 import { FX_SNAPSHOT, FX_SNAPSHOT_LABEL } from "../../data/fx-snapshot";
+import { FX_PARALLEL_SPREAD_POINT, fxParallelRangeLabel, fxCurrencies } from "../../lib/fx";
+import { formatGrouped } from "../../lib/format";
 // Unit line via amountRate() ;  the converter's moneyTrim treatment (v0.7.53,
 // F6 small-rate half) raised to lib level for this template: below 1 a rate
 // prints 10 significant digits (1 NGN = $0.000751, the true value ;  the old
@@ -25,11 +28,31 @@ const pageUrl = (s: string) => `${base}money-tools/${s}/`;
 const tokens = amountTokens(slug, d, pageUrl);
 const lede = amountRenderText(d.cfg.content.lede, tokens);
 const sections = d.cfg.content.sections.map((s) => ({ h2: s.h2, body: s.body.map((p) => amountRenderText(p, tokens)) }));
-const faqs = d.cfg.content.faqs.map((f) => ({ q: f.q, a: amountRenderText(f.a, tokens) }));
 const sibs = amountSiblings(slug).map((s) => ({ slug: s, h1: amountSeo(s, amountConfig(s)!).h1 }));
 const opps = amountOpposite(slug).map((s) => ({ slug: s, h1: amountSeo(s, amountConfig(s)!).h1 }));
 const equation = `${amountFmt(d.amount, d.from)} = ${amountFmt(d.converted, d.to)}`;
 const unitLine = unitLineOf(d.unit_rate, d.rev_rate, d.from, d.to);
+// v0.7.193 amount template: the modifiers people actually search for, on the
+// figure the page already owns. "black market" / "aboki" wording comes from
+// the same FX_PARALLEL_SPREAD constant the converter prints (caveat verbatim:
+// "estimated, not a quote"); "in words" is deterministic arithmetic on the
+// converted figure. Nothing here is a second rate: the street figure is the
+// converter's own estimate, labelled as one.
+const curMeta = fxCurrencies()[d.from] ?? { symbol: d.from, name: d.from };
+const par = amountParallel(d);
+const parPct = (FX_PARALLEL_SPREAD_POINT * 100).toFixed(1);
+const parRange = fxParallelRangeLabel();
+const parFmt = par.value != null ? amountFmt(par.value, par.cur) : "";
+// "in words" only where the intent exists: the five USD→naira pages and the
+// million-scale naira→dollar page (search rewrites 10k/100k naira "in words"
+// to dollars, so those two stay without the line).
+const showWords = (d.from === "USD" && d.to === "NGN") || (d.to === "USD" && d.amount >= 1000000);
+const words = amountWords(d.converted, d.to);
+// Same-currency quick presets around the page amount (half, double, fivefold).
+const chips = [d.amount / 2, d.amount * 2, d.amount * 5].filter((n) => Number.isFinite(n) && n > 0);
+const chipLabel = (v: number) =>
+  Number.isInteger(v) ? `${curMeta.symbol ?? ""}${formatGrouped(v, 0)}` : amountFmt(v, d.from);
+const curLower = (d.from === "USD" ? "dollars" : d.from === "GBP" ? "pounds" : d.from === "EUR" ? "euros" : d.from).toLowerCase();
 // Uniqueness pass (fifth audit P2-7 + Oct-8 audit P2): each page derives its
 // own neighbouring-amount ladder from the snapshot rate it already renders ; 
 // half, the page amount, double, five-fold, ten-fold. Pure arithmetic on the
@@ -39,13 +62,53 @@ const ladder = [0.5, 1, 2, 5, 10].map((m) => {
   const amt = d.amount * m;
   return { amt, out: d.unit_rate * amt };
 });
+const faqs = [
+  ...d.cfg.content.faqs.map((f) => ({ q: f.q, a: amountRenderText(f.a, tokens) })),
+  // "Is $1,000 a lot of money in Nigeria?" completes in search; the page's own
+  // lede already answers what that bracket buys, so the answer reuses it
+  // rather than inventing a new claim.
+  ...(d.from === "USD" && d.to === "NGN" && par.value != null
+    ? [{
+        q: `Is ${amountFmt(d.amount, d.from)} a lot of money in Nigeria?`,
+        a: `${lede} At the mid-market rate it converts to ${amountFmt(d.converted, d.to)}, and the black-market estimate is about ${parFmt}.`,
+      }]
+    : []),
+];
 ---
-<ToolShell title={`${d.seo.title} - GWill Finance`} description={d.seo.meta_desc} slug={slug} tool={d.seo.h1} lede={lede} verified={`Mid-market ${FX_SNAPSHOT.as_of} (${FX_SNAPSHOT_LABEL}) · daily reference rate, twice-daily builds`} badge={`Daily reference rate · updated ${FX_SNAPSHOT.as_of}`} faqs={faqs} rawFaq ogImage={{ url: `${base}images/og/tool-amount.png`, width: 1200, height: 630, alt: "Amount Converter" }}>
-<div class="fx-card">
+<ToolShell title={`${d.seo.title} - GWill Finance`} description={d.seo.meta_desc} slug={slug} tool={d.seo.h1} lede={lede} verified={`Mid-market (daily reference rate) · ${FX_SNAPSHOT_LABEL}, twice-daily builds`} badge="Daily reference rate · mid-market" faqs={faqs} rawFaq ogImage={{ url: `${base}images/og/tool-amount.png`, width: 1200, height: 630, alt: "Amount Converter" }}>
+<div class="fx-card" data-am-card data-from={d.from} data-to={d.to} data-amount={d.amount} data-par-kind={par.kind}>
 <div class="fxap-hero">
-<p class="fxap-figure" id="am-fig"><span class="fxap-side">{amountFmt(d.amount, d.from)}</span><span class="fxap-eq">=</span><span class="fxap-side fxap-result" id="am-fig-r">{amountFmt(d.converted, d.to)}</span></p>
-<p class="fx-result-note" id="am-unit">{unitLine} · {FX_SNAPSHOT.as_of} · mid-market, before provider fees</p>
-<p class="fx-result-note" id="am-foot" style="opacity:.72">Daily reference rate · updated {FX_SNAPSHOT.as_of}</p>
+  <div class="fxap-field">
+    <label class="fxap-lbl" for="am-amt">Amount in {curMeta.name}</label>
+    <span class="fxap-in-row">
+      <span class="fxap-sym" aria-hidden="true">{curMeta.symbol}</span>
+      <input class="fxap-input" id="am-amt" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value={String(d.amount)} aria-describedby="am-fig" />
+    </span>
+  </div>
+  <p class="fxap-figure" id="am-fig" aria-live="polite"><span class="fxap-side" id="am-fig-l">{amountFmt(d.amount, d.from)}</span><span class="fxap-eq">=</span><span class="fxap-side fxap-result" id="am-fig-r">{amountFmt(d.converted, d.to)}</span></p>
+  {/* v0.7.193 phone order (designer, 390×844): official figure → street
+      figure → spelling, so the black-market estimate sits above the fold. */}
+  {par.value != null ? (
+    <p class="fx-par" id="am-par">
+      <span class="fx-par-lbl">Black market (parallel) estimate</span>
+      <span class="fx-par-fig" id="am-par-fig">{parFmt}</span>
+      <span class="fx-par-note">(estimated, not a quote · street premium modelled at {parPct}% above the official rate, range {parRange}). Street traders call it the aboki rate, and the abokifx quotes published online are the same street market.</span>
+    </p>
+  ) : (
+    <p class="fx-par" id="am-par">
+      <span class="fx-par-lbl">Black market (parallel) estimate</span>
+      <span class="fx-par-note">We don't model a black market rate for {curLower}: our black market (aboki) estimate is calibrated on dollar trades only, at about {parPct}% above the official rate (range {parRange}; estimated, not a quote). <a class="slink" href={`${base}money-tools/currency-converter/`}>See the dollar estimate on the converter</a>.</span>
+    </p>
+  )}
+  {showWords && (
+    <p class="fx-words" id="am-words"><span id="am-words-pre">{amountFmt(d.amount, d.from)} in words is</span> <strong id="am-words-v">{words}</strong>.</p>
+  )}
+  {/* ONE timestamp for the whole page: this line. Every other surface carries
+      the wording ("daily reference rate") without repeating the date. */}
+  <p class="fx-result-note" id="am-unit">{unitLine} · {FX_SNAPSHOT.as_of} · mid-market, before provider fees</p>
+  <div class="fxap-chips" role="group" aria-label="Try another amount">
+    {chips.map((c) => (<button type="button" class="fx-chip" data-am-chip={c} aria-pressed="false">{chipLabel(c)}</button>))}
+  </div>
 </div>
 </div>
 <!-- v0.6.8 (King: cramp on the conversion landing pages): the LIVE amount
@@ -59,7 +122,7 @@ const ladder = [0.5, 1, 2, 5, 10].map((m) => {
 ))}
 <div>
 <h2>Nearby amounts at this snapshot rate</h2>
-<p>The brackets around {amountFmt(d.amount, d.from)}, all converted at this page's own snapshot rate ({FX_SNAPSHOT.as_of}):</p>
+<p>The brackets around {amountFmt(d.amount, d.from)}, all converted at this page's own snapshot rate:</p>
 <div class="st-table-wrap"><table class="st-table">
 <thead><tr><th scope="col">Amount</th><th scope="col">You would get</th></tr></thead>
 <tbody>
@@ -80,24 +143,73 @@ const ladder = [0.5, 1, 2, 5, 10].map((m) => {
 </ToolShell>
 <div data-amount-slug={slug} hidden></div>
 <script>
-import { amountPageData, amountFmt, amountRate } from "../../lib/amount";
+import { amountFmt, amountWords } from "../../lib/amount";
+import { fxConvert, fxParallelNgnUsd, fxParallelSpread } from "../../lib/fx";
+import { FX_SNAPSHOT } from "../../data/fx-snapshot";
 import smartFields from "../../scripts/smart-fields";
 import { TOOL_FIELDS } from "../../data/tool-fields";
-/* The amount family has no inputs of its own ; the figure lives in the URL; 
-   so the table entry is deliberately empty. register() is still called so the
+/* The amount family registers an empty table entry (no seeded fields) so the
    fleet contract is uniform and auditable, and so the Clear-examples control
    (which lives in ToolShell) stays hidden on a tool that has no seed. */
 smartFields.register(TOOL_FIELDS["amount"]);
 const holder = document.querySelector("[data-amount-slug]");
 const slug = holder && (holder as HTMLElement).dataset.amountSlug || "";
+const card = document.querySelector("[data-am-card]") as HTMLElement | null;
+const FROM = card?.dataset.from || "USD";
+const TO = card?.dataset.to || "NGN";
+const PAGE_AMT = Number(card?.dataset.amount || 0);
+const PAR_KIND = card?.dataset.parKind || "none";
 /* P0-2 (fifth audit, v0.7.57 family): the free FX feed updates once per 24h,
    so a per-visit browser fetch added third-party calls and throttle exposure
    for zero freshness ; removed everywhere else in 4c651ff; removed here too.
    The page carries the build's daily reference rate, honestly stamped. */
-(() => {
-  const foot = document.getElementById("am-foot");
-  if (foot && foot.textContent.startsWith("Live")) {
-    foot.textContent = "Daily reference rate · " + foot.textContent.replace(/^Live · /, "updated ");
+/* v0.7.193 live amount input: recompute the figure, the "in words" line and
+   the street estimate from the SAME snapshot unit rate already printed on the
+   page. No fetch, no new rate: pure arithmetic on the stamped snapshot. An
+   empty or unreadable entry leaves the last valid figure alone (never a ₦0
+   dressed up as an answer). */
+const rates = FX_SNAPSHOT.rates;
+const unit = fxConvert(1, FROM, TO, rates);
+const parNgn = fxParallelNgnUsd(rates["NGN"], fxParallelSpread());
+const input = document.getElementById("am-amt") as HTMLInputElement | null;
+const figL = document.getElementById("am-fig-l");
+const figR = document.getElementById("am-fig-r");
+const wPre = document.getElementById("am-words-pre");
+const wVal = document.getElementById("am-words-v");
+const parFig = document.getElementById("am-par-fig");
+const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-am-chip]"));
+const parseAmt = (raw: string): number | null => {
+  const cleaned = (raw || "").replace(/[,\s₦$£€]/g, "");
+  if (!cleaned || !/^\d*\.?\d*$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  if (!Number.isFinite(n) || n <= 0 || n > 1e12) return null;
+  return n;
+};
+const paint = (amt: number) => {
+  const out = amt * unit;
+  if (figL) figL.textContent = amountFmt(amt, FROM);
+  if (figR) figR.textContent = amountFmt(out, TO);
+  if (wPre && wVal) {
+    wPre.textContent = amountFmt(amt, FROM) + " in words is";
+    wVal.textContent = amountWords(out, TO);
   }
-})();
+  if (parFig) {
+    if (PAR_KIND === "usd-ngn") parFig.textContent = amountFmt(amt * parNgn, "NGN");
+    else if (PAR_KIND === "ngn-usd") parFig.textContent = amountFmt(amt / parNgn, "USD");
+  }
+  chips.forEach((c) => c.setAttribute("aria-pressed", Number(c.dataset.amChip) === amt ? "true" : "false"));
+};
+if (input) {
+  input.addEventListener("input", () => {
+    const amt = parseAmt(input.value);
+    if (amt != null) paint(amt);
+  });
+  chips.forEach((c) => c.addEventListener("click", () => {
+    const amt = Number(c.dataset.amChip);
+    if (!Number.isFinite(amt) || amt <= 0) return;
+    input.value = String(amt);
+    paint(amt);
+  }));
+  paint(parseAmt(input.value) ?? PAGE_AMT);
+}
 </script>

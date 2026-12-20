@@ -248,3 +248,98 @@ export function amountRenderText(text: string, tokens: Record<string, string>): 
   for (const [k, v] of Object.entries(tokens)) out = out.split(k).join(v);
   return out;
 }
+
+/* ── "in words" (amount pages: the "N dollars to naira in words" query) ─────
+   Deterministic, no data source: the figure the hero already prints, spelled
+   out. British grouping with the "and" ("three hundred and ninety thousand"),
+   matching the phrasing people search for. Pure arithmetic on the same
+   converted figure; always derived, never typed in. */
+
+const WORDS_ONES = [
+  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+  "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen",
+  "seventeen", "eighteen", "nineteen",
+];
+const WORDS_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+function wordsUnder1000(n: number): string {
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  let out = "";
+  if (h) out += WORDS_ONES[h] + " hundred";
+  if (r) {
+    if (h) out += " and ";
+    if (r < 20) out += WORDS_ONES[r];
+    else {
+      const t = Math.floor(r / 10);
+      const o = r % 10;
+      out += WORDS_TENS[t] + (o ? "-" + WORDS_ONES[o] : "");
+    }
+  }
+  return out;
+}
+
+/** Whole number in words (0 … 999,999,999,999); beyond that, digits. */
+export function numberToWords(n: number): string {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if (n === 0) return "zero";
+  if (n > 999999999999) return formatGrouped(n, 0);
+  const scales: [number, string][] = [[1000000000, "billion"], [1000000, "million"], [1000, "thousand"], [1, ""]];
+  const parts: string[] = [];
+  let rest = n;
+  for (const [size, name] of scales) {
+    const q = Math.floor(rest / size);
+    if (!q) continue;
+    rest -= q * size;
+    parts.push(name ? `${wordsUnder1000(q)} ${name}` : wordsUnder1000(q));
+  }
+  return parts.join(", ");
+}
+
+const CUR_WORDS: Record<string, { major: [string, string]; minor: [string, string] }> = {
+  NGN: { major: ["naira", "naira"], minor: ["kobo", "kobo"] },
+  USD: { major: ["dollar", "dollars"], minor: ["cent", "cents"] },
+  GBP: { major: ["pound", "pounds"], minor: ["penny", "pence"] },
+  EUR: { major: ["euro", "euros"], minor: ["cent", "cents"] },
+  CAD: { major: ["Canadian dollar", "Canadian dollars"], minor: ["cent", "cents"] },
+};
+
+/** Spelled-out value of an amount, at the same precision amountFmt prints
+ *  (NGN whole naira; foreign 2dp below 100, whole units above). */
+export function amountWords(value: number, cur: string): string {
+  value = Math.max(0, Number(value) || 0);
+  const w = CUR_WORDS[cur] ?? { major: [cur, cur] as [string, string], minor: ["", ""] as [string, string] };
+  const twoDp = cur !== "NGN" && value < 100;
+  if (twoDp) {
+    const centsTotal = Math.round(value * 100);
+    const whole = Math.floor(centsTotal / 100);
+    const cents = centsTotal % 100;
+    const major = `${numberToWords(whole)} ${w.major[whole === 1 ? 0 : 1]}`;
+    if (!cents) return major;
+    const minor = `${numberToWords(cents)} ${w.minor[cents === 1 ? 0 : 1]}`;
+    return whole ? `${major} and ${minor}` : minor;
+  }
+  const n = Math.round(value);
+  return `${numberToWords(n)} ${w.major[n === 1 ? 0 : 1]}`;
+}
+
+/**
+ * Street (black-market) estimate for one amount page, from the SAME constant
+ * the converter prints (FX_PARALLEL_SPREAD / fxParallelNgnUsd). null value =
+ * no street cross exists for this pair (GBP/EUR→NGN), never a made-up cross.
+ */
+export interface AmountParallel {
+  kind: "usd-ngn" | "ngn-usd" | "none";
+  /** estimate in `cur`, or null when the pair has no street cross */
+  value: number | null;
+  cur: string;
+}
+
+export function amountParallel(d: AmountPageData): AmountParallel {
+  const ngnPer = d.rates["NGN"] && d.rates["NGN"] > 0 ? Number(d.rates["NGN"]) : 0;
+  const parNgn = ngnPer > 0 ? fxParallelNgnUsd(ngnPer, fxParallelSpread()) : 0;
+  if (!parNgn) return { kind: "none", value: null, cur: d.to };
+  if (d.from === "USD" && d.to === "NGN") return { kind: "usd-ngn", value: d.amount * parNgn, cur: "NGN" };
+  if (d.from === "NGN" && d.to === "USD") return { kind: "ngn-usd", value: d.amount / parNgn, cur: "USD" };
+  return { kind: "none", value: null, cur: d.to };
+}
