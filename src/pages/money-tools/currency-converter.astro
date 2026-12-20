@@ -27,8 +27,11 @@ const ngnToUsd = (n: number) => usd(n / R.NGN);
 const usdToNgn = (n: number) => (n * R.NGN).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const gbpToNgn = (n: number) => (n * (R.NGN / R.GBP)).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+// v0.7.195: the receipt's JS-rendered initial text (same expression render()
+// uses), so the phone strip's server-rendered value equals #cc-fig.
+const figText = (seed.to === "NGN" ? "₦" : "") + fxNumber(converted, seed.to === "NGN" ? 0 : 2);
 ---
-<ToolShell fxTicker title="Currency Converter, Daily NGN Reference Rate - GWill Finance" description="Convert USD, GBP, EUR and 13 more currencies to naira at the mid-market reference rate, plus an honest parallel-market estimate." slug="currency-converter" tool="Dollar to Naira & Every Currency" crumb="Currency Converter" lede="Sixteen currencies, one honest mid-market number. The figure below is baked from the build's daily reference snapshot and stamped with the feed's own update time." verified={`Rates: daily reference snapshot: ${FX_SNAPSHOT.as_of}`} faqs={[
+<ToolShell fxTicker heroTrim title="Currency Converter, Daily NGN Reference Rate - GWill Finance" description="Convert USD, GBP, EUR and 13 more currencies to naira at the mid-market reference rate, plus an honest parallel-market estimate." slug="currency-converter" tool="Dollar to Naira & Every Currency" crumb="Currency Converter" lede="Sixteen currencies, one honest mid-market number. The figure below is baked from the build's daily reference snapshot and stamped with the feed's own update time." verified={`Rates: daily reference snapshot: ${FX_SNAPSHOT.as_of}`} faqs={[
   { q: "Is this the rate my bank will give me?", a: "No. This is the mid-market rate before fees or margins. Banks and apps add their own spread: compare the final naira that lands, not headline rates." },
   { q: "What is the parallel-market estimate?", a: `What dollars trade for between individuals outside official channels. We model it at about ${parPct}% above the official rate: the midpoint of an observed range of ${parRange}. The premium moves day to day, so treat the figure as an estimate, never as a quote.` },
   { q: "Why does the page show a snapshot?", a: "The page carries the rate the build fetched from the FX feed, stamped with the feed's own update time: the build runs twice a day, so the figure is a daily reference rather than a per-visit refresh. There is always a correct figure even before any JavaScript runs, and the stamp tells you exactly how fresh it is." },
@@ -48,11 +51,13 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <div class="field"><label for="cc-from">From</label><select id="cc-from">{codes.map((c) => (<option value={c} selected={c === seed.from}>{c}: {cur[c].name}</option>))}</select></div>
 <div class="field"><label for="cc-to">To</label><select id="cc-to">{codes.map((c) => (<option value={c} selected={c === seed.to}>{c}: {cur[c].name}</option>))}</select></div>
 </div>
-<div class="tgrid c3" style="margin-top:14px">
-<div class="field"><label for="cc-margin">Provider margin %</label><input id="cc-margin" type="text" value="" inputmode="decimal"><p class="hint">Optional: the spread your bank or app adds on top of this rate. Leave empty and no margin line shows.</p></div>
-</div>
-<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px"><button class="swapbtn" id="cc-swap" type="button" aria-label="Swap currencies">⇄</button> <span class="hint" id="cc-fresh" style="font-size:12px;color:var(--text-dim)">{FX_SNAPSHOT.as_of} (daily reference snapshot)</span> <label class="hint tgl"><input type="checkbox" id="cc-partoggle" checked> <span class="tgl-track" aria-hidden="true"><span class="tgl-thumb"></span></span> <span class="tgl-lbl">Parallel-market estimate</span></label></div>
-<div class="receipt">
+{/* v0.7.195 (designer C1, measured at 390): the receipt sits directly under
+    Amount / From / To so the answer clears the fold on a phone; the
+    provider-margin field drops below it into a closed <details>, and the
+    parallel-market toggle stays right under the receipt because it changes
+    the figure the receipt prints. From/To stay stacked (side-by-side clipped
+    the selects). tabindex=-1 so the phone strip can move focus here. */}
+<div class="receipt" id="cc-receipt" tabindex="-1">
 <p class="receipt-lbl">You get</p>
 <p class="receipt-fig" id="cc-fig" aria-live="polite">{fxNumber(converted, 2)}</p>
 <p class="receipt-sub" id="cc-unit">1 {seed.from} = {fxNumber(unit, 2)} {seed.to}</p>
@@ -67,8 +72,52 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 <p class="receipt-foot" id="cc-foot">Snapshot · {FX_SNAPSHOT.as_of}</p>
 <p class="receipt-foot" data-sf-foot hidden>Nothing entered · no figures invented</p>
 </div>
+<div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px"><button class="swapbtn" id="cc-swap" type="button" aria-label="Swap currencies">⇄</button> <span class="hint" id="cc-fresh" style="font-size:12px;color:var(--text-dim)">{FX_SNAPSHOT.as_of} (daily reference snapshot)</span> <label class="hint tgl"><input type="checkbox" id="cc-partoggle" checked> <span class="tgl-track" aria-hidden="true"><span class="tgl-thumb"></span></span> <span class="tgl-lbl">Parallel-market estimate</span></label></div>
+<details class="cc-more" id="cc-more">
+<summary>Provider margin (optional)</summary>
+<div class="tgrid c1">
+<div class="field"><label for="cc-margin">Provider margin %</label><input id="cc-margin" type="text" value="" inputmode="decimal"><p class="hint">Optional: the spread your bank or app adds on top of this rate. Leave empty and no margin line shows.</p></div>
 </div>
+</details>
+</div>
+{/* v0.7.195 phone sticky result strip (designer spec): a shortcut, not a
+    second source ; aria-hidden + tabindex=-1 (a hidden focusable button trips
+    axe aria-hidden-focus), hidden until JS shows it while the converter card
+    is in view and the receipt is not. The receipt keeps the live region. */}
+<button type="button" class="cc-strip" id="cc-strip" tabindex="-1" aria-hidden="true" hidden>
+<span class="cc-strip-in"><span class="cc-strip-k" id="cc-strip-lbl">YOU GET</span><span class="cc-strip-v" id="cc-strip-fig">{figText}</span></span>
+<span class="cc-strip-chev" aria-hidden="true">›</span>
+</button>
 </ToolShell>
+<style>
+/* v0.7.195 (converter page only ; Astro-scoped) */
+.cc-more { margin-top: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.cc-more > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 14px; cursor: pointer; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-mid); }
+.cc-more > summary::-webkit-details-marker { display: none; }
+.cc-more > summary::after { content: '▾'; margin-left: auto; color: var(--gold); }
+.cc-more[open] > summary::after { transform: rotate(180deg); }
+.cc-more > .tgrid { margin-top: 0; padding: 0 14px 14px; }
+.receipt:focus { outline: none; }
+.receipt:focus-visible { outline: 2px solid var(--gold-b); outline-offset: 2px; }
+.cc-strip { display: none; }
+@media (max-width: 640px) {
+  .cc-strip {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+    display: flex; align-items: center; gap: 8px;
+    box-sizing: border-box; width: 100%; min-height: 52px; margin: 0;
+    padding: 6px 20px calc(6px + env(safe-area-inset-bottom));
+    border: 0; border-top: 1px solid rgba(240, 237, 230, .14);
+    background: #0d0b08; color: #f0ede6; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cc-strip[hidden] { display: none; }
+  .cc-strip-in { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+  .cc-strip-k { flex: 0 0 auto; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #a9a18d; }
+  .cc-strip-v { flex: 0 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.1; color: var(--gold-b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-strip-chev { flex: 0 0 auto; font-size: 22px; line-height: 1; color: #c4b89a; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .cc-strip { transition: none; } }
+</style>
 <script>
 import { fxConvert, fxParallelNgnUsd, fxParallelSpread, fxParallelRangeLabel, FX_PARALLEL_SPREAD_POINT, fxNumber, fxCurrencies } from "../../lib/fx";
 import { FX_SNAPSHOT } from "../../data/fx-snapshot";
@@ -86,6 +135,11 @@ const margRow = document.getElementById("cc-margrow") as HTMLElement;
 const marg = document.getElementById("cc-marg") as HTMLElement;
 const warn = document.getElementById("cc-warn") as HTMLElement;
 const partoggle = document.getElementById("cc-partoggle") as HTMLInputElement;
+const stripEl = document.getElementById("cc-strip") as HTMLButtonElement | null;
+const stripFig = document.getElementById("cc-strip-fig");
+const stripLbl = document.getElementById("cc-strip-lbl");
+const receiptEl = document.getElementById("cc-receipt") as HTMLElement | null;
+const cardEl = document.querySelector(".fx-card") as HTMLElement | null;
 const amtField = amt.closest(".field") as HTMLElement;
 const gv = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
 /* F6 ; the unit line must reproduce its own conversion: a 0dp unit rounds away
@@ -166,6 +220,15 @@ function render() {
   }
   warn.hidden = warnParts.length === 0;
   warn.textContent = warnParts.join(" ");
+  /* v0.7.195 (designer): mirror the receipt's own reading. When the
+     after-margin row is on screen the strip must show THAT figure and say
+     AFTER MARGIN, never the mid-market figure it would contradict ; the
+     margin field sits exactly in the band where the strip is visible. */
+  if (stripFig) {
+    const afterMargin = !margRow.hidden;
+    if (stripLbl) stripLbl.textContent = afterMargin ? "AFTER MARGIN" : "YOU GET";
+    stripFig.textContent = afterMargin ? marg.textContent : fig.textContent;
+  }
 }
   sfEmpty(sfIsEmpty("currency-converter", gv));
 amt.addEventListener("input", render);
@@ -194,6 +257,36 @@ document.getElementById("cc-swap")?.addEventListener("click", () => {
 smartFields.register(TOOL_FIELDS["currency-converter"]);
 sfBind("currency-converter", gv);
 render();
+/* ── v0.7.195 phone sticky result strip (designer spec) ──────────────────
+   Shortcut, not a second source: aria-hidden + tabindex=-1 (a hidden
+   focusable button trips axe aria-hidden-focus), hidden until JS shows it.
+   Phone only (≤640px), shown while the converter card is in view AND the
+   receipt is not; hidden again when the receipt is on screen (no duplicate
+   figure side by side) or the card exits the viewport. The receipt keeps
+   the aria-live announcements. Tap scrolls to the receipt and focuses it. */
+if (stripEl && receiptEl && cardEl && "IntersectionObserver" in window) {
+  const phone = window.matchMedia("(max-width: 640px)");
+  let cardIn = true;
+  let receiptIn = true;
+  const syncStrip = () => {
+    stripEl.hidden = !(phone.matches && cardIn && !receiptIn);
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.target === cardEl) cardIn = e.isIntersecting;
+      if (e.target === receiptEl) receiptIn = e.isIntersecting;
+    }
+    syncStrip();
+  }, { threshold: 0 });
+  io.observe(cardEl);
+  io.observe(receiptEl);
+  if (phone.addEventListener) phone.addEventListener("change", syncStrip);
+  stripEl.addEventListener("click", () => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    receiptEl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    receiptEl.focus({ preventScroll: true });
+  });
+}
 /* ── F6 ; URL STATE: ?amt=&from=&to= ─────────────────────────────────────────────
    Read on load, AFTER the seed paint above (the SSR figure is never wrong
    on the wire), then written back debounced on every change. Guards, per the

@@ -39,12 +39,14 @@ interface Props {
   disclaimer?: string;       // .fx-disclaimer (live: rate-source honesty note)
   ogImage?: { url: string; width: number; height: number; alt?: string } | null; // per-tool share card (passed straight to Layout). OMIT it and the card is derived from the one manifest ;  see ogCardFor() below. Pass `null` to force NO card.
   fxTicker?: boolean;      // P2-12 ticker scope, forwarded to Layout: FX tools pass true for the full crypto+metals set.
+  heroTrim?: boolean;      // v0.7.195: phone-only hero trim (padding 18/14, h1 margin-bottom 6) ; converter C1
 }
 const {
   title, description, slug, tool, lede, verified, badge = "Free · No sign-up · Always updated",
   crumb = tool,
   faqs = [], rawFaq = false, copy = [], ctas = [], ctaNote = "", ctaTitle = "Get the best rate",
   related = [], relatedTitle = "Related guides", disclaimer = "", ogImage, fxTicker = false,
+  heroTrim = false,
 } = Astro.props;
 /* The share card, from ONE source (v0.7.21 leg D2). All sixteen tool pages used
    to hand-write the same shape ; url images/og/tool-<slug>.png, 1200x630, alt =
@@ -77,7 +79,7 @@ if (faqs.length) graph.push({
 ---
 <Layout title={title} description={description} crumb={tool} ogImage={og} fxTicker={fxTicker}>
 <script type="application/ld+json" set:html={ld({ "@context": "https://schema.org", "@graph": graph })}></script>
-<div class="apps-hero">
+<div class={"apps-hero" + (heroTrim ? " apps-hero--trim" : "")}>
   <div style="position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
   <div style="position:absolute;top:-80px;right:-80px;width:min(360px,100vw);height:min(360px,100vw);background:radial-gradient(circle,rgba(217,119,6,0.08) 0%,transparent 65%);pointer-events:none"></div>
   <div style="position:relative;z-index:1;max-width:640px">
@@ -89,7 +91,7 @@ if (faqs.length) graph.push({
       </ol>
     </nav>
     <div style="display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-b);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);padding:4px 12px;border-radius:var(--pill);margin-bottom:16px">{badge}</div>
-    <h1 style="font-size:34px;font-weight:800;letter-spacing:-0.04em;color:#f0ede6;line-height:1.1;margin-bottom:10px">{tool}</h1>
+    <h1 style={`font-size:34px;font-weight:800;letter-spacing:-0.04em;color:#f0ede6;line-height:1.1;margin-bottom:${heroTrim ? 6 : 10}px`}>{tool}</h1>
     <p style="font-size:14px;font-weight:300;color:var(--dark-dim);line-height:1.75">{lede}</p>
   </div>
 </div>
@@ -185,6 +187,9 @@ if (faqs.length) graph.push({
    The theme's own fx-card/fx-field/fx-input/fx-result/fx-big/st-table/sr-*
    rules come verbatim from styles/tools.css and are preferred inside .fx-card. */
 .tgrid{display:grid;gap:14px;margin-top:18px}
+/* v0.7.195 (designer C1, converter page only, passed as heroTrim): phone
+   hero breathing room trimmed so the receipt figure sits above the fold. */
+@media(max-width:640px){.apps-hero.apps-hero--trim{padding:18px 14px}}
 @media(min-width:560px){.tgrid.c2{grid-template-columns:1fr 1fr}.tgrid.c3{grid-template-columns:1fr 1fr 1fr}}
 .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px}
 .field input,.field select{width:100%;min-height:48px;padding:12px 14px;font:inherit;font-size:1rem;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:10px}

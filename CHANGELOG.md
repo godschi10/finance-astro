@@ -1,3 +1,13 @@
+## [0.7.195] - 2026-12-20: Converter answer above the fold, phone sticky result strip
+
+Designer C1 on `currency-converter.astro` + `ToolShell.astro` (`heroTrim` prop).
+
+- **C1 order**: `.tgrid` (Amount / From / To) → `.receipt` → swap / fresh / parallel-market toggle → closed `<details>` "Provider margin (optional)" (summary 44px). `#cc-fig` bottom y=818 at 390×844 (was 1151, 273px below the fold); converter-only phone hero trim (`.apps-hero--trim` padding 18px 14px, h1 margin 6px).
+- **Phone sticky strip** (`#cc-strip`, ≤640px only, 52px tall, safe-area padding): `YOU GET` + the `#cc-fig` value + `›`; `aria-hidden="true"` + `tabindex="-1"` (not a second live region); shows only while the converter card is in view AND the receipt is not; tap scrolls to and focuses `#cc-receipt`; hidden at desktop, respects `prefers-reduced-motion`.
+- **Margin honesty**: when the after-margin row is visible (#cc-margrow), the strip label reads `AFTER MARGIN` and its value mirrors `#cc-marg` (₦132,100 at 5%), never the mid-market figure; returns to `YOU GET` when cleared. SSR default unchanged.
+
+Gate: `npm run check` 8/8 · build 84 pages · Chromium 390: `#cc-fig` bottom 818 ≤ 844 · strip hidden at top, visible at 1100 (`YOU GET` ₦139,052 = #cc-fig) · margin 5 → `AFTER MARGIN` ₦132,100 = #cc-marg · tap → focus #cc-receipt, strip hidden · desktop `display:none` · 0 console errors, 0 overflow. QA: calc-regress 131/0/7, salary-ux 39/39.
+
 ## [0.7.194] - 2026-12-20: Phone header controls, one overlay X, home categories by count
 
 Round-1 phone defects off the brainstorm (designer's measurements) plus the $50 FAQ nit.
