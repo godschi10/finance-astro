@@ -125,15 +125,40 @@ const desktopNavHtml = NAV.map(desktopNavItem).join("");
 // text navigates). Sub-menu ul.sub-menu markup is server-rendered.
 // COSMETIC-1: rows only ;  the <ul class="mno-list"> is the static element
 // below, so no second <ul> nests inside it (same fix as the desktop nav).
-const mobileNavItem = (n: NavItem): string => {
+// v0.7.201 mobile drawer (designer phone spec): a 20px icon slot on each
+// top-level row + aria-current on the section the visitor is in. Sub-menu
+// rows (depth > 0) keep the plain ◆ bullet and no slot.
+const mnoIcon = (href: string): string => {
+  const open = '<svg class="mno-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  switch (href) {
+    case "/": return open + '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>';
+    case "/articles/": return open + '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+    case "/apps/": return open + '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
+    case "/money-tools/": return open + '<rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6.5" width="8" height="3"/><path d="M8.5 13h1M11.5 13h1M14.5 13h1M8.5 16.5h1M11.5 16.5h1M14.5 16.5h1"/></svg>';
+    case "/about/": return open + '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.6h.01"/></svg>';
+    default: return '<span class="mno-ico" aria-hidden="true"></span>';
+  }
+};
+const mnoPath = (() => {
+  const p = Astro.url.pathname;
+  return p.startsWith(base) ? "/" + p.slice(base.length) : p;
+})();
+const mnoActive = (href: string): boolean => {
+  if (href === "/") return mnoPath === "/" || mnoPath === "";
+  if (href === "/articles/") return mnoPath.startsWith("/articles/") || mnoPath.startsWith("/category/");
+  return mnoPath.startsWith(href);
+};
+const mobileNavItem = (n: NavItem, depth = 0): string => {
   const kids = hasKids(n);
   const cls = `menu-item menu-item-type-custom menu-item-object-custom${kids ? " menu-item-has-children" : ""}`;
   const sub = kids
-    ? `<ul class="sub-menu">${(n.children ?? []).map(mobileNavItem).join("")}</ul>`
+    ? `<ul class="sub-menu">${(n.children ?? []).map((c) => mobileNavItem(c, depth + 1)).join("")}</ul>`
     : "";
-  return `<li class="${cls}"><a href="${linkFor(n.href)}">${n.label}</a>${sub}</li>`;
+  if (depth > 0) return `<li class="${cls}"><a href="${linkFor(n.href)}">${n.label}</a>${sub}</li>`;
+  const cur = mnoActive(n.href) ? ' aria-current="page"' : "";
+  return `<li class="${cls}"><a href="${linkFor(n.href)}"${cur}>${mnoIcon(n.href)}<span class="mno-lbl">${n.label}</span></a>${sub}</li>`;
 };
-const mobileNavHtml = NAV.map(mobileNavItem).join("");
+const mobileNavHtml = NAV.map((n) => mobileNavItem(n)).join("");
 
 const newsletterHref = `${base}#newsletter`;
 

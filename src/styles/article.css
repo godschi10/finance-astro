@@ -415,6 +415,10 @@
 .art-body p { margin-bottom: 14px; }
 .art-body a { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .art-body a:hover { color: var(--green); }
+/* v0.7.201 glossary auto-links: a dotted underline, no colour or weight
+   change — an auto-linked term must not read like an editorial link. */
+.art-body a.gls-link { color: inherit; font-weight: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.art-body a.gls-link:hover { color: inherit; }
 .art-body ul, .art-body ol { margin: 0 0 16px 20px; }
 .art-body li { margin-bottom: 7px; line-height: 1.7; }
 .art-body li > ul, .art-body li > ol { margin: 7px 0 0 22px; }

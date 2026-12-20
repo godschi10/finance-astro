@@ -1,3 +1,10 @@
+## [0.7.201] - 2026-12-20: Glossary auto-links in articles; mobile drawer rebuilt to the phone spec
+
+- **Glossary auto-links** (rehype plugin `scripts/rehype-glossary-links.mjs`, appended after `rehypeSlug` + `rehypeWpTable`): 12 first-mention links across 9 articles (treasury-bill-apps 2, crypto-in-nigeria-whats-legal 1, p2p-crypto-nigeria-safely 1, business-dollar-accounts 1, grey-vs-geegpay-dollar-account 1, cheapest-way-receive-dollars-nigeria 2, how-to-send-money-abroad-nigeria-cheaply 2, best-nigerian-fintech-apps-full-list 1, emergency-fund-naira-inflation 1). Acronyms (APR, MPR, P2P, NFEM, NAFEM, NTA 2025, SWIFT) case-sensitive; aliases Treasury bill(s), T-bills, black market; one link per entry per article; skips headings, links, code, pre, figcaption, button, svg, kbd; glossary page itself skipped. Style `.art-body a.gls-link`: colour + weight inherit, dotted 1px underline, 3px offset. Links land on `/glossary/#<id>` at y196 with the `:target` tint.
+- **Mobile drawer** (`Layout.astro` + `header.css` + one synced padding line in `chrome.css`): five rows all **56px** (was 53/73/73/53/52), 20×20 inline SVG icons at x20 (home, articles, apps, tools, and an info circle for About), labels x52 on every row, trailing 44×44 slot right x370 (plain `→` links; borderless 44px caret on parents, gold open state), close button **44×44** (was 36), top band 68px with no seam line, inset hairlines (left 40 / right 8), sub-menu under the label column with a 2px gold rule, `aria-current="page"` per section (label/icon/arrow gold), `:focus-visible` rings, safe-area padding on the bottom CTA. Split-tap accordion, focus trap, scroll lock unchanged.
+
+Gate: `npm run check` 8/8 · build 87 pages · local Chromium 390/320: 12 links in 9 articles, 0 in headings/links/code; drawer rows 56 ×5, icons 5 at x20, labels x52, `aria-current` 1 on `/`, 0 overflow, 0 console errors.
+
 ## [0.7.200] - 2026-12-20: Glossary — 15 sourced terms, anchors and arrival highlight; /start/ title alignment
 
 King's "do them all" order, leg 3. New page `/glossary/` (87 pages now, was 86).

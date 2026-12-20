@@ -705,14 +705,16 @@
   transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .mno.open { transform: translateX(0); }
-.mno-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--dark-b); }
+/* v0.7.201 (designer phone spec): top band 68px on the drawer's own ink, no
+   seam line; the close control is the last 36px box on the site lifted to 44. */
+.mno-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 0; }
 .mno-top .mlogo .nm { color: #f0ede6; }
 .mno-close {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--dark-b);
-  border-radius: var(--r-sm);
-  background: var(--dark-s);
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(240, 237, 230, .12);
+  border-radius: 10px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -720,33 +722,49 @@
   font-size: 16px;
   cursor: pointer;
 }
-.mno-items { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.mno-close:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+.mno-items { flex: 1; padding: 4px 12px 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .mno-list { list-style: none; margin: 0; padding: 0; }
 .mno-list li { position: relative; border-radius: var(--r-sm); }
+/* One uniform row: 56px (44px trailing slot + 6+6 padding). Anatomy left→right:
+   icon slot 20px → 12px gap → label → trailing slot 44×44 (right edge x370 on
+   a 390 screen). Parent rows stopped being 73px tall. */
 .mno-list > li > a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 12px;
-  font-size: 14px;
+  gap: 12px;
+  padding: 6px 8px;
+  font-size: 15px;
   font-weight: 700;
   color: #f0ede6;
   letter-spacing: -0.02em;
-  border-bottom: 1px solid var(--dark-b);
+  border-bottom: 0;
   border-radius: var(--r-sm);
-  min-height: 48px;
+  min-height: 56px;
   text-decoration: none;
 }
 .mno-list li:last-child > a { border-bottom: none; }
-.mno-list > li.current-menu-item > a { color: var(--gold-b); }
+.mno-ico { flex: 0 0 20px; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: #c4b89a; }
+.mno-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mno-list > li.current-menu-item > a,
+.mno-list > li > a[aria-current="page"] { color: var(--gold-b); }
+.mno-list > li > a[aria-current="page"] .mno-ico { color: var(--gold-b); }
 .mno-list > li:not(.menu-item-has-children) > a::after {
   content: '→';
   margin-left: auto;
-  font-size: 13px;
-  color: var(--dark-dim);
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #8f8575;
   transition: color var(--t), transform var(--t);
 }
 .mno-list > li:not(.menu-item-has-children) > a:active::after { color: var(--gold-b); transform: translateX(2px); }
+.mno-list > li:not(.menu-item-has-children) > a[aria-current="page"]::after { color: var(--gold-b); }
+/* trailing caret: same 44×44 slot, borderless-feel box */
 .mno-list .nav-caret {
   margin-left: auto;
   width: 44px;
@@ -757,30 +775,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--dark-b);
-  border-radius: 8px;
-  color: var(--gold-b);
-  font-size: 11px;
+  border: 1px solid rgba(240, 237, 230, .12);
+  border-radius: 10px;
+  color: #c4b89a;
+  font-size: 16px;
   line-height: 1;
-  background: var(--dark-s);
+  background: transparent;
   padding: 0;
   font-family: inherit;
-  transition: transform var(--t), background var(--t), border-color var(--t);
+  transition: transform var(--t), background var(--t), border-color var(--t), color var(--t);
 }
 .mno-list li.open > a .nav-caret {
   transform: rotate(180deg);
   background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.35);
+  border-color: rgba(245, 158, 11, 0.4);
   color: var(--gold-b);
+}
+.mno-list > li > a:focus-visible,
+.mno-list .nav-caret:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+/* one inset hairline per row, under the label column (x52 on a 390 screen) */
+.mno-list > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 40px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  background: rgba(240, 237, 230, .08);
+  pointer-events: none;
 }
 .mno-list .sub-menu {
   display: none;
   list-style: none;
-  margin: 4px 0 8px 18px;
+  margin: 0 0 8px 40px;
   padding: 0 0 0 14px;
   border-left: 2px solid rgba(245, 158, 11, 0.35);
-  background: rgba(13, 11, 8, 0.55);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: transparent;
+  border-radius: 0;
 }
 .mno-list li.open > .sub-menu { display: block; }
 .mno-list .sub-menu li { border-radius: 0; }
@@ -788,7 +819,7 @@
   display: flex;
   align-items: center;
   padding: 12px 12px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 400;
   color: #c9c0b0;
   letter-spacing: 0;
@@ -798,7 +829,7 @@
 }
 .mno-list .sub-menu a::before { content: '◆'; font-size: 7px; color: var(--gold-b); margin-right: 10px; opacity: 0.8; }
 .mno-list .sub-menu a:active { color: var(--gold-b); }
-.mno-bot { padding: 16px 20px; border-top: 1px solid var(--dark-b); }
+.mno-bot { padding: 16px 20px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--dark-b); }
 .mno-cta { display: block; width: 100%; text-align: center; background: var(--gold); color: #ffffff; border: none; font-size: 13px; font-weight: 700; padding: 14px; border-radius: var(--r-sm); transition: background var(--t); text-decoration: none; }
 /* E26-S1 ;  there is no [data-theme="light"] on this site (the theme script removes the
    attribute for light; dark carries data-theme="dark"). So the base rule is the light

@@ -1,6 +1,8 @@
 import { defineConfig } from "astro/config";
 import rehypeSlug from "rehype-slug";
 import rehypeWpTable from "./scripts/rehype-wp-table.mjs";
+import rehypeGlossaryLinks from "./scripts/rehype-glossary-links.mjs";
+import { visibleGlossary } from "./src/data/glossary.ts";
 // Astro 7 made Sätteri the default Markdown pipeline and dropped the
 // remark/rehype one. The guide: "The deprecated `markdown.remarkPlugins`,
 // `markdown.rehypePlugins`, and `markdown.remarkRehype` options still work,
@@ -13,6 +15,34 @@ import { unified } from "@astrojs/markdown-remark";
 // imports, no cycle): ORIGIN/BASE carry the SITE_ORIGIN / SITE_BASE env
 // overrides with today's values as defaults, so a default build is identical.
 import { ORIGIN, BASE } from "./src/data/site.ts";
+
+// v0.7.201 glossary auto-links (scripts/rehype-glossary-links.mjs): one rule
+// per glossary term plus its aliases. Acronyms are case-sensitive so "swift"
+// the adjective / "apr" inside a word never fire; ordinary terms are
+// case-insensitive and plural-tolerant; "black market" also matches hyphenated.
+const RE_ESC = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const GLOSSARY_ACRONYMS = new Set(["APR", "MPR", "P2P", "NFEM", "NAFEM", "NTA 2025", "SWIFT"]);
+const GLOSSARY_RULES = [];
+{
+  const seen = new Set();
+  const add = (id, pattern, flags) => {
+    const k = flags + "|" + pattern;
+    if (seen.has(k)) return;
+    seen.add(k);
+    GLOSSARY_RULES.push({ id, pattern, flags });
+  };
+  for (const t of visibleGlossary()) {
+    const core = RE_ESC(t.term);
+    if (GLOSSARY_ACRONYMS.has(t.term)) add(t.id, `\\b${core}\\b`, "g");
+    else add(t.id, `\\b${core}s?\\b`, "gi");
+    for (const a of t.aliases || []) add(t.id, `\\b${RE_ESC(a).replace(/s$/, "")}s?\\b`, "gi");
+    if (t.id === "parallel-market") add(t.id, "\\bblack[-\\s]market\\b", "gi");
+  }
+}
+
+// The two markdown rehype steps the article gate pins (heading ids + WP table
+// wrapper) stay first and unchanged; the glossary linker runs after them.
+const MD_REHYPE_BASE = [rehypeSlug, rehypeWpTable];
 
 export default defineConfig({
   output: "static",
@@ -36,5 +66,5 @@ export default defineConfig({
   // (inc/table-of-contents.php), and the article page's TOC anchors depend on
   // them. rehype-slug does the same job at build time, so the ids are in the
   // served HTML instead of being patched in by client JS.
-  markdown: { processor: unified(), rehypePlugins: [rehypeSlug, rehypeWpTable] },
+  markdown: { processor: unified(), rehypePlugins: [...MD_REHYPE_BASE, [rehypeGlossaryLinks, { base: `${BASE.replace(/\/$/, "")}/`, rules: GLOSSARY_RULES }]] },
 });
