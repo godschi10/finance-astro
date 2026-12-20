@@ -981,11 +981,10 @@
   .ad-sticky-x::before { content: ''; position: absolute; top: -11px; right: -11px; bottom: -11px; left: -11px; inset: -11px; border-radius: inherit; }
   .share-b { min-height: 44px; min-width: 44px; }
   /* v1.13.14 (reviewer D3): same 44px floor for the remaining sub-44px touch
-     controls - search submit, spotlight close/clear (all pass 24px AA; this
+     controls - search submit, spotlight close (all pass 24px AA; this
      raises them to the 2.5.5 best practice like every other control here). */
   .search-submit { height: 44px; }
   .gs-close { width: 44px; height: 44px; }
-  .gs-clear { width: 44px; height: 44px; }
 }
 /*
  * .share-b { min-height: 44px; min-width: 44px; } is the only in-scope selector changed here.

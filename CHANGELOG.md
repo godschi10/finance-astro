@@ -1,3 +1,14 @@
+## [0.7.198] - 2026-12-20: Start here page + home entry card; spotlight first-row wrap; dead CSS
+
+King's "do them all" order, leg 1. New page `/start/` (85 pages now, was 84).
+
+- **`/start/`**: hero (`Start here`, badge `6 steps · about 5 minutes · no sign-up`), six step cards as single anchors with tag pills — Calculator → converter · Guide → dollar-account apps · Calculator → salary tax · Calculator → emergency fund · Comparison → T-bill apps (no mutual-fund/rate promise) · Guide → investment apps. One-line "why" per step, verified against each destination. Foot links All articles / All calculators (44px hit boxes).
+- **Home entry card** above Latest Articles: `New here? Start here →` / `6 steps, about 5 minutes, no sign-up.` → `/start/`. Both the card and the page import `START_STEPS` from `src/data/start.ts` so count/titles cannot drift. `start/` added to sitemap.
+- **Spotlight first-row wrap**: `.gs-row--first` lets the converter row's excerpt wrap to two lines (32px, full sentence, no ellipsis) and its title wrap at 320 — converter row 84 → 100px, panel 389 → 405; amount rows unchanged (49/67/49).
+- **Dead CSS**: `.gs-clear` rule removed from `article.css`.
+
+Gate: `npm run check` 8/8 · build 85 pages · local Chromium 390/320: 6 cards, tags Calculator/Guide/Calculator/Calculator/Comparison/Guide, foot links 44px, home card 80px above Latest Articles, spotlight 100/49/67/49, 0 console errors, 0 overflow.
+
 ## [0.7.197] - 2026-12-20: Spotlight caps pair queries; money-tools hub split (quick convert + amount chips + calculators)
 
 Designer cap + D leg. Spotlight only; `/search/` keeps every result.

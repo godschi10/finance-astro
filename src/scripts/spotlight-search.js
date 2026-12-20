@@ -69,7 +69,7 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     var title = highlight(p.title || '', qtoks);
     var snippet = highlight(p.excerpt || '', qtoks);
     var isAmount = p.kind === 'amount';
-    var html = '<a href="' + escHtml(p.url || '#') + '" class="gs-row' + (isAmount ? ' gs-row--amount' : '') + '" id="gwill-gs-' + i + '" role="option" aria-selected="false" data-i="' + i + '">'
+    var html = '<a href="' + escHtml(p.url || '#') + '" class="gs-row' + (isAmount ? ' gs-row--amount' : '') + (i === 0 ? ' gs-row--first' : '') + '" id="gwill-gs-' + i + '" role="option" aria-selected="false" data-i="' + i + '">'
       + '<span class="gs-arrow">→</span>'
       + '<span class="gs-main">'
       + '<span class="gs-title">' + title + '</span>';

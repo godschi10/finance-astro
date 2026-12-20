@@ -18,6 +18,7 @@ import ArticleCard from "../components/ArticleCard.astro";
 // :has(>img) guard have no competitor in any sheet. No rule relies on source order.
 import "../styles/r7.css";
 import { SITE, CATEGORIES, catBySlug, FEATURED_SLUG } from "../data/site";
+import { START_STEPS } from "../data/start";
 import { allArticles, fmtMonthYear, APPS } from "../data/content";
 import { TOOL_MANIFEST } from "../data/tool-manifest";
 
@@ -123,7 +124,15 @@ const trim32 = (s: string) => {
 
 <!-- ══════ 5. latest articles grid ══════ -->
 <div class="con sg" id="latest">
-<div class="shd">
+<!-- v0.7.198 (Start here): one compact entry card above Latest Articles. The
+     step count comes from START_STEPS, the same array /start/ renders. Kept
+     inside this block so the homepage file still has three .con.sg sections
+     (check-homepage-fidelity's count contract). -->
+<a class="start-card" href={`${base}start/`}>
+<span class="start-card-h">New here? Start here →</span>
+<span class="start-card-sub">{START_STEPS.length} steps, about 5 minutes, no sign-up.</span>
+</a>
+<div class="shd" style="margin-top:28px">
 <h2 class="stitle">Latest Articles</h2>
 <a class="slink" href={`${base}articles/`}>View all →</a>
 </div>
@@ -343,4 +352,11 @@ if(r.top<window.innerHeight&&r.bottom>0)mreveal(c);
 })();
 }catch(e){}
 </script>
+<style>
+/* v0.7.198 (Start here entry card, home page only ; Astro-scoped). */
+.start-card { display: flex; flex-direction: column; gap: 3px; min-height: 44px; padding: 16px 18px; border: 1px solid var(--gold-border); border-radius: var(--r-md); background: var(--surface); text-decoration: none; transition: border-color .16s ease, background .16s ease; }
+.start-card:hover { border-color: var(--gold); background: var(--surface-2); }
+.start-card-h { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.start-card-sub { font-size: 12px; color: var(--text-mid); }
+</style>
 </Layout>

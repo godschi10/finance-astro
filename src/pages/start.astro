@@ -1,0 +1,67 @@
+---
+// v0.7.198 (Start here): one curated path through the site, for a first-time
+// reader. Content lives in src/data/start.ts; the home entry card reads the
+// same array so the step count is stated in one place.
+// Anatomy: same dark .apps-hero band as the tool pages (dot grid + gold
+// bleed, breadcrumb, badge pill, h1, lede), then one card per step. Each step
+// is a single link (whole row tappable, well over 44px) carrying a
+// Calculator/Guide/Comparison tag in the search-pill grammar and one line of
+// "why" written as the answer, not a teaser.
+import Layout from "../layouts/Layout.astro";
+import { START_STEPS } from "../data/start";
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+const stepCount = START_STEPS.length;
+---
+<Layout title="Start here - GWill Finance" description="New to naira money? Six steps in order: convert, hold dollars, what tax takes, inflation, T-bills, invest — each one a free guide or calculator." crumb="Start here">
+<div class="apps-hero">
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
+  <div style="position:absolute;top:-80px;right:-80px;width:min(360px,100vw);height:min(360px,100vw);background:radial-gradient(circle,rgba(217,119,6,0.08) 0%,transparent 65%);pointer-events:none"></div>
+  <div style="position:relative;z-index:1;max-width:640px">
+    <nav class="gwill-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="gwill-breadcrumbs__list">
+        <li class="gwill-breadcrumbs__item"><a href={base}><span>Home</span></a></li>
+        <li class="gwill-breadcrumbs__item gwill-breadcrumbs__item--current"><span aria-current="page">Start here</span></li>
+      </ol>
+    </nav>
+    <div style="display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-b);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);padding:4px 12px;border-radius:var(--pill);margin-bottom:16px">{stepCount} steps · about 5 minutes · no sign-up</div>
+    <h1 style="font-size:34px;font-weight:800;letter-spacing:-0.04em;color:#f0ede6;line-height:1.1;margin-bottom:10px">Start here</h1>
+    <p style="font-size:14px;font-weight:300;color:var(--dark-dim);line-height:1.75">New here? Six steps, in order: what your money converts to, where to hold dollars, what tax takes before you budget, how to protect it from inflation, where short-term cash goes, and how to invest for the long run.</p>
+  </div>
+</div>
+<div class="con" style="margin-top:32px;padding-bottom:56px">
+  <ol class="start-list">
+    {START_STEPS.map((s, i) => (
+      <li>
+        <a class="start-step" href={`${base}${s.href}`}>
+          <span class="start-n" aria-hidden="true">{i + 1}</span>
+          <span class="start-main">
+            <span class="start-head"><span class="start-tag">{s.tag}</span><span class="start-title">{s.title}</span></span>
+            <span class="start-why">{s.why}</span>
+          </span>
+          <span class="start-arrow" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p class="start-foot"><a class="slink" href={`${base}articles/`}>All articles</a> · <a class="slink" href={`${base}money-tools/`}>All calculators</a></p>
+</div>
+<style>
+.start-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+.start-step { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: inherit; text-decoration: none; transition: border-color .16s ease, background .16s ease; }
+.start-step:hover { border-color: var(--gold-border); background: var(--surface-2); }
+.start-n { flex: 0 0 auto; min-width: 18px; padding-top: 1px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--gold); }
+.start-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.start-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.start-tag { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--gold-muted); border: 1px solid var(--gold-border); color: var(--gold); padding: 4px 9px; border-radius: var(--pill); white-space: nowrap; }
+/* 700, not 800: at 15px the 800 cut of JetBrains Mono closes the lowercase
+   m/n counters into solid blocks (verified at 2x DPR); 700 reads cleanly. */
+.start-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.start-why { font-size: 13px; line-height: 1.55; color: var(--text-mid); }
+.start-arrow { flex: 0 0 auto; align-self: center; font-size: 16px; line-height: 1.2; color: var(--gold); }
+.start-foot { margin: 22px 0 0; font-size: 12px; color: var(--text-dim); }
+/* QA on v0.7.198: the two foot links measured 14px tall on the page whose job
+   is first-time navigation; give each a 44px hit box without moving the text. */
+.start-foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+@media (max-width: 480px) { .start-step { padding: 12px 14px; gap: 10px; } }
+</style>
+</Layout>
