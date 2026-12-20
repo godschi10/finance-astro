@@ -1,3 +1,12 @@
+## [0.7.196] - 2026-12-20: Generic currency-pair queries lead with the Currency Converter
+
+A query with no digit and two or more currency words ("dollar to naira", "naira to dollars", "usd to ngn") names the tool, not one amount page. `search-core.js` adds +300 to the `currency converter` row for those queries only; amount-shaped queries carry a digit and keep their amount page first.
+
+- Before → after (42-row corpus): `dollar to naira` 100 Dollars → **Currency Converter (316)**, then 100 / 1m / 50 / 500 / 1,000 / 5,000 / 10,000 dollars; `naira to dollars` 1m Naira → **Currency Converter**, then the naira→dollar set; `usd to ngn` Exchange-Rate History → **Currency Converter (308)** → Exchange-Rate History; `pounds to naira` / `euro to naira` → **Currency Converter** then the matching amount page.
+- Unchanged #1: `1000 dollars`, `1000 dollars to naira`, `500 euros`, `1 million naira`, `10000 naira`, `dollar account`, `compound interest`, `tax`, `currency converter`; 24-query old/new probe: only the 8 generic pair queries changed.
+
+Gate: `npm run check` 8/8 · build 84 pages · local Chromium 390: `/search/?q=dollar to naira` 38 cards #1 Currency Converter; spotlight row 1 Currency Converter, ArrowDown+Enter lands on /money-tools/currency-converter/; `1000 dollars` #1 still 1,000 Dollars to Naira; 0 console errors, 0 overflow.
+
 ## [0.7.195] - 2026-12-20: Converter answer above the fold, phone sticky result strip
 
 Designer C1 on `currency-converter.astro` + `ToolShell.astro` (`heroTrim` prop).

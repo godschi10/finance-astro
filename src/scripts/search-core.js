@@ -92,6 +92,26 @@ export function smartMatch(query, posts, maxResults) {
   if (!q) return [];
   var qtoks = q.split(' ');
 
+  // Currency-pair queries with no amount ("dollar to naira", "naira to
+  // dollars", "usd to ngn") name the TOOL, not one amount page. Two currency
+  // words and no digit = generic pair query: the converter row is promoted
+  // below, and the amount pages follow it as the obvious follow-ups.
+  // Amount-shaped queries ("1000 dollars to naira") carry a digit, so this
+  // never fires for them and their amount page keeps row one.
+  var CUR_WORDS = {
+    usd: 1, dollar: 1, dollars: 1, ngn: 1, naira: 1, gbp: 1, pound: 1, pounds: 1,
+    eur: 1, euro: 1, euros: 1, cad: 1, ghs: 1, cedi: 1, cedis: 1, aed: 1,
+    dirham: 1, dirhams: 1, zar: 1, rand: 1, kes: 1, shilling: 1, shillings: 1,
+    xof: 1, cfa: 1, inr: 1, rupee: 1, rupees: 1, jpy: 1, yen: 1, cny: 1,
+    yuan: 1, sar: 1, riyal: 1, riyals: 1, egp: 1, xaf: 1,
+  };
+  var pairQuery = !/\d/.test(q);
+  if (pairQuery) {
+    var curHits = 0;
+    for (var ci = 0; ci < qtoks.length; ci++) if (CUR_WORDS[qtoks[ci]]) curHits++;
+    pairQuery = curHits >= 2;
+  }
+
   var scored = [];
   for (var pi = 0; pi < posts.length; pi++) {
     var p = posts[pi];
@@ -114,6 +134,13 @@ export function smartMatch(query, posts, maxResults) {
     // Mirrors the title-prefix rule; token-level slug hits stay at +12.
     if (slugN === q) score += 80;
     else if (slugN.indexOf(q) === 0) score += 50;
+
+    // Generic pair query → the converter outranks the amount pages it would
+    // otherwise sit under (measured: "dollar to naira" had five amount rows
+    // at 161 and the converter at 16, rank 30/38). +300 clears the highest
+    // amount-page score (1m naira, 237) so the tool leads and the amounts
+    // follow it.
+    if (pairQuery && slugN === "currency converter") score += 300;
 
     for (var ti = 0; ti < qtoks.length; ti++) {
       var t = qtoks[ti];
