@@ -53,6 +53,31 @@
 .t-pair { font-size: 10px; font-weight: 700; color: var(--dark-dim); letter-spacing: 0.1em; }
 .t-rate { font-size: 11px; font-weight: 700; color: #f0ede6; letter-spacing: 0.04em; }
 
+/* ── v0.7.194 (designer #3 treatment): the header is dark chrome in BOTH
+   themes. Ticker (rgb(13,11,8)) and hero (rgb(13,11,8)) were already dark;
+   only the header flipped to white in light mode, which was the whole seam.
+   Locally re-declare the dark-theme values on the two header elements so
+   every descendant token resolves dark in light mode too (measured: logo
+   text 16.0:1, icons 9.5:1, bottom border rgba(240,237,230,.12)). No new
+   colours; the sticky consequence (dark header over cream content) is
+   intended, same as dark mode. */
+.sh, .mh {
+  --surface: #131210;
+  --surface-2: #171512;
+  --text: #f0ede6;
+  --text-mid: #c4b89a;
+  --text-dim: #8f8575;
+  --border: rgba(240,237,230,.12);
+  --border-dim: rgba(240,237,230,.08);
+  --gold-muted: rgba(245,158,11,.08);
+  --gold-border: rgba(245,158,11,.25);
+  /* QA note on v0.7.194 review: without this the logo's ₦ mark fell back to
+     the light-theme gold (3.73:1 on the dark header); #f59e0b restores the
+     dark-mode 8.72:1 in both themes. */
+  --gold: #f59e0b;
+}
+.sh .tp-btn, .mh .tp-btn { background: var(--surface-2); border-color: var(--gold-border); }
+
 /* ── 5. HEADER (desktop) ─────────────────────────── */
 .sh {
   background: var(--surface);
@@ -421,7 +446,7 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  padding: 11px 40px 11px 14px;
+  padding: 11px 14px;
   font-size: 16px;
   font-weight: 400;
   color: var(--text);
@@ -431,29 +456,13 @@
 }
 .gs-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12); }
 .gs-input::placeholder { color: var(--text-dim); }
-.gs-clear {
-  position: absolute;
-  top: 50%;
-  right: 6px;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: color var(--t), background var(--t);
-}
-.gs-clear:hover { color: var(--gold); background: var(--gold-muted); }
-.gs-clear:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.gs-clear[hidden] { display: none !important; }
+/* v0.7.194 (#2): one ✕ only ; the in-field clear button is gone from the DOM
+   (it sat 16px left of the close, two X's side by side on a phone). The close
+   keeps its job at 44×44 on the right end of the row; typing replaces the
+   retained query because open() selects the text. */
 .gs-close {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -596,7 +605,6 @@
 [data-theme="dark"] .gs-row.cur { background: #1c1a16; }
 [data-theme="dark"] .gs-pill { background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.3); }
 [data-theme="dark"] .gs-close, [data-theme="dark"] .gs-arrow { background: var(--dark); border-color: var(--dark-b); color: #8a8070; }
-[data-theme="dark"] .gs-clear:hover { background: rgba(217, 119, 6, 0.14); }
 [data-theme="dark"] .gs-viewall:hover, [data-theme="dark"] .gs-state { background: #1c1a16; }
 [data-theme="dark"] .gs-foot kbd { background: var(--dark); border-color: var(--dark-b); color: #8a8070; }
 [data-theme="dark"] .gs-title mark, [data-theme="dark"] .gs-excerpt mark { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
@@ -649,6 +657,23 @@
   cursor: pointer;
 }
 .hbg span { width: 16px; height: 1.5px; background: var(--text); border-radius: 2px; }
+/* ── v0.7.194 (designer #1 pitch): the three phone header controls get
+   44×44 transparent hit boxes, glyphs unchanged and centred, the 4px gaps
+   kept. flex-basis is set explicitly ; setting width alone left .tp-btn at
+   36 because it is flex-sized. No border, no fill (the mock showed a filled
+   tile becoming the header's focal point). Right edge stays at the 20px page
+   margin; the block widens leftwards (x254 → x230). */
+.msearch, .tp--m .tp-btn, .hbg {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 @media (max-width: 767px) {
   .mhr { gap: 4px; }
   .tp--m { margin-left: 0; }

@@ -51,7 +51,6 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
   var panel = document.getElementById('gwill-search-panel');
   var input = document.getElementById('gwill-search-input');
   var results = document.getElementById('gwill-search-results');
-  var clearBtn = document.getElementById('gwill-search-clear');
   var closeBtn = document.getElementById('gwill-search-close');
   if (!toggles.length || !panel || !input) return;
 
@@ -133,18 +132,24 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     }
   }
 
-  function syncClear() {
-    if (clearBtn) clearBtn.hidden = !(input && input.value.length > 0);
-  }
-
   function open(trigger) {
     lastTrigger = trigger || null;
     panel.hidden = false;
     toggles.forEach(function (t) { t.setAttribute('aria-expanded', 'true'); });
     input.setAttribute('aria-expanded', 'true');
-    syncClear();
+    // v0.7.194: the in-field clear button is gone (one ✕ only), so reopening
+    // with a retained query must do its two jobs here: re-run the query (the
+    // panel used to reopen empty: 0 rows, 80px blank) and select the text so
+    // typing replaces it.
+    var retained = input.value.trim();
     ensureIndex();
-    setTimeout(function () { input.focus(); }, 80);
+    if (retained.length >= MIN_CHARS) {
+      ensureIndex().then(function () { renderResults(retained); });
+    }
+    setTimeout(function () {
+      input.focus();
+      if (input.value) input.select();
+    }, 80);
   }
 
   function close() {
@@ -156,7 +161,6 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     results.classList.remove('has-results');
     data = [];
     sel = -1;
-    syncClear();
     if (lastTrigger && lastTrigger.focus) {
       // v1.0.199 (theme): plain .focus() on a sticky-header trigger drags the
       // page up on Android Chrome; preventScroll keeps the WCAG 2.4.3 focus
@@ -166,19 +170,7 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     }
   }
 
-  function clearOnly() {
-    input.value = '';
-    results.innerHTML = '';
-    results.classList.remove('has-results');
-    data = [];
-    sel = -1;
-    input.removeAttribute('aria-activedescendant');
-    syncClear();
-    input.focus();
-  }
-
-  if (clearBtn) clearBtn.addEventListener('click', clearOnly);
-  if (closeBtn) closeBtn.addEventListener('click', function () { close(); syncClear(); });
+  if (closeBtn) closeBtn.addEventListener('click', function () { close(); });
 
   toggles.forEach(function (t) {
     t.addEventListener('click', function (e) {
@@ -212,7 +204,6 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
   input.addEventListener('input', function () {
     ensureIndex();
     clearTimeout(timer);
-    syncClear();
     var v = this.value.trim();
     if (v.length < MIN_CHARS) {
       results.innerHTML = '';
@@ -222,6 +213,4 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     }
     timer = setTimeout(function () { ensureIndex().then(function () { renderResults(v); }); }, DEBOUNCE);
   });
-
-  syncClear();
 })();

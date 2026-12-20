@@ -33,6 +33,14 @@ import { TOOL_MANIFEST } from "../data/tool-manifest";
 const posts = await allArticles();
 const featured = posts.find((p) => p.id === FEATURED_SLUG) ?? posts[0];
 const grid = posts.slice(0, 9);
+// v0.7.194: hide any category that has 0 published articles from the homepage
+// Topics row and filter pills — data-driven, not a name list, so a chip
+// returns by itself when its first article ships (today: Uncategorized and
+// Fixed Income). The map stays CATEGORIES.map so check-homepage-fidelity's
+// source contract (.db + ${c.chip} over CATEGORIES) still holds. The archive
+// pages stay live and print "No guides here yet".
+const postCats = new Set(posts.map((p) => p.data.category));
+const isHomeCat = (c: { slug: string }) => postCats.has(c.slug);
 const fcat = catBySlug(featured.data.category);
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 // 2026-09-30 King order: the stats strip must print REAL current counts, not
@@ -72,7 +80,7 @@ const trim32 = (s: string) => {
 </div>
 <div class="hero-cats">
 <span class="hero-cats-lbl">Topics:</span>
-{CATEGORIES.map((c) => (<a class={`db ${c.chip}`} href={`${base}category/${c.slug}/`}>{c.name}</a>))}
+{CATEGORIES.map((c) => (isHomeCat(c) ? (<a class={`db ${c.chip}`} href={`${base}category/${c.slug}/`}>{c.name}</a>) : null))}
 </div>
 </div>
 </section>
@@ -122,7 +130,7 @@ const trim32 = (s: string) => {
 <!-- ══════ 6. category filter pills ══════ -->
 <div class="cp-strip" data-gwill-filter style="margin-bottom:20px" role="group" aria-label="Filter articles by category">
 <button type="button" class="cp on" data-gwill-cat="" aria-pressed="true">All</button>
-{CATEGORIES.map((c) => (<button type="button" class="cp" data-gwill-cat={c.slug} aria-pressed="false">{c.name}</button>))}
+{CATEGORIES.map((c) => (isHomeCat(c) ? (<button type="button" class="cp" data-gwill-cat={c.slug} aria-pressed="false">{c.name}</button>) : null))}
 </div>
 <div id="gwill-posts-grid">
 <div class="g3">

@@ -195,9 +195,10 @@ import { toks, smartMatch, highlight, escHtml } from './search-core.js';
   input.addEventListener('input', run);
 
   // Branded clear control (the native type=search cancel glyph is suppressed
-  // in CSS ;  a UA drawing is untied to the design). Same contract as the
-  // spotlight's .gs-clear: visible only while the field holds text, click
-  // empties it, re-runs live results, keeps focus for the next query.
+  // in CSS ;  a UA drawing is untied to the design). Visible only while the
+  // field holds text, click empties it, re-runs live results, keeps focus for
+  // the next query. (/search/ keeps this control; the spotlight overlay now
+  // has a single ✕ and selects its retained text instead — v0.7.194.)
   var clearBtn = document.getElementById('search-clear');
   function syncClear() { if (clearBtn) clearBtn.hidden = input.value.length === 0; }
   if (clearBtn) {

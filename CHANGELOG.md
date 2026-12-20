@@ -1,3 +1,15 @@
+## [0.7.194] - 2026-12-20: Phone header controls, one overlay X, home categories by count
+
+Round-1 phone defects off the brainstorm (designer's measurements) plus the $50 FAQ nit.
+
+- **Header controls 44×44 hit boxes** (`header.css`): `.msearch`, `.tp-btn`, `.hbg` get `flex: 0 0 44px` + 44px min width/height, transparent, glyph stays 36px centred. Boxes at 390: 230–274 / 278–322 / 326–370, y 34–78 inside the 56px header; 4px gaps kept, no overlap, 0 overflow at 390 and 320.
+- **Dark chrome in light mode**: `.sh, .mh` locally re-declare the dark-theme tokens, so ticker → header → hero read as one dark band in light mode (bg `rgb(19,18,16)`, wordmark 16.0:1, icons 9.5:1). Sticky dark header over cream content is intended, same as dark mode. `.sh, .mh { --gold: #f59e0b }` restores the ₦ mark (was 3.73:1 in light, now 8.72:1).
+- **One ✕ in the search overlay**: `#gwill-search-clear` removed (0 in DOM); single `#gwill-search-close` at 44×44, 10px from the input. Fixed the reopen bug: `open()` now re-runs the retained query and selects it — reopen with "1000 dollars" shows 8 rows, selection [0,12].
+- **Home categories by count**: `isHomeCat` filters `CATEGORIES.map` to categories that have posts — Topics and filter pills go 9 → 7 (Uncategorized, Fixed Income gone; both archive pages stay live, noindex). `CATEGORIES.map` kept so `check-homepage-fidelity` stays green.
+- **`Is $50.00` → `Is $50`** in the 50-dollars FAQ question, visible + JSON-LD (whole-number formatting for the question; figures keep their cents).
+
+Gate: `npm run check` PASS 8/8 · build 84 pages · local Chromium 390/320: edge-midpoint hit-tests all true, gap probes return header, single 44px close, reopen shows rows, pills = All + 7, 0 overflow, 0 console errors.
+
 ## [0.7.193] - 2026-12-20: Amount pages answer the modifiers people search
 
 The 10 conversion pages carried a static figure and four prints of the same timestamp; "black market", "aboki" and "in words" appeared nowhere.
