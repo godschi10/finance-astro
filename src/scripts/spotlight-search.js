@@ -68,25 +68,53 @@ import { norm, toks, smartMatch, highlight, escHtml } from './search-core.js';
     var cat = p.cat || '';
     var title = highlight(p.title || '', qtoks);
     var snippet = highlight(p.excerpt || '', qtoks);
-    var html = '<a href="' + escHtml(p.url || '#') + '" class="gs-row" id="gwill-gs-' + i + '" role="option" aria-selected="false" data-i="' + i + '">'
+    var isAmount = p.kind === 'amount';
+    var html = '<a href="' + escHtml(p.url || '#') + '" class="gs-row' + (isAmount ? ' gs-row--amount' : '') + '" id="gwill-gs-' + i + '" role="option" aria-selected="false" data-i="' + i + '">'
       + '<span class="gs-arrow">→</span>'
       + '<span class="gs-main">'
       + '<span class="gs-title">' + title + '</span>';
-    if (snippet) html += '<span class="gs-excerpt">' + snippet + '</span>';
-    html += '<span class="gs-meta">';
-    if (date) html += '<span class="gs-date">' + escHtml(date) + '</span><span class="gs-dot">·</span>';
-    // Amount rows read "Conversion" like the /search/ card, not "1 min read".
-    html += '<span>' + (p.kind === 'amount' ? 'Conversion' : mins + ' min read') + '</span></span>'
-      + '</span>'
+    if (snippet && !isAmount) html += '<span class="gs-excerpt">' + snippet + '</span>';
+    // v0.7.197 (designer): amount rows carry no excerpt and no meta ; the
+    // pill already says CONVERSION, so the meta repeated it. The row is just
+    // title + pill (45px), and the title may wrap (gs-row--amount) so
+    // "1 Million Naira to Dollars" is not clipped to "…Dolla…".
+    if (!isAmount) {
+      html += '<span class="gs-meta">';
+      if (date) html += '<span class="gs-date">' + escHtml(date) + '</span><span class="gs-dot">·</span>';
+      html += '<span>' + mins + ' min read</span></span>';
+    }
+    html += '</span>'
       + '<span class="gs-pill">' + escHtml(cat || 'article') + '</span>'
       + '</a>';
     return html;
   }
 
+  var slugOf = function (p) {
+    return String((p && p.url) || '').split('/').filter(Boolean).pop() || '';
+  };
+
   function renderResults(q) {
     var qtoks = toks(q);
     var matches = smartMatch(q, INDEX, MAX_RESULTS);
     data = matches.map(function (m) { return m.p; });
+    // v0.7.197 (designer cap, spotlight only): when the converter leads the
+    // list, the near-identical amount rows behind it read as filler (seven
+    // copies of the same sentence). Structural rule, not a query regex: keep
+    // the converter, the first 3 amount rows after it, and any non-amount
+    // rows (never truncated); /search/ keeps every result and an amount query
+    // (first row is an amount page) never enters this branch.
+    if (data.length && slugOf(data[0]) === 'currency-converter') {
+      var kept = [data[0]];
+      var amountsKept = 0;
+      for (var k = 1; k < data.length; k++) {
+        if (data[k].kind === 'amount') {
+          if (amountsKept >= 3) continue;
+          amountsKept++;
+        }
+        kept.push(data[k]);
+      }
+      data = kept;
+    }
     sel = -1;
     if (!data.length) {
       // No dead end: "no matches" + the 3 newest posts (index order = newest

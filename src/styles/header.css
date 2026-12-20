@@ -523,6 +523,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* v0.7.197 (designer): amount rows in the spotlight are title + pill only;
+   let the title wrap rather than clip ("1 Million Naira to Dollars" was
+   "…Dolla…" at 390: scrollWidth 205 vs clientWidth 197). */
+.gs-row--amount .gs-title { white-space: normal; overflow: visible; text-overflow: clip; }
 .gs-title mark, .gs-excerpt mark {
   background: var(--gold-muted);
   color: var(--gold);

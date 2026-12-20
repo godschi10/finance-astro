@@ -34,19 +34,22 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 // reads the one manifest, in the same template order, with the same copy.
 const tools = TOOL_MANIFEST;
 
-// page-tools.php $amount_slugs ;  the live hub prints exactly these 8 chips
-// (resolved against the port's own amount registry so links never 404).
+// v0.7.197 (designer D): the 10 amount pages as a chip grid under the hero.
+// Size order; each chip is one anchor whose text carries the amount AND the
+// direction ("$50 to naira"), in the symbol form so three chips fit a 390
+// line instead of one (measured: the words form "50 dollars to naira" was
+// 163px wide and stacked 8 rows on a phone).
 const AMOUNT_CHIPS: [string, string][] = [
-  ["100-dollars-to-naira", "100 Dollars to Naira"],
-  ["1-million-naira-to-dollars", "1 Million Naira to Dollars"],
-  ["50-dollars-to-naira", "50 Dollars to Naira"],
-  ["500-dollars-to-naira", "500 Dollars to Naira"],
-  ["1000-dollars-to-naira", "1000 Dollars to Naira"],
-  ["5000-dollars-to-naira", "5000 Dollars to Naira"],
-  ["10000-naira-to-dollars", "10000 Naira to Dollars"],
-  ["100000-naira-to-dollars", "100000 Naira to Dollars"],
-  ["100-pounds-to-naira", "100 Pounds to Naira"],
-  ["500-euros-to-naira", "500 Euros to Naira"],
+  ["50-dollars-to-naira", "$50 to naira"],
+  ["100-dollars-to-naira", "$100 to naira"],
+  ["500-dollars-to-naira", "$500 to naira"],
+  ["1000-dollars-to-naira", "$1,000 to naira"],
+  ["5000-dollars-to-naira", "$5,000 to naira"],
+  ["10000-naira-to-dollars", "₦10,000 to dollars"],
+  ["100000-naira-to-dollars", "₦100,000 to dollars"],
+  ["1-million-naira-to-dollars", "₦1 million to dollars"],
+  ["100-pounds-to-naira", "£100 to naira"],
+  ["500-euros-to-naira", "€500 to naira"],
 ];
 const have = new Set(amountSlugs());
 const chips = AMOUNT_CHIPS.filter(([s]) => have.has(s));
@@ -72,7 +75,31 @@ const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList"
 </div>
 <div class="con" style="margin-top:32px;padding-bottom:48px">
   <div class="ad-bg"></div>
-  <div class="shd" style="margin:20px 0 16px"><span class="stitle">All tools</span><span class="fz11 fw3 cd">More added regularly</span></div>
+  {/* v0.7.197 (designer D): quick convert directly under the hero. A plain
+      GET form to the converter ;  the ?amt=&from=&to= state the converter
+      already reads does the work, so the hub needs no JS. Two lines: the
+      label line carries the pair, the control row is $ [input] [Convert]. */}
+  <form class="qc" action={`${base}money-tools/currency-converter/`} method="get" aria-label="Quick convert">
+    <input type="hidden" name="from" value="USD">
+    <input type="hidden" name="to" value="NGN">
+    <div class="shd" style="margin:0 0 10px"><span class="stitle">Quick convert</span><span class="stitle">USD → NGN</span></div>
+    <div class="qc-row">
+      <label class="qc-field" for="qc-amt">
+        <span class="qc-sym" aria-hidden="true">$</span>
+        <input class="qc-input" id="qc-amt" name="amt" type="text" inputmode="decimal" autocomplete="off" value="100" aria-label="Amount in US dollars">
+      </label>
+      <button class="btn b-green b-sm qc-go" type="submit">Convert →</button>
+    </div>
+  </form>
+  {chips.length > 0 && (
+    <>
+      <div class="shd" style="margin:28px 0 14px"><span class="stitle">Convert an amount</span><span class="fz11 fw3 cd">Dollars, pounds, euros to naira and back</span></div>
+      <div class="fx-chips hub-chips" style="margin-top:0">
+        {chips.map(([s, label]) => (<a class="fx-chip" href={`${base}money-tools/${s}/`}>{label}</a>))}
+      </div>
+    </>
+  )}
+  <div class="shd" style="margin:28px 0 16px"><span class="stitle">Calculators</span><span class="stitle">{tools.length} tools</span></div>
   <div class="g3">
     {tools.map((t) => {
       const [tileA, tileB] = t.grad.split(",");
@@ -94,14 +121,6 @@ const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList"
       );
     })}
   </div>
-  {chips.length > 0 && (
-    <>
-      <div class="shd" style="margin:28px 0 16px"><span class="stitle">Popular conversions</span><span class="fz11 fw3 cd">Live-rate shortcuts</span></div>
-      <div class="fx-chips" style="margin-top:0">
-        {chips.map(([s, label]) => (<a class="fx-chip" href={`${base}money-tools/${s}/`}>{label}</a>))}
-      </div>
-    </>
-  )}
   <div class="ad-bg" style="margin-top:28px"></div>
   <div class="fx-copy art-body" style="margin-top:28px">
     <h2>Why use these calculators?</h2>
@@ -109,4 +128,19 @@ const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList"
     <p>Every tool is free and works on any phone. The exchange rates refresh on every build and again in your browser, while the comparison tables are checked by hand and each row carries the date it was verified. New calculators are added as we build them.</p>
   </div>
 </div>
+<style>
+/* v0.7.197 (designer D) ; hub only, Astro-scoped. */
+.qc { margin: 22px 0 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); }
+.qc .shd { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qc-row { display: flex; align-items: stretch; gap: 8px; }
+.qc-field { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2); }
+.qc-field:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.qc-sym { flex: 0 0 auto; font-family: var(--font-mono); font-size: 16px; color: var(--text-dim); }
+.qc-input { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-family: var(--font-mono); font-size: 16px; min-height: 42px; padding: 10px 0; }
+.qc-go { flex: 0 0 auto; min-height: 44px; justify-content: center; }
+.hub-chips .fx-chip { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; font-size: 11px; padding: 8px 10px; }
+/* designer phone check: the hub's 15 card CTAs measured 32px ; the card is
+   not a link, so the CTA is the only tap target on each card. Lift to 44. */
+.tool-card__foot .btn { min-height: 44px; }
+</style>
 </Layout>

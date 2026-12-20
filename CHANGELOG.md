@@ -1,3 +1,13 @@
+## [0.7.197] - 2026-12-20: Spotlight caps pair queries; money-tools hub split (quick convert + amount chips + calculators)
+
+Designer cap + D leg. Spotlight only; `/search/` keeps every result.
+
+- **Spotlight cap** (`spotlight-search.js`): when the first row is the `currency-converter`, keep it plus the first **3** `kind === "amount"` rows, then `View all results →`; non-amount rows are never truncated (structural rule, not a query regex); `/search/` unchanged (38 cards). Amount rows now omit `.gs-excerpt` and `.gs-meta` (the pill is the single "Conversion" label) and their titles wrap instead of clipping (`.gs-row--amount .gs-title`); single-line rows 49px, wrapped 67px, panel 389px (was 408).
+- **Hub `/money-tools/`** (`money-tools/index.astro`): hero → **QUICK CONVERT** (GET form, `$` input prefilled 100 at 46px, `Convert →` 87×48 hub-green rgb(21,128,61), pair label `USD → NGN`) → **Convert an amount** (10 single-anchor 44px chips in the symbol form `$50 to naira … €500 to naira`, 5 rows at 390 / 6 at 320) → **Calculators | 15 tools** with the 15 cards unchanged. 25 money-tools links stay 25 (the old "Popular conversions" block is gone). All 15 `Open tool →` CTAs lifted 32 → **44px**.
+- Quick-convert submit `250` → `/money-tools/currency-converter/?amt=250&from=USD&to=NGN` → converter shows ₦347,631 (20 Dec snapshot).
+
+Gate: `npm run check` 8/8 · build 84 pages · local Chromium 390/320: spotlight `dollar to naira` 4 rows (84/49/67/49), no excerpt/meta on amount rows, `1 Million Naira to Dollars` wraps full; `usd to ngn` uncapped; `/search/` 38; hub 10 chips 44px, 15 CTAs 44px, quick convert lands, 0 overflow, 0 console errors.
+
 ## [0.7.196] - 2026-12-20: Generic currency-pair queries lead with the Currency Converter
 
 A query with no digit and two or more currency words ("dollar to naira", "naira to dollars", "usd to ngn") names the tool, not one amount page. `search-core.js` adds +300 to the `currency converter` row for those queries only; amount-shaped queries carry a digit and keep their amount page first.
