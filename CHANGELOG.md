@@ -1,3 +1,10 @@
+## [0.7.191] - 2026-12-18: Compound-interest E18, noscript note
+
+A18 found one MEDIUM: no `<noscript>` on the compound page.
+
+- Added the savings-equivalent note immediately before `#ci-receipt`: “JavaScript is off: the example figure below is server-rendered, but changing the fields needs JavaScript.”
+- Confirmed in built HTML.
+
 ## [0.7.190] - 2026-12-18: Compound-interest E16, table semantics + duplicate question
 
 A16 found 1 MEDIUM / 1 LOW.
