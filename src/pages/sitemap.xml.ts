@@ -57,6 +57,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...Array.from(months).map((m) => `${m}/`),
     "about/",
     "start/",
+    "glossary/",
     "apps/",
     "contact/",
     // SITE-9 (BATCH S4, 2026-10-12): the trust pages ;  methodology/sources and

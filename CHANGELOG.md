@@ -1,3 +1,14 @@
+## [0.7.200] - 2026-12-20: Glossary — 15 sourced terms, anchors and arrival highlight; /start/ title alignment
+
+King's "do them all" order, leg 3. New page `/glossary/` (87 pages now, was 86).
+
+- **`/glossary/`**: `<dl>` of 15 entries in 9 letter groups (A D I M N P R S T) — APR, Domiciliary account, I&E window, Mid-market rate, MPR, NAFEM, NFEM, NTA 2025, P2P, Parallel market (alias black market), Rent relief, Snapshot, SWIFT, T-bill (alias Treasury bill(s)), Tenor. 11 sourced from live primary pages (CBN, FMDQ incl. MN-42 for NAFEM, DMO, NASS gazette, Federal Reserve for SWIFT) + 4 site-defined; `status` gate renders only `verified`/`site` and no status word is shown to the reader.
+- Source lines 44px, 16 links (12 unique URLs, all 200); cross-links I&E ↔ NFEM ↔ NAFEM, Rent relief → NTA 2025, Tenor → T-bill; anchors on every entry with `scroll-margin-top: 120px` and a `:target` arrival highlight (gold bar + tint, no animation); `/glossary/#nfem` lands clear of the sticky header at y196. Added to sitemap.
+- **`/start/` nit**: `.start-head` stacked to a column — every step title sits on its own line, left edge equal to its tag's (x63 at 390). Cards 171/147/171/147/167/147.
+- Auto-link pass across articles (`.gls-link`, first occurrence per term) is the following small leg — not in this tree; anchors and `:target` are ready for it.
+
+Gate: `npm run check` 8/8 · build 87 pages · local Chromium 390/320: 15 entries / 9 letters, no "verified" text, source links 44px, `#nfem` top 196 with highlight, 6 cards aligned x63, 0 overflow, 0 console errors.
+
 ## [0.7.199] - 2026-12-20: My plan — a local-only page of what you already worked out
 
 King's "do them all" order, leg 2. New page `/my-plan/` (86 pages now, was 85), not in the sitemap (personal page).

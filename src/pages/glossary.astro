@@ -1,0 +1,83 @@
+---
+// v0.7.200 (Glossary): the words this site uses, defined once, with a public
+// source for each. Data lives in src/data/glossary.ts; only terms with
+// status verified|site render (visibleGlossary()), and the build-metadata
+// status is never printed on the page.
+// Anatomy: same dark .apps-hero band as the tool pages, then one column of
+// letter groups. Each entry is a <dl> row: term, optional "also called" alias
+// line, definition, in-page cross references, and the source link (44px tall,
+// the trust signal). Entries carry scroll-margin-top so the sticky
+// ticker+header don't cover a term when an article link lands on #id, and a
+// :target highlight marks the arrival.
+import Layout from "../layouts/Layout.astro";
+import { glossaryGroups, visibleGlossary } from "../data/glossary";
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+const groups = glossaryGroups();
+const count = visibleGlossary().length;
+const href = (u: string) => (/^https?:\/\//.test(u) ? u : `${base}${u}`);
+const ext = (u: string) => /^https?:\/\//.test(u);
+---
+<Layout title="Glossary - GWill Finance" description="The money words this site uses, defined once in plain English — NFEM, MPR, T-bill, APR, P2P, domiciliary account and more — with a public source for each." crumb="Glossary">
+<div class="apps-hero">
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
+  <div style="position:absolute;top:-80px;right:-80px;width:min(360px,100vw);height:min(360px,100vw);background:radial-gradient(circle,rgba(217,119,6,0.08) 0%,transparent 65%);pointer-events:none"></div>
+  <div style="position:relative;z-index:1;max-width:640px">
+    <nav class="gwill-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="gwill-breadcrumbs__list">
+        <li class="gwill-breadcrumbs__item"><a href={base}><span>Home</span></a></li>
+        <li class="gwill-breadcrumbs__item gwill-breadcrumbs__item--current"><span aria-current="page">Glossary</span></li>
+      </ol>
+    </nav>
+    <div style="display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-b);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);padding:4px 12px;border-radius:var(--pill);margin-bottom:16px">{count} terms · plain English · sourced</div>
+    <h1 style="font-size:34px;font-weight:800;letter-spacing:-0.04em;color:#f0ede6;line-height:1.1;margin-bottom:10px">Glossary</h1>
+    <p style="font-size:14px;font-weight:300;color:var(--dark-dim);line-height:1.75">The words this site uses, defined once, with a public source for each.</p>
+  </div>
+</div>
+<div class="con" style="margin-top:32px;padding-bottom:56px">
+  <div class="gls-wrap">
+    {groups.map((g) => (
+      <section class="gls-group" aria-label={`Terms starting with ${g.letter}`}>
+        <h2 class="stitle gls-letter">{g.letter}</h2>
+        <dl class="gls-list">
+          {g.terms.map((t) => (
+            <div class="gls-entry" id={t.id}>
+              <dt class="gls-term">{t.term}</dt>
+              <dd class="gls-body">
+                {t.aliases && t.aliases.length > 0 && <p class="gls-alias">also called {t.aliases.join(", ")}</p>}
+                <p class="gls-def">{t.definition}</p>
+                {t.xref && t.xref.length > 0 && (
+                  <p class="gls-xref">See also {t.xref.map((x, i) => (<span>{i > 0 ? " · " : ""}<a class="gls-link" href={`#${x.id}`}>{x.text}</a></span>))}</p>
+                )}
+                <p class="gls-src">Source: <a href={href(t.sourceUrl)} rel="noopener" target={ext(t.sourceUrl) ? "_blank" : undefined}>{t.sourceLabel}</a>{t.sourceUrl2 && (<span> · <a href={href(t.sourceUrl2)} rel="noopener" target={ext(t.sourceUrl2) ? "_blank" : undefined}>{t.sourceLabel2}</a></span>)}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</div>
+<style>
+/* v0.7.200 glossary (Astro-scoped) */
+.gls-wrap { max-width: 720px; }
+.gls-group + .gls-group { margin-top: 26px; }
+.gls-letter { margin: 0 0 10px; }
+.gls-list { margin: 0; padding: 0; }
+.gls-entry { padding: 16px 12px 16px 14px; border-top: 1px solid var(--border-dim); scroll-margin-top: 120px; }
+.gls-term { font-family: var(--font-mono); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; color: var(--text); }
+.gls-body { margin: 0; }
+.gls-alias { margin: 2px 0 0; font-size: 12px; color: var(--text-dim); }
+.gls-def { margin: 6px 0 0; font-size: 15px; line-height: 1.65; color: var(--art-copy); }
+.gls-xref { margin: 6px 0 0; font-size: 13px; color: var(--text-mid); }
+.gls-src { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 44px; font-size: 11px; color: var(--text-dim); }
+.gls-src a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-mid); text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gls-link { color: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gls-src a:hover, .gls-link:hover { color: var(--gold); }
+/* arrival state: an article link to /glossary/#id lands with the sticky
+   header cleared and the entry marked — 3px gold left bar + tint, no motion */
+.gls-entry:target { background: rgba(245, 158, 11, .08); box-shadow: inset 3px 0 0 var(--gold); }
+@media (max-width: 480px) {
+  .gls-entry { padding-left: 12px; padding-right: 8px; }
+}
+</style>
+</Layout>

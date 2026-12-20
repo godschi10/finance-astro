@@ -51,7 +51,7 @@ const stepCount = START_STEPS.length;
 .start-step:hover { border-color: var(--gold-border); background: var(--surface-2); }
 .start-n { flex: 0 0 auto; min-width: 18px; padding-top: 1px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--gold); }
 .start-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.start-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.start-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .start-tag { flex: 0 0 auto; font-size: 9px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--gold-muted); border: 1px solid var(--gold-border); color: var(--gold); padding: 4px 9px; border-radius: var(--pill); white-space: nowrap; }
 /* 700, not 800: at 15px the 800 cut of JetBrains Mono closes the lowercase
    m/n counters into solid blocks (verified at 2x DPR); 700 reads cleanly. */
