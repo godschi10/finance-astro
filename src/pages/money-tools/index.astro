@@ -91,6 +91,9 @@ const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList"
       <button class="btn b-green b-sm qc-go" type="submit">Convert →</button>
     </div>
   </form>
+  {/* v0.7.199: only shown when this browser holds at least one unexpired
+      gwill-sf-* record under consent ON (script below). */}
+  <p class="hub-plan" data-hub-plan hidden><a class="slink" href={`${base}my-plan/`}>Your saved numbers →</a></p>
   {chips.length > 0 && (
     <>
       <div class="shd" style="margin:28px 0 14px"><span class="stitle">Convert an amount</span><span class="fz11 fw3 cd">Dollars, pounds, euros to naira and back</span></div>
@@ -139,8 +142,38 @@ const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList"
 .qc-input { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-family: var(--font-mono); font-size: 16px; min-height: 42px; padding: 10px 0; }
 .qc-go { flex: 0 0 auto; min-height: 44px; justify-content: center; }
 .hub-chips .fx-chip { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; font-size: 11px; padding: 8px 10px; }
+.hub-plan { margin: 6px 0 0; }
+.hub-plan[hidden] { display: none; }
+.hub-plan a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; font-weight: 700; color: var(--gold); text-decoration: none; }
+.hub-plan a:hover { text-decoration: underline; }
 /* designer phone check: the hub's 15 card CTAs measured 32px ; the card is
    not a link, so the CTA is the only tap target on each card. Lift to 44. */
 .tool-card__foot .btn { min-height: 44px; }
 </style>
+<script>
+/* v0.7.199: "Your saved numbers →" appears under quick convert only when this
+   browser holds at least one unexpired gwill-sf-* record under consent ON. */
+const hubPlan = document.querySelector<HTMLElement>("[data-hub-plan]");
+function syncHubPlan() {
+  if (!hubPlan) return;
+  let show = false;
+  try {
+    if (localStorage.getItem("gwill-remember-consent") === "1") {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf("gwill-sf-") !== 0) continue;
+        try {
+          const rec = JSON.parse(localStorage.getItem(k) || "null");
+          if (rec && typeof rec.t === "number" && Date.now() - rec.t <= 30 * 864e5
+            && rec.v && typeof rec.v === "object" && Object.keys(rec.v).length) { show = true; break; }
+        } catch {}
+      }
+    }
+  } catch {}
+  hubPlan.hidden = !show;
+}
+window.addEventListener("pageshow", syncHubPlan);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) syncHubPlan(); });
+syncHubPlan();
+</script>
 </Layout>

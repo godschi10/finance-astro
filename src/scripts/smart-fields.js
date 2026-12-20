@@ -101,6 +101,7 @@ function bindRemember() {
       else localStorage.removeItem(CONSENT);
     } catch {}
     if (t.checked) save();
+    syncPlanLink();
   });
 }
 /* ── A DERIVED VALUE IS NEVER THE VISITOR'S (HN-4) ───────────────────────────
@@ -355,6 +356,7 @@ function save() {
     if (Object.keys(v).length) localStorage.setItem(KEY(TOOL), JSON.stringify({ t: Date.now(), v }));
     else localStorage.removeItem(KEY(TOOL));
   } catch {}
+  syncPlanLink();
 }
 
 /* Restore. The badge is MANDATORY on every restore ; that is what keeps a
@@ -511,6 +513,7 @@ function register(cfg) {
   groupDisplayValues(); // A27-L1: restored raw digits get the same grouping as typed ones
   paint();
   syncClear();
+  syncPlanLink();
 }
 
 /* ── F5/P2-10 ; THE SHARE SURFACE: Copy result + WhatsApp (items a/b/d) ──────
@@ -696,9 +699,31 @@ function boot() {
      (this module evaluates before the page scripts import it), so the toggle
      already carries its stored consent state when restore() first reads it. */
   bindRemember();
+  syncPlanLink();
   /* F5/P2-10 ; the share bar, once per receipt, after every listener above:
      the receipts are in the initial HTML, so module-eval time is soon enough. */
   initShare();
+}
+
+/* v0.7.199 My plan entry. The four tools /my-plan/ reads carry a
+   "See my plan →" link in the remember row, shown only when THIS tool has a
+   record the plan page can read: consent on, record unexpired, at least one
+   stored field. Other tools never render the link.
+   NOTE: these are the tool NAMES smart-fields writes into the key
+   (gwill-sf-<cfg.tool>), not the page slugs. */
+const PLAN_TOOLS = ["50-30-20", "emergency-fund", "savings-goal", "compound-interest"];
+function syncPlanLink() {
+  const a = $("[data-sf-plan-link]");
+  if (!a) return;
+  let show = false;
+  try {
+    if (PLAN_TOOLS.indexOf(TOOL) !== -1 && localStorage.getItem(CONSENT) === "1") {
+      const rec = JSON.parse(localStorage.getItem(KEY(TOOL)) || "null");
+      show = !!(rec && typeof rec.t === "number" && Date.now() - rec.t <= EXPIRES
+        && rec.v && typeof rec.v === "object" && Object.keys(rec.v).length > 0);
+    }
+  } catch {}
+  a.hidden = !show;
 }
 
 /* A27 ; a back-forward page can be restored with the browser's form values and
@@ -774,6 +799,7 @@ window.addEventListener("pageshow", (e) => {
     groupDisplayValues();
     repaintAfterHistory();
     rearmSeedBadges();
+    syncPlanLink();
     storageReady = true;
   }, 0);
 });

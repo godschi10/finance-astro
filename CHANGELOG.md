@@ -1,3 +1,14 @@
+## [0.7.199] - 2026-12-20: My plan — a local-only page of what you already worked out
+
+King's "do them all" order, leg 2. New page `/my-plan/` (86 pages now, was 85), not in the sitemap (personal page).
+
+- **`/my-plan/`** reads only the four tool records under `gwill-remember-consent === "1"` (consent off = treated as empty, nothing read): `gwill-sf-50-30-20`, `gwill-sf-emergency-fund`, `gwill-sf-savings-goal`, `gwill-sf-compound-interest` (the real keys are the TOOL_FIELDS tool ids, not page slugs). Same 30-day expiry and same "today / yesterday / N days ago" wording as the tools. All maths from the tools' own engines.
+- **Four cards**: Money split ("Needs ₦125,000 · Wants ₦75,000 · Savings ₦50,000" / "on ₦250,000 income") → Emergency fund ("₦450,000 short of 6 months") → Savings goal ("₦165,986 a month for 24 months") → Compound growth ("₦100,000 → ₦1,444,385 in 2 years"). Partial record → "Not enough numbers yet"; expired record → hidden. Never an example figure.
+- **Copy my plan / Share on WhatsApp** buttons (44px), `Clear saved numbers` (removes `gwill-sf-*`, keeps consent), closing line "Saved in this browser only · nothing is sent to a server · estimates, not advice."; empty state with `Browse the calculators →`; re-reads on `pageshow` / `visibilitychange`; noscript note.
+- **Entry points**: `See my plan →` in the remember row on the four tool pages (only when that tool has an unexpired record and consent is on); `Your saved numbers →` on the hub under quick convert. No nav change, no plan URL params.
+
+Gate: `npm run check` 8/8 · build 86 pages · calc-regress 131/0/7 · salary-ux 39/39 · local Chromium 390/320: empty state, consent-off empty, four cards, tool cross-check exact, Clear, 44px targets, 0 overflow, 0 console errors.
+
 ## [0.7.198] - 2026-12-20: Start here page + home entry card; spotlight first-row wrap; dead CSS
 
 King's "do them all" order, leg 1. New page `/start/` (85 pages now, was 84).

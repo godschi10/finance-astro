@@ -102,6 +102,9 @@ if (faqs.length) graph.push({
     <button class="btn b-ghost b-sm" type="button" data-sf-clear hidden>Clear examples</button>
     <button class="btn b-ghost b-sm" type="button" data-sf-reset>Reset</button>
     <button class="btn b-ghost b-sm sf-forge" type="button" data-sf-clear-saved aria-live="polite">Clear my saved numbers</button>
+    {/* v0.7.199: shown only on the four tools /my-plan/ reads, and only once a
+        saved record exists (smart-fields.js syncPlanLink). */}
+    <a class="btn b-ghost b-sm" href={`${base}my-plan/`} data-sf-plan-link hidden>See my plan →</a>
     {/* ── P2-8/D5 (adopted) ; the persistence opt-in. DEFAULT OFF: no number
         is written to or read from storage until the visitor says so. The
         spine (smart-fields.js) binds it and gates BOTH storage directions on

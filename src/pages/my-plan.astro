@@ -1,0 +1,342 @@
+---
+// v0.7.199 (My plan): read-only view of what the visitor already worked out
+// in four calculators. Local-only by design:
+//   · reads ONLY the four tool records under gwill-remember-consent === "1"
+//     (consent off = treated as empty, records not read at all);
+//   · same 30-day expiry and the same "today / yesterday / N days ago" wording
+//     the tools show on restore;
+//   · no plan URL params (a salary in a URL would contradict "nothing leaves
+//     this device"); Copy / WhatsApp are explicit user actions, same as the
+//     tool receipts;
+//   · all maths reuses the tools' own engines (budget503020, emergencyFund,
+//     savingsCalculate, compoundGrowth) — no new engine, no stored figure is
+//     ever filled in from an example.
+import Layout from "../layouts/Layout.astro";
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+---
+<Layout title="My plan - GWill Finance" description="What you've already worked out in the calculators, in one place. Saved on this device only — no account, nothing sent anywhere." crumb="My plan">
+<div class="apps-hero">
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:28px 28px;pointer-events:none"></div>
+  <div style="position:absolute;top:-80px;right:-80px;width:min(360px,100vw);height:min(360px,100vw);background:radial-gradient(circle,rgba(217,119,6,0.08) 0%,transparent 65%);pointer-events:none"></div>
+  <div style="position:relative;z-index:1;max-width:640px">
+    <nav class="gwill-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="gwill-breadcrumbs__list">
+        <li class="gwill-breadcrumbs__item"><a href={base}><span>Home</span></a></li>
+        <li class="gwill-breadcrumbs__item gwill-breadcrumbs__item--current"><span aria-current="page">My plan</span></li>
+      </ol>
+    </nav>
+    <div style="display:inline-flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold-b);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2);padding:4px 12px;border-radius:var(--pill);margin-bottom:16px">Saved on this device · no account</div>
+    <h1 style="font-size:34px;font-weight:800;letter-spacing:-0.04em;color:#f0ede6;line-height:1.1;margin-bottom:10px">My plan</h1>
+    <p style="font-size:14px;font-weight:300;color:var(--dark-dim);line-height:1.75">What you've already worked out. The numbers stay in this browser; nothing is sent anywhere.</p>
+  </div>
+</div>
+<div class="con" style="margin-top:32px;padding-bottom:56px">
+  <noscript>
+    <p class="mp-noscript">My plan reads the numbers your browser saved on this device, so it needs JavaScript. Nothing is sent anywhere either way.</p>
+  </noscript>
+
+  <div class="mp-util" id="mp-util" hidden>
+    <button type="button" class="btn b-ghost b-sm mp-btn" id="mp-copy" aria-live="polite">Copy my plan</button>
+    <a class="btn b-ghost b-sm mp-btn" id="mp-wa" href="https://wa.me/" target="_blank" rel="noopener">Share on WhatsApp</a>
+  </div>
+
+  <div id="mp-app" hidden>
+    <article class="mp-card" data-mp-card="budget" hidden>
+      <div class="mp-head"><h2 class="mp-name">Money split</h2><span class="mp-age" data-mp-age></span></div>
+      <p class="mp-fig" data-mp-fig></p>
+      <p class="mp-sub" data-mp-sub hidden></p>
+      <a class="mp-open" href={`${base}money-tools/50-30-20-budget-calculator/`}>Open tool →</a>
+    </article>
+    <article class="mp-card" data-mp-card="emergency" hidden>
+      <div class="mp-head"><h2 class="mp-name">Emergency fund</h2><span class="mp-age" data-mp-age></span></div>
+      <p class="mp-fig" data-mp-fig></p>
+      <p class="mp-sub" data-mp-sub hidden></p>
+      <a class="mp-open" href={`${base}money-tools/emergency-fund-calculator/`}>Open tool →</a>
+    </article>
+    <article class="mp-card" data-mp-card="savings" hidden>
+      <div class="mp-head"><h2 class="mp-name">Savings goal</h2><span class="mp-age" data-mp-age></span></div>
+      <p class="mp-fig" data-mp-fig></p>
+      <p class="mp-sub" data-mp-sub hidden></p>
+      <a class="mp-open" href={`${base}money-tools/savings-goal-calculator/`}>Open tool →</a>
+    </article>
+    <article class="mp-card" data-mp-card="compound" hidden>
+      <div class="mp-head"><h2 class="mp-name">Compound growth</h2><span class="mp-age" data-mp-age></span></div>
+      <p class="mp-fig" data-mp-fig></p>
+      <p class="mp-sub" data-mp-sub hidden></p>
+      <a class="mp-open" href={`${base}money-tools/compound-interest-calculator/`}>Open tool →</a>
+    </article>
+
+    <p class="mp-close">Saved in this browser only · nothing is sent to a server · estimates, not advice.</p>
+    <button type="button" class="btn b-ghost b-sm mp-btn" id="mp-clear" aria-live="polite">Clear saved numbers</button>
+  </div>
+
+  <div id="mp-empty" hidden>
+    <div class="mp-empty-card">
+      <h2>Nothing saved on this device yet.</h2>
+      <p>Turn on "Remember my numbers on this device" in any calculator and its answer shows up here.</p>
+      <a class="btn b-gold mp-btn" href={`${base}money-tools/`}>Browse the calculators →</a>
+    </div>
+  </div>
+</div>
+<style>
+.mp-noscript { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--gold-border); border-radius: var(--r-md); background: var(--gold-muted); font-size: 13px; line-height: 1.6; color: var(--text); }
+.mp-util { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.mp-util[hidden], #mp-app[hidden], #mp-empty[hidden], .mp-card[hidden], .mp-sub[hidden] { display: none; }
+.mp-btn { min-height: 44px; align-items: center; }
+.mp-card { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); padding: 16px 18px; margin-bottom: 12px; }
+.mp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.mp-name { margin: 0; font-family: var(--font-mono); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.mp-age { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.mp-fig { margin: 0; font-family: var(--font-mono); font-size: 22px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; color: var(--gold); overflow-wrap: anywhere; }
+.mp-wait .mp-fig { color: var(--text-mid); font-size: 16px; }
+.mp-sub { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-mid); }
+.mp-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--gold); text-decoration: none; }
+.mp-open:hover { text-decoration: underline; }
+.mp-close { margin: 18px 0 8px; font-size: 12px; line-height: 1.6; color: var(--text-dim); }
+.mp-empty-card { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); padding: 20px 18px; max-width: 560px; }
+.mp-empty-card h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+.mp-empty-card p { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-mid); }
+</style>
+<script>
+import { budget503020 } from "../lib/budget";
+import { emergencyFund } from "../lib/emergency";
+import { savingsCalculate, compoundGrowth } from "../lib/savings";
+import { formatGrouped } from "../lib/format";
+
+/* ── v0.7.199 My plan ────────────────────────────────────────────────────
+   Reads only the four records the tools write under consent ON. Every
+   number shown comes from a remembered field through the tool's own engine,
+   or the card says "Not enough numbers yet" — no example is ever substituted.
+   Copy / WhatsApp mirror the tool receipts: clipboard first, the legacy
+   execCommand path second, "Copied" reverts after 2.5s, WhatsApp gets the
+   same text plus the page URL. */
+const CONSENT = "gwill-remember-consent";
+const PREFIX = "gwill-sf-";
+const EXPIRES = 30 * 864e5;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+const money = (v: number) => "₦" + formatGrouped(v, 0);
+
+type V = Record<string, unknown>;
+interface CardAns { fig: string; sub?: string; }
+interface CardDef {
+  key: string;
+  tool: string;
+  fields: string[];
+  answer: (v: V) => CardAns | null;
+}
+
+function consentOn(): boolean {
+  try { return localStorage.getItem(CONSENT) === "1"; } catch { return false; }
+}
+
+function readRec(tool: string): { t: number; v: V } | null {
+  try {
+    const raw = localStorage.getItem(PREFIX + tool);
+    if (!raw) return null;
+    const rec = JSON.parse(raw);
+    if (!rec || typeof rec !== "object" || typeof rec.t !== "number") return null;
+    if (Date.now() - rec.t > EXPIRES) return null;
+    const v = rec.v && typeof rec.v === "object" ? (rec.v as V) : null;
+    if (!v || !Object.keys(v).length) return null;
+    return { t: rec.t, v };
+  } catch { return null; }
+}
+
+function num(v: unknown): number | null {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  if (!s) return null;
+  const cleaned = s.replace(/[,\s₦]/g, "");
+  if (!/^-?\d*\.?\d+$/.test(cleaned)) return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function has(v: V, id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(v, id) && String(v[id] ?? "").trim() !== "";
+}
+
+/* Same wording the tools use on restore (smart-fields.js). */
+function ageLabel(t: number): string {
+  const d = Math.floor((Date.now() - t) / 864e5);
+  return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago";
+}
+
+const freqWord = (f: string) =>
+  f === "weekly" ? "a week" : f === "biweekly" ? "bi-weekly" : f === "quarterly" ? "a quarter" : f === "annual" ? "a year" : "a month";
+
+const CARDS: CardDef[] = [
+  {
+    key: "budget",
+    tool: "50-30-20", // = TOOL_FIELDS["50-30-20-budget-calculator"].tool ; the record key is gwill-sf-50-30-20
+    fields: ["bg-inc", "bg-needs", "bg-wants", "bg-save"],
+    answer: (v) => {
+      const inc = num(v["bg-inc"]), nP = num(v["bg-needs"]), wP = num(v["bg-wants"]), sP = num(v["bg-save"]);
+      if (inc == null || nP == null || wP == null || sP == null || inc <= 0) return null;
+      const plan = budget503020(inc, nP / 100, wP / 100, sP / 100);
+      return {
+        fig: `Needs ${money(plan.needs)} · Wants ${money(plan.wants)} · Savings ${money(plan.savings)}`,
+        sub: `on ${money(inc)} income`,
+      };
+    },
+  },
+  {
+    key: "emergency",
+    tool: "emergency-fund",
+    fields: ["em-ess", "em-saved", "em-mo", "em-cover", "em-infl"],
+    answer: (v) => {
+      const ess = num(v["em-ess"]), saved = num(v["em-saved"]), mo = num(v["em-mo"]), cover = num(v["em-cover"]), infl = num(v["em-infl"]);
+      if (ess == null || saved == null || mo == null || cover == null || infl == null || ess <= 0 || cover <= 0) return null;
+      const r = emergencyFund(ess, saved, mo, cover, infl / 100);
+      const cov = formatGrouped(r.months_cover, Number.isInteger(r.months_cover) ? 0 : 1);
+      return {
+        fig: r.gap <= 0 ? `${cov} months covered` : `${money(r.gap)} short of ${cov} months`,
+        sub: `on ${money(r.essentials)} essentials a month`,
+      };
+    },
+  },
+  {
+    key: "savings",
+    tool: "savings-goal",
+    fields: ["sg-target", "sg-cur", "sg-rate", "sg-mo"],
+    answer: (v) => {
+      const t = num(v["sg-target"]), c = num(v["sg-cur"]), rate = num(v["sg-rate"]), mo = num(v["sg-mo"]);
+      if (t == null || c == null || rate == null || mo == null || t <= 0 || mo < 1) return null;
+      const r = savingsCalculate(t, c, rate / 100, mo);
+      const months = Math.floor(mo);
+      return {
+        fig: r.goal_reached ? "Goal reached" : `${money(r.monthly)} a month for ${months} months`,
+        sub: `to reach ${money(t)} from ${money(c)}`,
+      };
+    },
+  },
+  {
+    key: "compound",
+    tool: "compound-interest",
+    fields: ["ci-prin", "ci-dep", "ci-rate", "ci-yrs"],
+    answer: (v) => {
+      const p = num(v["ci-prin"]), d = num(v["ci-dep"]), rate = num(v["ci-rate"]), yrs = num(v["ci-yrs"]);
+      if (p == null || d == null || rate == null || yrs == null || yrs <= 0) return null;
+      const cmp = typeof v["ci-cmp"] === "string" && v["ci-cmp"] ? (v["ci-cmp"] as string) : "monthly";
+      const freq = typeof v["ci-freq"] === "string" && v["ci-freq"] ? (v["ci-freq"] as string) : "monthly";
+      const g = compoundGrowth(p, d, rate / 100, Math.round(yrs * 12), cmp, freq);
+      const yTxt = formatGrouped(yrs, Number.isInteger(yrs) ? 0 : 1);
+      const sub = [d > 0 ? `adding ${money(d)} ${freqWord(freq)}` : "", `at ${formatGrouped(rate, Number.isInteger(rate) ? 0 : 1)}% a year`].filter(Boolean).join(" ");
+      return { fig: `${money(p)} → ${money(g.future)} in ${yTxt} years`, sub };
+    },
+  },
+];
+
+const el = (id: string) => document.getElementById(id);
+const cardEl = (key: string) => document.querySelector<HTMLElement>(`[data-mp-card="${key}"]`);
+
+function render() {
+  const app = el("mp-app"), empty = el("mp-empty"), util = el("mp-util");
+  if (!app || !empty || !util) return;
+  let any = false;
+  const on = consentOn(); // consent OFF: records are not read at all
+  for (const def of CARDS) {
+    const card = cardEl(def.key);
+    if (!card) continue;
+    const rec = on ? readRec(def.tool) : null;
+    const show = !!rec && def.fields.some((id) => has(rec.v, id));
+    card.hidden = !show;
+    if (!show || !rec) continue;
+    any = true;
+    const ans = def.answer(rec.v);
+    const figEl = card.querySelector<HTMLElement>("[data-mp-fig]");
+    const subEl = card.querySelector<HTMLElement>("[data-mp-sub]");
+    const ageEl = card.querySelector<HTMLElement>("[data-mp-age]");
+    if (figEl) figEl.textContent = ans ? ans.fig : "Not enough numbers yet";
+    card.classList.toggle("mp-wait", !ans);
+    if (subEl) {
+      if (ans && ans.sub) { subEl.textContent = ans.sub; subEl.hidden = false; }
+      else { subEl.textContent = ""; subEl.hidden = true; }
+    }
+    if (ageEl) ageEl.textContent = "Last used " + ageLabel(rec.t);
+  }
+  app.hidden = !any;
+  empty.hidden = any;
+  util.hidden = !any;
+  const wa = el("mp-wa");
+  if (wa) wa.setAttribute("aria-disabled", any ? "false" : "true");
+}
+
+function shareText(): string {
+  const lines = ["My plan"];
+  document.querySelectorAll<HTMLElement>("[data-mp-card]:not([hidden])").forEach((c) => {
+    const name = c.querySelector(".mp-name")?.textContent || "";
+    const fig = c.querySelector("[data-mp-fig]")?.textContent || "";
+    const subEl = c.querySelector<HTMLElement>("[data-mp-sub]");
+    const sub = subEl && !subEl.hidden && subEl.textContent ? " " + subEl.textContent : "";
+    lines.push(`${name}: ${fig}${sub}`);
+  });
+  lines.push("");
+  lines.push("Saved in this browser only · estimates, not advice.");
+  lines.push(location.origin + base + "my-plan/");
+  return lines.join("\n");
+}
+
+const copyBtn = el("mp-copy");
+if (copyBtn) {
+  copyBtn.addEventListener("click", async () => {
+    const text = shareText();
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {}
+    if (!ok) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;top:-9999px;opacity:0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch {}
+    }
+    copyBtn.textContent = ok ? "Copied" : "Copy failed";
+    clearTimeout((copyBtn as HTMLElement & { _mpBack?: number })._mpBack);
+    (copyBtn as HTMLElement & { _mpBack?: number })._mpBack = window.setTimeout(() => { copyBtn.textContent = "Copy my plan"; }, 2500);
+  });
+}
+
+const wa = el("mp-wa");
+if (wa) {
+  wa.addEventListener("click", () => {
+    wa.setAttribute("href", "https://wa.me/?text=" + encodeURIComponent(shareText()));
+  });
+}
+
+const clearBtn = el("mp-clear");
+if (clearBtn) {
+  clearBtn.addEventListener("click", () => {
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
+      }
+      keys.forEach((k) => localStorage.removeItem(k)); // consent key untouched
+    } catch {}
+    render();
+    clearBtn.textContent = "Saved numbers cleared";
+    clearTimeout((clearBtn as HTMLElement & { _mpBack?: number })._mpBack);
+    (clearBtn as HTMLElement & { _mpBack?: number })._mpBack = window.setTimeout(() => { clearBtn.textContent = "Clear saved numbers"; }, 2500);
+  });
+}
+
+/* Phone back button (bfcache) and app-switch return: re-read so a number
+   saved in a calculator shows up without a reload. */
+window.addEventListener("pageshow", () => render());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+
+render();
+</script>
+</Layout>
