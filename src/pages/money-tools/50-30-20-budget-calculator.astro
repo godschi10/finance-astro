@@ -1282,7 +1282,7 @@ function render() {
   const currentWants = Math.round(Math.max(0, pm(g("bg-wants").value) || 0));
   const currentSave = Math.round(Math.max(0, pm(g("bg-save").value) || 0));
   const currentPreset = `${currentNeeds},${currentWants},${currentSave}`;
-  document.querySelectorAll('[data-preset]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-preset]').forEach(btn => {
     if (btn.dataset.preset === currentPreset) {
       btn.classList.add('active');
     } else {
@@ -1291,7 +1291,7 @@ function render() {
   });
 
   /* Fill-from-plan buttons: disable when plan incomplete (reuse smart-fields offer rail pattern) */
-  document.querySelectorAll('[data-fill-from-plan]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-fill-from-plan]').forEach(btn => {
     if (!planComplete) {
       btn.setAttribute('aria-disabled', 'true');
       btn.style.opacity = '0.72';
@@ -2112,16 +2112,16 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
 });
 
   // E7: Quick-fill handlers
-  document.querySelectorAll('[data-fill]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-fill]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.fill);
+      const target = document.getElementById(btn.dataset.fill) as HTMLInputElement | null;
       if (target) {
         target.value = btn.dataset.value;
         target.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
   });
-  document.querySelectorAll('[data-preset]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
       const preset = btn.dataset.preset;
       if (preset === '50,30,20') { g('bg-needs').value='50'; g('bg-wants').value='30'; g('bg-save').value='20'; }
@@ -2134,9 +2134,9 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
      figure into a SPEND field, exactly like the `.offer [data-use]` rail, and
      they were doing it with no disclosure at all. They now call the same
      disclosePlanWrite() the rail calls, so there is one voice for one fact. */
-  document.querySelectorAll('[data-fill-from-plan]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-fill-from-plan]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const target = document.getElementById(btn.dataset.fillFromPlan);
+      const target = document.getElementById(btn.dataset.fillFromPlan) as HTMLInputElement | null;
       if (!target) return;
       const plan = budget503020(
         Math.max(0, pm(g('bg-inc').value) || 0),
@@ -2160,7 +2160,7 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
       disclosePlanWrite();
     });
   });
-  document.querySelectorAll('[data-fill-actual]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-fill-actual]').forEach(btn => {
     btn.addEventListener('click', () => {
       const b = btn.dataset.fillActual;
       /* Same inputs render() reads, same engine ; never a second maths source. */
@@ -2190,11 +2190,11 @@ if (copyBtn) copyBtn.addEventListener("click", async () => {
       disclosePlanWrite();
     });
   });
-  document.querySelectorAll('[data-apply-defaults]').forEach(btn => {
+  document.querySelectorAll<HTMLElement>('[data-apply-defaults]').forEach(btn => {
     btn.addEventListener('click', () => {
       const defaults = { rent: 40, food: 25, transport: 15, data: 10, utilities: 7 };
       Object.entries(defaults).forEach(([id, val]) => {
-        const el = document.getElementById('al-' + id);
+        const el = document.getElementById('al-' + id) as HTMLInputElement | null;
         if (el) { el.value = String(val); el.dispatchEvent(new Event('input', { bubbles: true })); }
       });
     });

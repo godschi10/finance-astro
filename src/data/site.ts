@@ -12,6 +12,9 @@
 // values byte-for-byte; full move checklist lives in the sibling leg's doc):
 //   SITE_ORIGIN ;  default "https://godschi10.github.io" (feeds astro `site`)
 //   SITE_BASE   ;  default "/finance-astro" (feeds astro `base` / BASE_URL)
+// Node's process is available at build time (this file is server-only); the
+// repo has no @types/node, so declare the one shape read here.
+declare const process: { env: Record<string, string | undefined> };
 export const ORIGIN = process.env.SITE_ORIGIN ?? "https://godschi10.github.io";
 export const BASE = process.env.SITE_BASE ?? "/finance-astro";
 
@@ -269,10 +272,10 @@ export const catBySlug = (slug: string): Category => {
 // the rendered .t-rate. data-src lets the ported ticker-live.js refresh
 // pairs per source. Never hand-edit the values; they are generated.
 export const TICKER_STATIC = [
-  { label: "USD/NGN", value: "₦1,353", src: "fx" },
-  { label: "GBP/NGN", value: "₦1,775", src: "fx" },
-  { label: "EUR/NGN", value: "₦1,486", src: "fx" },
-  { label: "BTC/USD", value: "$60,055", src: "btc" },
-  { label: "ETH/USD", value: "$1,684", src: "eth" },
-  { label: "XAU/USD", value: "$3,539", src: "gold" },
+  { label: "USD/NGN", value: "₦1,384", src: "fx" },
+  { label: "GBP/NGN", value: "₦1,769", src: "fx" },
+  { label: "EUR/NGN", value: "₦1,479", src: "fx" },
+  { label: "BTC/USD", value: "$46,217", src: "btc" },
+  { label: "ETH/USD", value: "$1,533", src: "eth" },
+  { label: "XAU/USD", value: "$3,683", src: "gold" },
 ];

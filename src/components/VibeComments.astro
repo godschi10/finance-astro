@@ -355,6 +355,15 @@ const noscriptNotice =
      JSON-LD. Data is build-time today; this makes it structurally safe. -->
 <script is:inline set:html={`var vibeComments = ${JSON.stringify(VIBE_CONFIG).replace(/</g, "\\u003c")};`}></script>
 <script>
+  // v0.7.202: the globals this lazy loader writes on window are declared here
+  // so astro check types them (runtime behaviour unchanged).
+  declare global {
+    interface Window {
+      __vibeModuleUrl: string;
+      __vibeLoaded?: boolean;
+      __vibeLoadRequested?: boolean;
+    }
+  }
   // King's order 2026-09-26 (faster): the client module is LAZY ;  fetched and
   // executed only when a reader clicks Load Comments. Astro hoists this
   // script into a small bundle and exposes its URL via import.meta.url; the

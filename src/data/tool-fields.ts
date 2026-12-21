@@ -56,7 +56,7 @@ type Get = (id: string) => string;
 /* `needs` = the ids this offer's FIGURE is derived from. Optional, so every
    offer that does not read the visitor's inputs (salary tax's statutory ₦70,000)
    declares nothing and is left exactly as it was. */
-export interface SfOffer { field: string; text: string | (() => string); use: number | (() => number); hideUntil?: string[]; needs?: string[]; }
+export interface SfOffer { field: string; text: string | (() => string); use: number | (() => number); hideUntil?: string[]; needs?: string[]; provenance?: string; }
 export interface SfCtx { field: string; text: string; src: string; href: string; }
 export interface SfTool {
   /** localStorage namespacing key. */
@@ -307,7 +307,7 @@ function computeTrustKind(deps: readonly string[], empty: boolean): TrustKind {
     if (wrap.hasAttribute("data-sd")) { hasSample = true; allUser = false; }
     else if (wrap.hasAttribute("data-r")) { hasLastUsed = true; allUser = false; }
     else if (wrap.hasAttribute("data-shortcut")) { hasShortcut = true; allUser = false; }
-    else if (field && field.value.trim() === "") { allUser = false; }
+    else if (field && (field as HTMLInputElement).value.trim() === "") { allUser = false; }
   }
   if (hasSample && !hasShortcut) return "example";
   if (hasLastUsed) return "last-used";
@@ -419,10 +419,10 @@ function speak(sub: Element, on: boolean): void {
 }
 
 function paintEmpty(isEmpty: boolean): void {
-  const line = document.querySelector("[data-sf-card]");
+  const line = document.querySelector<HTMLElement>("[data-sf-card]");
   if (line) line.hidden = !isEmpty;
   document.querySelectorAll(".receipt").forEach((r) => {
-    const foot = r.querySelector("[data-sf-foot]");
+    const foot = r.querySelector<HTMLElement>("[data-sf-foot]");
     if (foot) foot.hidden = !isEmpty;
     let said = false; // one voice line per receipt
     r.querySelectorAll(".receipt-sub").forEach((n) => {

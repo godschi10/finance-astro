@@ -4,7 +4,7 @@ import { dividendProject, ngxDividendStocks, dividendVerified, DIVIDEND_SEED } f
 import { dividendExamples } from "../../data/dividend-examples";
 import { formatGrouped } from "../../lib/format";
 import { articleTitleOf } from "../../data/content";
-const n = (v: number) => formatGrouped(v, 0);
+const n = (v: number, d = 0) => formatGrouped(v, d);
 /* A30 (v0.7.93): the SSR seed's CAGR takes the same guard the client writes
    use (the client <script> defines its own twin), so the seed row can never
    print e-notation either. Byte-identical to toFixed(1) for the seed's 18.61%. */

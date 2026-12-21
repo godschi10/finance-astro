@@ -3,7 +3,7 @@ import ToolShell from "../../components/ToolShell.astro";
 import { cryptoProfit, CRYPTO_SEED } from "../../lib/crypto";
 import { formatGrouped } from "../../lib/format";
 import { articleTitleOf } from "../../data/content";
-const n = (v: number) => formatGrouped(v, 0);
+const n = (v: number, d = 0) => formatGrouped(v, d);
 const seed = cryptoProfit(CRYPTO_SEED.invest, CRYPTO_SEED.buy_rate, CRYPTO_SEED.sell_rate, CRYPTO_SEED.buy_fee, CRYPTO_SEED.sell_fee, CRYPTO_SEED.flat_ngn);
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 // Related-guide card titles derive from the article records (SITE-3) ;  an

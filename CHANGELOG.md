@@ -1,3 +1,12 @@
+## [0.7.202] - 2026-12-20: astro check 38 errors → 0 (type-only fixes + SSR/client precision alignment on two calculators)
+
+King's "fix em all" leg: `npx astro check` now exits 0 (0 errors, 0 warnings, 77 hints).
+
+- Type-only fixes: VibeComments (global `Window` augmentation), site.ts (`declare const process`), tool-fields (`SfOffer.provenance?`, `HTMLInputElement` casts, `querySelector<HTMLElement>`), 50-30-20-budget (typed querySelectorAll/getElementById loops, 15 errors), money-transfer-comparator (a real stray `}` in the `verified` attribute cleared 7 parse errors; rendered string unchanged). No tsconfig change, no gate edits.
+- **Not literally zero behaviour change** (QA cross-build byte diff, 84/87 pages byte-identical): the shared `n(v, d)` formatter in crypto-profit and dividend was typed `(v: number)` and ignored `d`, so SSR always printed 0dp while the client rendered 2dp. SSR now matches the client: crypto `#cp-be` ₦1,530 → **₦1,530.46**; dividend `#dv-sh` 3,906 → **3,906.25** and the yearly table rows carry 2dp. No-JS output now shows the real precision; `calc-regress` 131/0/7 confirms the maths did not move.
+
+Gate: `astro check` 0 errors · build 87 pages · `npm run check` 8/8 · calc-regress 131/0/7 · salary-ux 39/39 · QA byte diff 84/87 pages identical (the 3 differing files are the two calculator pages above).
+
 ## [0.7.201] - 2026-12-20: Glossary auto-links in articles; mobile drawer rebuilt to the phone spec
 
 - **Glossary auto-links** (rehype plugin `scripts/rehype-glossary-links.mjs`, appended after `rehypeSlug` + `rehypeWpTable`): 12 first-mention links across 9 articles (treasury-bill-apps 2, crypto-in-nigeria-whats-legal 1, p2p-crypto-nigeria-safely 1, business-dollar-accounts 1, grey-vs-geegpay-dollar-account 1, cheapest-way-receive-dollars-nigeria 2, how-to-send-money-abroad-nigeria-cheaply 2, best-nigerian-fintech-apps-full-list 1, emergency-fund-naira-inflation 1). Acronyms (APR, MPR, P2P, NFEM, NAFEM, NTA 2025, SWIFT) case-sensitive; aliases Treasury bill(s), T-bills, black market; one link per entry per article; skips headings, links, code, pre, figcaption, button, svg, kbd; glossary page itself skipped. Style `.art-body a.gls-link`: colour + weight inherit, dotted 1px underline, 3px offset. Links land on `/glossary/#<id>` at y196 with the `:target` tint.
