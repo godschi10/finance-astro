@@ -1,3 +1,11 @@
+## [0.7.204] - 2026-12-21: Alert block — closed disclosure instead of the always-open paragraph; honest copy
+
+- `#cc-alert` "How alerts work" is now a closed `<details class="al-how-wrap">` with a 44px summary row (`›` chevron) instead of an always-open paragraph and inline link; opens on tap/Enter or on `#al-how` hash. Form-state block 442 → **300px** at 390 (306px at 320), subscribed 217px; 0 anchors in the block.
+- Copy, both footnotes: `Mid-market rate, checked once a day. Not the black-market rate.` (dropped "Official" — the CBN's official rate is the NFEM one in our glossary — and dropped the false "00:31 UTC update" time). Details paragraph: "…once a day, in the early morning (West Africa Time)…" (feed's advertised update drifts 00:02–00:31; the 01:15 cron is always after it).
+- Worker copy matched (@devops redeploy, version 0295517c): push body "Mid-market rate, checked once a day. Tap to convert."; `/test` body "checked once a day, early morning (West Africa Time)". Harness 44/0. Disclosure: a `/test` call hit 1 live subscriber (a real browser that had subscribed) — first live delivery proof (`sent:1, failed:0`); row left intact.
+
+Gate: `npm run check` 8/8 · `astro check` 0/0 · build 87 · local Chromium 390/320: details closed on load, summary 44px, keyboard Enter toggles, hash opens, heights 300/306, no "Official"/"00:31" in the block, 0 overflow, 0 console errors.
+
 ## [0.7.203] - 2026-12-21: Rate alerts — converter alert block, service worker, CSP; worker deployed
 
 King's "do them all" final leg. Worker (built by @devops) is live at `https://gwill-finance-alerts.gwill.workers.dev` — KV namespace `ALERTS` created (id 725c61b456054074bbf86ec950afd95f), VAPID keys + ADMIN_TOKEN set as secrets, cron `15 1 * * *`, version 97daf735. `/health` 200 `{ok:true,vapid:true}`; CORS preflight echoes the site origin; subscribe → unsubscribe round-trip verified in KV.

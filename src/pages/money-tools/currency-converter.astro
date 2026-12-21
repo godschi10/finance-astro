@@ -99,16 +99,19 @@ const alertTarget = Math.round(unit);
     </label>
     <button type="button" class="btn b-green al-cta" id="al-go">Notify me when it is below ₦{alertTarget.toLocaleString("en-US")}</button>
     <p class="al-note" id="al-err" hidden aria-live="polite"></p>
-    <p class="al-note al-foot">Official mid-market rate, checked once a day after the 00:31 UTC update. Not the black-market rate. <a class="al-how-link" href="#al-how">How alerts work</a></p>
+    <p class="al-note al-foot">Mid-market rate, checked once a day. Not the black-market rate.</p>
   </div>
   <div class="al-state" id="al-state" hidden aria-live="polite">
     <p class="al-oneline" id="al-set-line"></p>
     <p class="al-note" id="al-met" hidden></p>
     <button type="button" class="btn b-ghost b-sm" id="al-remove">Remove alert</button>
-    <p class="al-note al-foot">Official mid-market rate, checked once a day after the 00:31 UTC update. Not the black-market rate. <a class="al-how-link" href="#al-how">How alerts work</a></p>
+    <p class="al-note al-foot">Mid-market rate, checked once a day. Not the black-market rate.</p>
   </div>
   <p class="al-gate" id="al-gate" hidden></p>
-  <p class="al-how" id="al-how">We check the official mid-market USD/NGN rate once a day, after the 00:31 UTC update. You get one notification when the rate crosses your target; the alert then waits until the rate moves back across it before it can ring again. Notifications need a supported browser — on iPhone, add the site to your Home Screen first (iOS 16.4+).</p>
+  <details class="al-how-wrap" id="al-how-wrap">
+    <summary class="al-how-sum">How alerts work</summary>
+    <p class="al-how" id="al-how">We check the mid-market USD/NGN rate once a day, in the early morning (West Africa Time). You get one notification when the rate crosses your target; the alert then waits until the rate moves back across it before it can ring again. Notifications need a supported browser — on iPhone, add the site to your Home Screen first (iOS 16.4+).</p>
+  </details>
 </section>
 </div>
 {/* v0.7.195 phone sticky result strip (designer spec): a shortcut, not a
@@ -164,11 +167,18 @@ const alertTarget = Math.round(unit);
 .al-cta:disabled { opacity: .6; cursor: not-allowed; }
 .al-note { margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
 .al-foot { margin-top: 10px; }
-.al-how-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .al-oneline { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--text); }
 .al-state .btn, #al-remove { min-height: 44px; display: inline-flex; align-items: center; }
 .al-gate { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
-.al-how { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
+/* v0.7.204 (designer): the explainer is a closed disclosure, not a text wall:
+   44px summary row (12px dim, chevron rotates on open), paragraph inside. */
+.al-how-wrap { margin-top: 10px; }
+.al-how-sum { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; font-size: 12px; color: var(--text-dim); }
+.al-how-sum::-webkit-details-marker { display: none; }
+.al-how-sum::after { content: '›'; font-size: 16px; line-height: 1; color: var(--text-dim); transition: transform .16s ease; }
+.al-how-wrap[open] .al-how-sum::after { transform: rotate(90deg); }
+.al-how-sum:focus-visible { outline: 2px solid #f59e0b; outline-offset: -2px; }
+.al-how { margin: 4px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
 .cc-alert [hidden] { display: none !important; }
 </style>
 <script>
@@ -489,6 +499,12 @@ if (alSec) {
     alMet.hidden = true;
     renderAlert();
   });
+  /* v0.7.204: the explainer is a closed <details>; open it when the URL hash
+     is #al-how (arrival from a shared link), then follow hash changes. */
+  const alHowWrap = document.getElementById("al-how-wrap") as HTMLDetailsElement | null;
+  const openHowFromHash = () => { if (alHowWrap && location.hash === "#al-how") alHowWrap.open = true; };
+  window.addEventListener("hashchange", openHowFromHash);
+  openHowFromHash();
   window.addEventListener("pageshow", () => renderAlert());
   document.addEventListener("visibilitychange", () => { if (!document.hidden) renderAlert(); });
   renderAlert();
