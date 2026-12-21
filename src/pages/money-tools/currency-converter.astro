@@ -30,6 +30,9 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
 // v0.7.195: the receipt's JS-rendered initial text (same expression render()
 // uses), so the phone strip's server-rendered value equals #cc-fig.
 const figText = (seed.to === "NGN" ? "₦" : "") + fxNumber(converted, seed.to === "NGN" ? 0 : 2);
+// v0.7.203 rate alerts: the target input is prefilled with today's USD/NGN rate
+// to the whole naira (designer phone spec).
+const alertTarget = Math.round(unit);
 ---
 <ToolShell fxTicker heroTrim title="Currency Converter, Daily NGN Reference Rate - GWill Finance" description="Convert USD, GBP, EUR and 13 more currencies to naira at the mid-market reference rate, plus an honest parallel-market estimate." slug="currency-converter" tool="Dollar to Naira & Every Currency" crumb="Currency Converter" lede="Sixteen currencies, one honest mid-market number. The figure below is baked from the build's daily reference snapshot and stamped with the feed's own update time." verified={`Rates: daily reference snapshot: ${FX_SNAPSHOT.as_of}`} faqs={[
   { q: "Is this the rate my bank will give me?", a: "No. This is the mid-market rate before fees or margins. Banks and apps add their own spread: compare the final naira that lands, not headline rates." },
@@ -79,6 +82,34 @@ const figText = (seed.to === "NGN" ? "₦" : "") + fxNumber(converted, seed.to =
 <div class="field"><label for="cc-margin">Provider margin %</label><input id="cc-margin" type="text" value="" inputmode="decimal"><p class="hint">Optional: the spread your bank or app adds on top of this rate. Leave empty and no margin line shows.</p></div>
 </div>
 </details>
+{/* v0.7.203 rate alerts (designer phone spec + devops worker brief): last
+    block in the card; the sticky strip ignores it. Hidden in SSR — a
+    subscribe form that cannot subscribe is never shown; the script reveals
+    the form, the subscribed line, or the honest gate copy. */}
+<section class="cc-alert" id="cc-alert" aria-labelledby="al-h" hidden>
+  <div class="al-head"><span class="al-lbl" id="al-h">Rate alert</span><span class="al-lbl">USD → NGN</span></div>
+  <div class="al-form" id="al-form" hidden>
+    <div class="al-dir" role="group" aria-label="Alert direction">
+      <button type="button" class="al-chip" data-al-dir="below" aria-pressed="true">Below</button>
+      <button type="button" class="al-chip" data-al-dir="above" aria-pressed="false">Above</button>
+    </div>
+    <label class="al-field" for="al-target">
+      <span class="al-sym" aria-hidden="true">₦</span>
+      <input class="al-input" id="al-target" type="text" inputmode="decimal" autocomplete="off" aria-label="Target rate" value={alertTarget}>
+    </label>
+    <button type="button" class="btn b-green al-cta" id="al-go">Notify me when it is below ₦{alertTarget.toLocaleString("en-US")}</button>
+    <p class="al-note" id="al-err" hidden aria-live="polite"></p>
+    <p class="al-note al-foot">Official mid-market rate, checked once a day after the 00:31 UTC update. Not the black-market rate. <a class="al-how-link" href="#al-how">How alerts work</a></p>
+  </div>
+  <div class="al-state" id="al-state" hidden aria-live="polite">
+    <p class="al-oneline" id="al-set-line"></p>
+    <p class="al-note" id="al-met" hidden></p>
+    <button type="button" class="btn b-ghost b-sm" id="al-remove">Remove alert</button>
+    <p class="al-note al-foot">Official mid-market rate, checked once a day after the 00:31 UTC update. Not the black-market rate. <a class="al-how-link" href="#al-how">How alerts work</a></p>
+  </div>
+  <p class="al-gate" id="al-gate" hidden></p>
+  <p class="al-how" id="al-how">We check the official mid-market USD/NGN rate once a day, after the 00:31 UTC update. You get one notification when the rate crosses your target; the alert then waits until the rate moves back across it before it can ring again. Notifications need a supported browser — on iPhone, add the site to your Home Screen first (iOS 16.4+).</p>
+</section>
 </div>
 {/* v0.7.195 phone sticky result strip (designer spec): a shortcut, not a
     second source ; aria-hidden + tabindex=-1 (a hidden focusable button trips
@@ -117,6 +148,28 @@ const figText = (seed.to === "NGN" ? "₦" : "") + fxNumber(converted, seed.to =
   .cc-strip-chev { flex: 0 0 auto; font-size: 22px; line-height: 1; color: #c4b89a; }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) { .cc-strip { transition: none; } }
+/* ── v0.7.203 rate alerts (designer phone spec) ────────────────────────── */
+.cc-alert { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--border-dim); --al-line: rgb(207, 201, 189); }
+:global([data-theme="dark"]) .cc-alert { --al-line: rgba(240, 237, 230, .18); }
+.al-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.al-lbl { font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--text-dim); }
+.al-dir { display: flex; gap: 8px; margin-bottom: 10px; }
+.al-chip { flex: 1 1 0; min-height: 44px; border: 1px solid var(--al-line); border-radius: 10px; background: transparent; color: var(--text-mid); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.al-chip[aria-pressed="true"] { background: var(--green-btn); border-color: var(--green-btn); color: #fff; }
+.al-field { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+.al-field:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.al-sym { flex: 0 0 auto; font-family: var(--font-mono); font-size: 16px; color: var(--text-dim); }
+.al-input { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-family: var(--font-mono); font-size: 16px; min-height: 44px; padding: 8px 0; }
+.al-cta { display: flex; width: 100%; min-height: 48px; justify-content: center; align-items: center; font-size: 13px; font-weight: 700; border-radius: 10px; }
+.al-cta:disabled { opacity: .6; cursor: not-allowed; }
+.al-note { margin: 6px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
+.al-foot { margin-top: 10px; }
+.al-how-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.al-oneline { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--text); }
+.al-state .btn, #al-remove { min-height: 44px; display: inline-flex; align-items: center; }
+.al-gate { margin: 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
+.al-how { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-dim); }
+.cc-alert [hidden] { display: none !important; }
 </style>
 <script>
 import { fxConvert, fxParallelNgnUsd, fxParallelSpread, fxParallelRangeLabel, FX_PARALLEL_SPREAD_POINT, fxNumber, fxCurrencies } from "../../lib/fx";
@@ -124,6 +177,8 @@ import { FX_SNAPSHOT } from "../../data/fx-snapshot";
 import { pm, pmBlank } from "../../scripts/pm";
 import smartFields from "../../scripts/smart-fields";
 import { TOOL_FIELDS, sfEmpty, sfIsEmpty, sfBind, sfFig, sfNegative, sfTooLarge } from "../../data/tool-fields";
+import { formatGrouped } from "../../lib/format";
+import { pushGate, savedAlert, enableAlert, disableAlert } from "../../scripts/rate-alerts.js";
 const rates = FX_SNAPSHOT.rates;
 const amt = document.getElementById("cc-amt") as HTMLInputElement;
 const from = document.getElementById("cc-from") as HTMLSelectElement;
@@ -340,4 +395,102 @@ to.addEventListener("change", syncUrl);
    the build snapshot honestly ; the fresh stamp and the receipt foot carry the
    feed's own update time and say "daily reference snapshot" / "Snapshot". The
    fetch path itself stays in src/lib/fx.ts, unwired. */
+
+/* ── v0.7.203 rate alerts (designer phone spec + devops worker brief) ──────
+   One block at the end of the card. States: form (default), subscribed
+   (from localStorage["gwill-alert-usd-ngn"]), or an honest gate line when
+   push cannot work here (in-app browser, iOS not installed, unsupported,
+   notifications denied). The tap on the CTA is what asks for permission.
+   Re-read on pageshow (bfcache) like /my-plan/. */
+const alSec = document.getElementById("cc-alert") as HTMLElement | null;
+if (alSec) {
+  const alForm = document.getElementById("al-form") as HTMLElement;
+  const alState = document.getElementById("al-state") as HTMLElement;
+  const alGate = document.getElementById("al-gate") as HTMLElement;
+  const alTarget = document.getElementById("al-target") as HTMLInputElement;
+  const alGo = document.getElementById("al-go") as HTMLButtonElement;
+  const alErr = document.getElementById("al-err") as HTMLElement;
+  const alLine = document.getElementById("al-set-line") as HTMLElement;
+  const alMet = document.getElementById("al-met") as HTMLElement;
+  const alRemove = document.getElementById("al-remove") as HTMLButtonElement;
+  const alChips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-al-dir]"));
+  const GATE_COPY: Record<string, string> = {
+    "in-app-browser": "Open this page in Safari or Chrome to set an alert.",
+    "ios-needs-home-screen": "On iPhone, add this site to your Home Screen first (iOS 16.4+).",
+    "unsupported-browser": "This browser can't receive alerts.",
+    denied: "Notifications are blocked for this site in your browser settings.",
+  };
+  let alDir: "below" | "above" = "below";
+  const fmtT = (n: number) => formatGrouped(n, Number.isInteger(n) ? 0 : 2);
+  const parseT = (raw: string): number | null => {
+    const s = (raw || "").replace(/[,\s₦]/g, "");
+    if (!s || !/^\d*\.?\d+$/.test(s)) return null;
+    const n = Number(s);
+    return Number.isFinite(n) && n >= 1 && n <= 100000 ? n : null;
+  };
+  const syncCta = () => {
+    const t = parseT(alTarget.value);
+    alGo.disabled = t == null;
+    alGo.textContent = t == null ? "Enter a target rate" : `Notify me when it is ${alDir} ₦${fmtT(t)}`;
+  };
+  const showEl = (el: HTMLElement, on: boolean) => { el.hidden = !on; };
+  const renderAlert = () => {
+    alSec.hidden = false;
+    const saved = savedAlert();
+    const gate = pushGate();
+    const denied = !gate && "Notification" in window && Notification.permission === "denied";
+    if (saved && saved.direction && typeof saved.target === "number") {
+      showEl(alForm, false); showEl(alGate, false); showEl(alState, true);
+      alLine.textContent = `Alert set: ${saved.direction} ₦${fmtT(saved.target)}`;
+    } else if (gate || denied) {
+      showEl(alForm, false); showEl(alState, false); showEl(alGate, true);
+      alGate.textContent = GATE_COPY[gate || "denied"] || GATE_COPY["unsupported-browser"];
+    } else {
+      showEl(alState, false); showEl(alGate, false); showEl(alForm, true);
+      syncCta();
+    }
+  };
+  alChips.forEach((b) => b.addEventListener("click", () => {
+    alDir = b.dataset.alDir === "above" ? "above" : "below";
+    alChips.forEach((c) => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
+    syncCta();
+  }));
+  alTarget.addEventListener("input", () => { alErr.hidden = true; syncCta(); });
+  alGo.addEventListener("click", async () => {
+    const t = parseT(alTarget.value);
+    if (t == null) return;
+    alErr.hidden = true;
+    alGo.disabled = true;
+    alGo.textContent = "Setting alert…";
+    try {
+      const r = await enableAlert({ direction: alDir, target: t });
+      if (r && r.ok) {
+        alMet.hidden = true;
+        renderAlert();
+        if (r.currentlyMet) {
+          alMet.textContent = `The rate is already ${alDir} ₦${fmtT(t)} — we'll tell you when it crosses back and again.`;
+          alMet.hidden = false;
+        }
+      } else if (r && (r.reason === "denied" || GATE_COPY[r.reason])) {
+        renderAlert();
+      } else {
+        alErr.textContent = "Couldn't reach the alerts service — try again in a moment.";
+        alErr.hidden = false;
+        syncCta();
+      }
+    } catch {
+      alErr.textContent = "Couldn't reach the alerts service — try again in a moment.";
+      alErr.hidden = false;
+      syncCta();
+    }
+  });
+  alRemove.addEventListener("click", async () => {
+    try { await disableAlert(); } catch { /* local state still clears inside disableAlert */ }
+    alMet.hidden = true;
+    renderAlert();
+  });
+  window.addEventListener("pageshow", () => renderAlert());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderAlert(); });
+  renderAlert();
+}
 </script>

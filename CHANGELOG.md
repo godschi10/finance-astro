@@ -1,3 +1,13 @@
+## [0.7.203] - 2026-12-21: Rate alerts — converter alert block, service worker, CSP; worker deployed
+
+King's "do them all" final leg. Worker (built by @devops) is live at `https://gwill-finance-alerts.gwill.workers.dev` — KV namespace `ALERTS` created (id 725c61b456054074bbf86ec950afd95f), VAPID keys + ADMIN_TOKEN set as secrets, cron `15 1 * * *`, version 97daf735. `/health` 200 `{ok:true,vapid:true}`; CORS preflight echoes the site origin; subscribe → unsubscribe round-trip verified in KV.
+
+- **`public/sw.js`**: push + notificationclick only, no fetch interception, scope `/finance-astro/`.
+- **`src/scripts/rate-alerts.js` + converter alert block** (`#cc-alert`, last block in `.fx-card`): `RATE ALERT | USD → NGN`, 44px Below/Above chips (`aria-pressed`), 46px target field prefilled with today's rate, 48px green CTA `Notify me when it is below ₦X` (permission requested on tap only), footnote "Official mid-market rate, checked once a day after the 00:31 UTC update. Not the black-market rate." Subscribed state one line + 44px Remove alert (`localStorage["gwill-alert-usd-ngn"]`, survives reload, pageshow re-read); currently-met note; gates for in-app browser / iOS Home Screen / unsupported / denied; no-JS hidden.
+- **CSP**: `https://gwill-finance-alerts.gwill.workers.dev` added to `connect-src` in `Layout.astro`.
+
+Gate: `npm run check` 8/8 · `astro check` 0 · build 87 pages · local Chromium 390/320 all states with stubbed push + intercepted worker (QA + builder) · worker live read-back (health, CORS, subscribe/unsubscribe, `/test` ok) · calc-regress 131/0/7.
+
 ## [0.7.202] - 2026-12-20: astro check 38 errors → 0 (type-only fixes + SSR/client precision alignment on two calculators)
 
 King's "fix em all" leg: `npx astro check` now exits 0 (0 errors, 0 warnings, 77 hints).
