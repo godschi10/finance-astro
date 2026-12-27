@@ -1916,6 +1916,15 @@
                 )),
             }, 15000)
             .then(function(res) {
+                // P3 (2026-12-27): HTTP 429 is the rate-limit signal. The
+                // self-hosted API sends the locked copy in data.message; an
+                // edge 429 may carry no JSON, so fall back to the same copy.
+                if (res.status === 429) {
+                    return res.json().catch(function() { return null; }).then(function(j) {
+                        var m = (j && ((j.data && j.data.message) || j.message)) || '';
+                        throw new Error(m || str('rateLimited', 'You\'re commenting too fast — try again in a minute.'));
+                    });
+                }
                 const contentType = res.headers.get('content-type');
                 if (!contentType || !contentType.includes('application/json')) {
                     return res.text().then(function(text) {
@@ -1970,8 +1979,8 @@
                     var name = data.author || (config.isLoggedIn ? '' : '');
                     if (result.data.awaiting_moderation) {
                         showSuccess(name
-                            ? str('thanksPending', 'Thanks %s! Your comment is pending review.').replace('%s', escapeHtml(name))
-                            : str('thanksNoName', 'Thanks! Your comment is pending review.'));
+                            ? str('thanksPending', 'Thanks %s — your comment will appear once approved.').replace('%s', escapeHtml(name))
+                            : str('thanksNoName', 'Thanks — your comment will appear once approved.'));
                     } else {
                         showSuccess(name
                             ? str('thanksLive', 'Thanks %s! Your comment is now live.').replace('%s', escapeHtml(name))

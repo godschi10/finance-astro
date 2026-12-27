@@ -1,3 +1,8 @@
+## [0.7.205] - 2026-12-27: Comments cutover to self-hosted API (comments.gwillchijioke.qzz.io)
+
+- `COMMENTS_SELFHOSTED` (site.ts) = `https://comments.gwillchijioke.qzz.io/wp-json/gwill/v1/c` — used as `apiBase` for VibeComments and the build-time `/count` fetch (`[slug].astro`); the worker `COMMENTS_API` stays for forms + `/mod/`; CSP `connect-src` gains the host; i18n `thanksPending` / `thanksNoName` reworded, `rateLimited` added and HTTP 429 mapped to the server message.
+- Also includes the build's fx snapshot refresh (generated).
+
 ## [0.7.204] - 2026-12-21: Alert block — closed disclosure instead of the always-open paragraph; honest copy
 
 - `#cc-alert` "How alerts work" is now a closed `<details class="al-how-wrap">` with a 44px summary row (`›` chevron) instead of an always-open paragraph and inline link; opens on tap/Enter or on `#al-how` hash. Form-state block 442 → **300px** at 390 (306px at 320), subscribed 217px; 0 anchors in the block.

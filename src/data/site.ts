@@ -23,6 +23,12 @@ export const BASE = process.env.SITE_BASE ?? "/finance-astro";
 // explicit literal: security policy reads better explicit than interpolated).
 export const COMMENTS_API = "https://comments-api.gwill.workers.dev";
 
+// P3 (2026-12-27): self-hosted comments API (Go + SQLite on the micro). The
+// cache-proof alias under /wp-json is excluded from the zone cache rule, so
+// canonical calls there are never edge-cached. forms + /mod/ stay on the
+// worker (COMMENTS_API) for now.
+export const COMMENTS_SELFHOSTED = "https://comments.gwillchijioke.qzz.io/wp-json/gwill/v1/c";
+
 // SITE-6 (2026-10-12): every profile URL lives in ONE place ;  the footer
 // network column, the article author box, the About "Elsewhere" card and the
 // JSON-LD sameAs all read PROFILES, so a handle or domain move is a one-line
@@ -272,10 +278,10 @@ export const catBySlug = (slug: string): Category => {
 // the rendered .t-rate. data-src lets the ported ticker-live.js refresh
 // pairs per source. Never hand-edit the values; they are generated.
 export const TICKER_STATIC = [
-  { label: "USD/NGN", value: "₦1,384", src: "fx" },
-  { label: "GBP/NGN", value: "₦1,769", src: "fx" },
-  { label: "EUR/NGN", value: "₦1,479", src: "fx" },
-  { label: "BTC/USD", value: "$46,217", src: "btc" },
-  { label: "ETH/USD", value: "$1,533", src: "eth" },
-  { label: "XAU/USD", value: "$3,683", src: "gold" },
+  { label: "USD/NGN", value: "₦1,395", src: "fx" },
+  { label: "GBP/NGN", value: "₦1,784", src: "fx" },
+  { label: "EUR/NGN", value: "₦1,493", src: "fx" },
+  { label: "BTC/USD", value: "$50,149", src: "btc" },
+  { label: "ETH/USD", value: "$1,608", src: "eth" },
+  { label: "XAU/USD", value: "$3,637", src: "gold" },
 ];

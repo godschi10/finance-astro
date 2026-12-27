@@ -50,7 +50,7 @@ import "../../styles/embeds.css";
 // because WP enqueues both only on singulars (is_singular() && !is_front_page()).
 import "../../styles/vibe-comments.base.css";
 import "../../styles/vibe-comments.gold.css";
-import { catBySlug, COMMENTS_API } from "../../data/site";
+import { catBySlug, COMMENTS_SELFHOSTED } from "../../data/site";
 import {
   allArticles,
   authorBySlug,
@@ -69,7 +69,7 @@ export async function getStaticPaths() {
     posts.map(async (p) => {
       let c = 0;
       try {
-        const cr = await fetch(`${COMMENTS_API}/count?post=${encodeURIComponent(p.id)}`, {
+        const cr = await fetch(`${COMMENTS_SELFHOSTED}/count?post=${encodeURIComponent(p.id)}`, {
           signal: AbortSignal.timeout(4000),
         });
         const cj = await cr.json();
@@ -412,7 +412,7 @@ const articleLd = {
       <!-- 6. comments (single.php:212-226): .comments-area.mt48 wrapping
            comments_template() and the #gwill-comment-ads slots ; the position
            WP renders it, between the related posts and the mobile newsletter. -->
-      <VibeComments count={commentCount} postSlug={entry.id} apiBase={COMMENTS_API} />
+      <VibeComments count={commentCount} postSlug={entry.id} apiBase={COMMENTS_SELFHOSTED} />
 
       <!-- Mobile newsletter block (single.php:228-236); CSS shows it on phones -->
       {newsletter && (

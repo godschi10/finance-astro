@@ -418,9 +418,10 @@ for (const cls of ["wp-block-quote", "wp-block-pullquote", "wp-block-table",
     Buffer.byteLength(read("src/styles/vibe-comments.base.css"), "utf8") === 38197 &&
     Buffer.byteLength(read("src/styles/vibe-comments.gold.css"), "utf8") > 24412 &&
     read("src/styles/vibe-comments.gold.css").includes("vibe-auth-note")]);
-  checks.push(["the live Worker base is wired, not a placeholder (KING PORTABILITY FIX 2026-10-04: single COMMENTS_API const in site.ts, was a 3× duplicated literal; CSP keeps its own explicit literal)",
+  checks.push(["the self-hosted comments base is wired, not a placeholder (P3 2026-12-27: COMMENTS_SELFHOSTED const in site.ts — the cache-proof /wp-json/gwill/v1/c alias; the worker COMMENTS_API stays for forms + /mod/)",
+    siteTs.includes('export const COMMENTS_SELFHOSTED = "https://comments.gwillchijioke.qzz.io/wp-json/gwill/v1/c"') &&
     siteTs.includes('export const COMMENTS_API = "https://comments-api.gwill.workers.dev"') &&
-    t.includes("apiBase={COMMENTS_API}")]);
+    t.includes("apiBase={COMMENTS_SELFHOSTED}")]);
   checks.push(["heading count baked at build time with a non-fatal 0 fallback",
     t.includes("signal: AbortSignal.timeout(4000)") && t.includes("commentCount = 0")]);
   checks.push(["form keys the post by slug, field name kept byte-faithful",
