@@ -182,13 +182,14 @@ const newsletterHref = `${base}#newsletter`;
      browsers ignore the directive when a CSP arrives via <meta>, and shipping
      it only printed a console error on every page. The real framing control is
      the frame-buster script on the /mod/ desk (src/pages/mod.astro). -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://secure.gravatar.com https://i.ytimg.com https://i.vimeocdn.com data:; connect-src 'self' https://comments.gwillchijioke.qzz.io https://comments-api.gwill.workers.dev https://gwill-finance-alerts.gwill.workers.dev https://open.er-api.com https://api.coingecko.com https://api.coinbase.com https://api.binance.com https://api.gold-api.com; frame-src https://player.vimeo.com https://open.spotify.com https://www.youtube.com; form-action 'self' https://comments-api.gwill.workers.dev; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://stats.gwillchijioke.qzz.io; style-src 'self' 'unsafe-inline'; img-src 'self' https://secure.gravatar.com https://i.ytimg.com https://i.vimeocdn.com data:; connect-src 'self' https://comments.gwillchijioke.qzz.io https://comments-api.gwill.workers.dev https://gwill-finance-alerts.gwill.workers.dev https://open.er-api.com https://api.coingecko.com https://api.coinbase.com https://api.binance.com https://api.gold-api.com https://stats.gwillchijioke.qzz.io; frame-src https://player.vimeo.com https://open.spotify.com https://www.youtube.com; form-action 'self' https://comments-api.gwill.workers.dev; base-uri 'self'; object-src 'none'">
 <!-- 2026-10-03 security audit: Referrer-Policy. strict-origin-when-cross-origin
      (not no-referrer): it matches the referrerPolicy the site's own video
      facades already set on their embed iframes (article.js), keeps useful
      same-origin referrers, and sends cross-origin sites the origin only; 
      never article paths or query strings. -->
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<script is:inline defer src="https://stats.gwillchijioke.qzz.io/script.js" data-website-id="8b0c8b31-5cbc-4310-b660-1b0c961c2e24" data-domains="godschi10.github.io"></script>
 <!-- 2026-10-27 security audit F-08: Permissions-Policy via meta ; forward-declaration / placeholder ONLY (not an active control).
      Inert on GitHub Pages because Pages cannot send response headers (this <meta> has no effect in Chromium; no meta mechanism exists per W3C Permissions-Policy §6).
      It takes effect only once the apex domain is served behind a proxy that CAN send real Permissions-Policy headers (M-01).

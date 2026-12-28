@@ -1,3 +1,7 @@
+## [0.7.206] - 2026-12-28: P4 — Umami analytics live (self-hosted, cookieless) + privacy copy
+
+- Umami script tag (id 8b0c8b31…, `data-domains="godschi10.github.io"`) on 85/87 pages (2 redirect stubs excluded); CSP script-src/connect-src add `https://stats.gwillchijioke.qzz.io`; privacy bullet → `Self-hosted, cookieless analytics (Umami) count page views — no cookies, no personal identifiers, deleted after 90 days.`; `no analytics` 0. Includes the build's fx snapshot refresh.
+
 ## [0.7.205] - 2026-12-27: Comments cutover to self-hosted API (comments.gwillchijioke.qzz.io)
 
 - `COMMENTS_SELFHOSTED` (site.ts) = `https://comments.gwillchijioke.qzz.io/wp-json/gwill/v1/c` — used as `apiBase` for VibeComments and the build-time `/count` fetch (`[slug].astro`); the worker `COMMENTS_API` stays for forms + `/mod/`; CSP `connect-src` gains the host; i18n `thanksPending` / `thanksNoName` reworded, `rateLimited` added and HTTP 429 mapped to the server message.

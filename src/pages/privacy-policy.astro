@@ -20,9 +20,10 @@
 //   · avatars       → secure.gravatar.com
 //   · on-device     → localStorage (smart-fields `gwill-sf-*`, theme key,
 //                     ticker cache, saved comment name)
-//   · analytics     → NONE. No analytics or tracking script exists on this
-//                     build, so the page now says so instead of describing a
-//                     processor that is not there.
+//   · analytics     → self-hosted, cookieless Umami at
+//                     stats.gwillchijioke.qzz.io (P4): page path, referrer,
+//                     browser, OS, device type, country; no cookies; rows
+//                     deleted after 90 days.
 //
 // LEGAL POSTURE ;  updated 12 Oct 2026 (SITE-4 tail, the pre-launch fold): the
 // controller, the response deadline and the Worker-data retention periods are
@@ -60,6 +61,13 @@ const toc = [
    this repository the cell says so ; a blank honest cell beats a confident
    invented one. */
 const rows: { what: string; why: string; who: string; where: string; how: string }[] = [
+  {
+    what: "A page view",
+    why: "To count how many people read each page",
+    who: "My own server, <code>stats.gwillchijioke.qzz.io</code>, running Umami: no third party",
+    where: "My own server",
+    how: "Deleted after 90 days. No cookies, and nothing recorded identifies you.",
+  },
   {
     what: "The numbers you type into a calculator: salary, rent, income, savings, amounts",
     why: "So the calculator can fill itself back in the next time you open it",
@@ -162,7 +170,7 @@ const rows: { what: string; why: string; who: string; where: string; how: string
       <h2 id="never-collects">What this site never collects</h2>
       <p>This is the short, honest version, and it is worth reading on its own:</p>
       <ul>
-        <li><strong>No analytics.</strong> No analytics script and no tracking script runs anywhere on this site. Nothing here measures which pages you read or how long you stay, because there is no analytics tool installed to do it.</li>
+        <li><strong>Self-hosted, cookieless analytics (Umami) count page views — no cookies, no personal identifiers, deleted after 90 days.</strong></li>
         <li><strong>No advertising code.</strong> No ad network, no retargeting pixel, no data broker.</li>
         <li><strong>No cookies.</strong> Nothing on this site sets a cookie. Your dark-or-light choice and your comment details are kept in your browser's own storage instead, which never travels to us; see the table below for the exact keys.</li>
         <li><strong>No passwords, bank details or card numbers.</strong> No calculator here ever asks for one, and there is nowhere on this site to type one in.</li>
