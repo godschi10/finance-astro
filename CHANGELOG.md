@@ -1,3 +1,7 @@
+## [0.7.207] - 2026-12-28: retire the legacy /mod/ desk
+
+- Deleted `src/pages/mod.astro` (41.9 KB legacy moderation desk wired to the comments-api worker's D1, not the self-hosted store) → `/mod/` 404, `api/moderation` refs 0 in dist; build 86 pages. The worker origin remains on the pages only for the forms (`data-forms-api`, CSP connect-src). Includes the build's fx snapshot refresh.
+
 ## [0.7.206] - 2026-12-28: P4 — Umami analytics live (self-hosted, cookieless) + privacy copy
 
 - Umami script tag (id 8b0c8b31…, `data-domains="godschi10.github.io"`) on 85/87 pages (2 redirect stubs excluded); CSP script-src/connect-src add `https://stats.gwillchijioke.qzz.io`; privacy bullet → `Self-hosted, cookieless analytics (Umami) count page views — no cookies, no personal identifiers, deleted after 90 days.`; `no analytics` 0. Includes the build's fx snapshot refresh.
