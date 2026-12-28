@@ -1,3 +1,7 @@
+## [0.7.208] - 2026-12-28: stale layout comments
+
+- Two HTML comments in Layout.astro still described the worker as the comments backend and referenced the deleted /mod/ desk page; reworded (worker = forms only; desk on the comments host behind basic-auth). No visible change.
+
 ## [0.7.207] - 2026-12-28: retire the legacy /mod/ desk
 
 - Deleted `src/pages/mod.astro` (41.9 KB legacy moderation desk wired to the comments-api worker's D1, not the self-hosted store) → `/mod/` 404, `api/moderation` refs 0 in dist; build 86 pages. The worker origin remains on the pages only for the forms (`data-forms-api`, CSP connect-src). Includes the build's fx snapshot refresh.

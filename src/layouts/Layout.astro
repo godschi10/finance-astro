@@ -172,7 +172,7 @@ const newsletterHref = `${base}#newsletter`;
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0d0b08">
 <!-- 2026-10-03 security audit: meta CSP. Origins are the dist-verified runtime
-     set: connect-src = the comments-api Worker (forms + comments + /mod/ desk)
+     set: connect-src = the comments-api Worker (forms only; comment routes retired to 410)
      + the ticker's free keyless price APIs (er-api FX, gold-api, coinbase /
      coingecko / binance BTC+ETH); img-src = self + gravatar avatars +
      YouTube/Vimeo embed poster art + data: (inline SVG); frame-src = the three
@@ -181,7 +181,7 @@ const newsletterHref = `${base}#newsletter`;
      there is no nonce plumbing on GitHub Pages. frame-ancestors is NOT shipped:
      browsers ignore the directive when a CSP arrives via <meta>, and shipping
      it only printed a console error on every page. The real framing control is
-     the frame-buster script on the /mod/ desk (src/pages/mod.astro). -->
+     the old /mod/ desk page (and its frame-buster) was retired 2026-12-28; the desk now lives on comments.gwillchijioke.qzz.io/mod/ behind basic-auth. -->
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://stats.gwillchijioke.qzz.io; style-src 'self' 'unsafe-inline'; img-src 'self' https://secure.gravatar.com https://i.ytimg.com https://i.vimeocdn.com data:; connect-src 'self' https://comments.gwillchijioke.qzz.io https://comments-api.gwill.workers.dev https://gwill-finance-alerts.gwill.workers.dev https://open.er-api.com https://api.coingecko.com https://api.coinbase.com https://api.binance.com https://api.gold-api.com https://stats.gwillchijioke.qzz.io; frame-src https://player.vimeo.com https://open.spotify.com https://www.youtube.com; form-action 'self' https://comments-api.gwill.workers.dev; base-uri 'self'; object-src 'none'">
 <!-- 2026-10-03 security audit: Referrer-Policy. strict-origin-when-cross-origin
      (not no-referrer): it matches the referrerPolicy the site's own video
