@@ -1,3 +1,7 @@
+## [0.7.209] - 2026-12-29: comments API rename + v2 client polish
+
+- `COMMENTS_SELFHOSTED` → `https://comments.gwillchijioke.qzz.io/api/c` (the /wp-json alias is gone); vibe-comments.js paths updated; check-article-fidelity assertion updated.
+
 ## [0.7.208] - 2026-12-28: stale layout comments
 
 - Two HTML comments in Layout.astro still described the worker as the comments backend and referenced the deleted /mod/ desk page; reworded (worker = forms only; desk on the comments host behind basic-auth). No visible change.

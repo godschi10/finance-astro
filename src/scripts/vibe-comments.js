@@ -4,11 +4,11 @@
  * PORT OF THE WORDPRESS PLUGIN'S OWN CLIENT SCRIPT.
  * Source: vibe-comments/public/js/vibe-comments.js (WP plugin, v3.20.x).
  * Everything below is byte-verbatim to that original EXCEPT the transport
- * seam, which now talks to the Cloudflare Worker API instead of WordPress:
- *   - request URLs use config.apiBase (the Worker origin) + REST paths,
- *     in place of the WordPress AJAX URL and its action parameter;
- *   - the old WP action / security-token fields are removed from every request;
- *   - the numeric WP post id is replaced by the post SLUG STRING
+ * seam, which now talks to the self-hosted comments API:
+ *   - request URLs use config.apiBase (the API base) + REST paths,
+ *     in place of the legacy AJAX URL and its action parameter;
+ *   - the old legacy action / security-token fields are removed from every request;
+ *   - the numeric legacy post id is replaced by the post SLUG STRING
  *     (config.postSlug, written into the hidden `comment_post_ID` input);
  *   - the DOMContentLoaded bootstrap calls only the v1 init list.
  * Non-v1 sections (mentions, reply push, edit window, sort, search, pin,
@@ -26,9 +26,9 @@
 
     const config = window.vibeComments || {};
 
-    // ── PORT SEAM: Worker API base ─────────────────────────────────────
-    // The WP AJAX URL no longer exists; config.apiBase is the
-    // Cloudflare Worker origin, e.g. 'https://comments-api.gwill.workers.dev'.
+    // ── PORT SEAM: comments API base ───────────────────────────────────
+    // The legacy AJAX URL no longer exists; config.apiBase is the
+    // comments API base, e.g. 'https://comments.gwillchijioke.qzz.io/api/c'.
     // Any trailing slash is trimmed so every path join is a single slash.
     function apiUrl(path) {
         return (config.apiBase || '').replace(/\/+$/, '') + path;
