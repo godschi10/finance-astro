@@ -28,6 +28,7 @@
  * is fresher than the coarsest date it actually recorded. */
 import { NGX_PRICES_VERIFIED_ON } from "./dividend";
 import { dividendExamplesVerifiedOn } from "../data/dividend-examples";
+import { FX_HISTORY_SEED_VERIFIED_ON } from "../data/fx-history-seed";
 import { FX_PARALLEL_VERIFIED_ON, FX_PARALLEL_SPREAD_RANGE } from "./fx";
 import { TRANSFER_FEES_VERIFIED_ON } from "./transfer";
 import { savingsRateTableVerifiedOn } from "./savings-rate";
@@ -142,8 +143,8 @@ export function maintainedTables(): MaintainedTable[] {
     {
       id: "fx_history_seed",
       label: "USD→NGN build-time seed series (exchange-rate-history)",
-      verifiedOn: "2026-11-13",
-      source: "src/data/fx-history-seed.ts (committed fx-snapshot build history)",
+      verifiedOn: FX_HISTORY_SEED_VERIFIED_ON,
+      source: "src/data/fx-history-seed.ts (FX_HISTORY_SEED_VERIFIED_ON)",
     },
   ];
 }

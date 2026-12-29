@@ -1,3 +1,7 @@
+## [0.7.211] - 2026-12-29: staleness reads the seed's own date
+
+- `staleness.ts` had `fx_history_seed.verifiedOn` hard-coded `2026-11-13`; now imports `FX_HISTORY_SEED_VERIFIED_ON` from `fx-history-seed.ts` (single source of truth). 8/8 gates green again.
+
 ## [0.7.210] - 2026-12-29: fx-history-seed re-check
 
 - `FX_HISTORY_SEED_VERIFIED_ON` 2026-11-13 → 2026-12-29 with the 29 Dec snapshot point appended (NGN 1396.687031 from fx-snapshot); staleness gate 8/8 again.
