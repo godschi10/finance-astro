@@ -24,7 +24,7 @@
 import type { FxPoint } from "../lib/fx-history";
 
 /** Date the seed was last refreshed from the feed (the newest dated point). */
-export const FX_HISTORY_SEED_VERIFIED_ON = "2026-11-13";
+export const FX_HISTORY_SEED_VERIFIED_ON = "2026-12-29";
 
 /** Provenance of every point ; printed so a reader knows where the seed is from. */
 export const FX_HISTORY_SEED_SOURCE =
@@ -57,4 +57,5 @@ export const FX_HISTORY_SEED: FxPoint[] = [
   { date: "2026-11-11", ngn: 1350.423654 },
   { date: "2026-11-12", ngn: 1349.822603 },
   { date: "2026-11-13", ngn: 1350.459083 },
+  { date: "2026-12-29", ngn: 1396.687031 },
 ];

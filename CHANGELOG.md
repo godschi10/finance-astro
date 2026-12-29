@@ -1,3 +1,7 @@
+## [0.7.210] - 2026-12-29: fx-history-seed re-check
+
+- `FX_HISTORY_SEED_VERIFIED_ON` 2026-11-13 → 2026-12-29 with the 29 Dec snapshot point appended (NGN 1396.687031 from fx-snapshot); staleness gate 8/8 again.
+
 ## [0.7.209] - 2026-12-29: comments API rename + v2 client polish
 
 - `COMMENTS_SELFHOSTED` → `https://comments.gwillchijioke.qzz.io/api/c` (the /wp-json alias is gone); vibe-comments.js paths updated; check-article-fidelity assertion updated.
