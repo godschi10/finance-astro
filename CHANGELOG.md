@@ -1,3 +1,7 @@
+## [0.7.213] - 2026-12-30: validation copy mappings
+
+- `vibe-comments.js`: `humanMessage` maps 400 messages to plain sentences (same set as tech: parent not found, unknown post, valid email required, content required, name reserved, author required, too long → `That comment is too long — 2,000 characters max.`). Build's ticker snapshot refresh included.
+
 ## [0.7.212] - 2026-12-30: MD-5 client — guest echo adoption + friendly 401 line
 
 - `vibe-comments.js`: friendly guest-error mapping (`Couldn't verify this browser — reload the page and try again.`) at reaction/edit/submit failures; adopts the `X-Vibe-Guest` echo. Build refresh of fx-snapshot included.

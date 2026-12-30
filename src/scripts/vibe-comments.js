@@ -58,6 +58,20 @@
         return '';
     }
 
+    // Server 400 messages → plain sentences (same mapping as the tech client).
+    function humanMessage(msg) {
+        var k = String(msg || '').trim().toLowerCase();
+        if (!k) return '';
+        if (k === 'parent not found') return 'That comment is no longer there.';
+        if (k === 'unknown post') return "Comments aren't open on this page.";
+        if (k === 'valid email required') return 'Enter a valid email address.';
+        if (k === 'content required') return 'Write a comment first.';
+        if (k === 'that name is reserved') return 'That name is reserved.';
+        if (k === 'author required') return 'Add your name.';
+        if (k.indexOf('too long (max ') === 0) return 'That comment is too long — 2,000 characters max.';
+        return '';
+    }
+
 
 
     /**
@@ -1444,7 +1458,7 @@
                         if (backSummary) backSummary.focus();
                     } else {
                         var d = result.data || {};
-                        var msg = friendlyGuestError(d) || d.message || d.error || str('reactFailed', 'Failed to react.');
+                        var msg = friendlyGuestError(d) || humanMessage(d.message) || d.message || d.error || str('reactFailed', 'Failed to react.');
                         showError(msg);
                         var a = option.closest('article.vibe-comment-body');
                         var p = a && a.querySelector('.vibe-reaction-picker');
@@ -1618,7 +1632,7 @@
 
                         sweepExpiredEditButtons();
                     } else {
-                        var msg = friendlyGuestError(result.data) || (result.data && result.data.message) || str('editFailedShort', 'Edit failed.');
+                        var msg = friendlyGuestError(result.data) || humanMessage(result.data && result.data.message) || (result.data && result.data.message) || str('editFailedShort', 'Edit failed.');
                         showError(msg);
                         saveBtn.disabled = false;
                         saveBtn.textContent = str('save', 'Save');
@@ -2010,7 +2024,7 @@
                     }
                 } else {
                     var d = result.data || {};
-                    var msg = friendlyGuestError(d) || d.message || result.message || '';
+                    var msg = friendlyGuestError(d) || humanMessage(d.message) || d.message || result.message || '';
                     // MINOR-1 fix (2026-09-27 audit): the Worker signals errors as
                     // data.error ("rate limited", "too long", "valid email required"…)
                     // with an optional retry hint. Without this read every failure

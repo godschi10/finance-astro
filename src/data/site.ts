@@ -281,7 +281,7 @@ export const TICKER_STATIC = [
   { label: "USD/NGN", value: "₦1,393", src: "fx" },
   { label: "GBP/NGN", value: "₦1,778", src: "fx" },
   { label: "EUR/NGN", value: "₦1,484", src: "fx" },
-  { label: "BTC/USD", value: "$48,735", src: "btc" },
-  { label: "ETH/USD", value: "$1,578", src: "eth" },
-  { label: "XAU/USD", value: "$3,570", src: "gold" },
+  { label: "BTC/USD", value: "$48,651", src: "btc" },
+  { label: "ETH/USD", value: "$1,574", src: "eth" },
+  { label: "XAU/USD", value: "$3,550", src: "gold" },
 ];
