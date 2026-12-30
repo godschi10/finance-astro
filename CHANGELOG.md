@@ -1,3 +1,7 @@
+## [0.7.212] - 2026-12-30: MD-5 client — guest echo adoption + friendly 401 line
+
+- `vibe-comments.js`: friendly guest-error mapping (`Couldn't verify this browser — reload the page and try again.`) at reaction/edit/submit failures; adopts the `X-Vibe-Guest` echo. Build refresh of fx-snapshot included.
+
 ## [0.7.211] - 2026-12-29: staleness reads the seed's own date
 
 - `staleness.ts` had `fx_history_seed.verifiedOn` hard-coded `2026-11-13`; now imports `FX_HISTORY_SEED_VERIFIED_ON` from `fx-history-seed.ts` (single source of truth). 8/8 gates green again.

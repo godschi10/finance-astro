@@ -50,6 +50,14 @@
         return (typeof i18n[key] === 'string' && i18n[key] !== '') ? i18n[key] : (fallback || '');
     }
 
+    // MD-5: a 401 guest_required / guest_invalid is a diagnostic; the UI shows
+    // a plain-language line instead of the raw server message.
+    var GUEST_FRIENDLY = "Couldn't verify this browser — reload the page and try again.";
+    function friendlyGuestError(data) {
+        if (data && (data.error === 'guest_required' || data.error === 'guest_invalid')) return GUEST_FRIENDLY;
+        return '';
+    }
+
 
 
     /**
@@ -1405,15 +1413,29 @@
 
                 option.disabled = true;
 
-                fetchWithTimeout(apiUrl('/comments/' + parseInt(commentId, 10) + '/reactions'), {
-                    method:  'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body:    new URLSearchParams(Object.assign({
-                        comment_id:    parseInt(commentId, 10),
-                        reaction_type: reactionType,
-                    }, config.isLoggedIn ? {} : { vibe_guest_id: getGuestId() })),
-                }, 10000)
-                .then(function(res) { return res.json(); })
+                // MD-5: the reaction POST carries the held X-Vibe-Guest (via
+                // fetchWithTimeout). If the server answers 401 guest_required /
+                // guest_invalid it echoes a fresh token, which captureGuestHeader
+                // has already adopted by the time res arrives — retry ONCE with
+                // it so the click lands under one stable guest identity.
+                function postReaction() {
+                    return fetchWithTimeout(apiUrl('/comments/' + parseInt(commentId, 10) + '/reactions'), {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body:    new URLSearchParams(Object.assign({
+                            comment_id:    parseInt(commentId, 10),
+                            reaction_type: reactionType,
+                        }, config.isLoggedIn ? {} : { vibe_guest_id: getGuestId() })),
+                    }, 10000);
+                }
+
+                postReaction()
+                .then(function(res) {
+                    var fresh = res && res.status === 401 && res.headers && res.headers.get('X-Vibe-Guest');
+                    if (fresh) return postReaction();
+                    return res;
+                })
+                .then(function(res) { return res.json().catch(function() { return {}; }); })
                 .then(function(result) {
                     if (result.success && result.data) {
                         updateReactionDisplay(commentId, result.data.reactions, result.data.user_reaction, true);
@@ -1422,7 +1444,7 @@
                         if (backSummary) backSummary.focus();
                     } else {
                         var d = result.data || {};
-                        var msg = d.message || d.error || str('reactFailed', 'Failed to react.');
+                        var msg = friendlyGuestError(d) || d.message || d.error || str('reactFailed', 'Failed to react.');
                         showError(msg);
                         var a = option.closest('article.vibe-comment-body');
                         var p = a && a.querySelector('.vibe-reaction-picker');
@@ -1596,7 +1618,7 @@
 
                         sweepExpiredEditButtons();
                     } else {
-                        var msg = (result.data && result.data.message) || str('editFailedShort', 'Edit failed.');
+                        var msg = friendlyGuestError(result.data) || (result.data && result.data.message) || str('editFailedShort', 'Edit failed.');
                         showError(msg);
                         saveBtn.disabled = false;
                         saveBtn.textContent = str('save', 'Save');
@@ -1988,7 +2010,7 @@
                     }
                 } else {
                     var d = result.data || {};
-                    var msg = d.message || result.message || '';
+                    var msg = friendlyGuestError(d) || d.message || result.message || '';
                     // MINOR-1 fix (2026-09-27 audit): the Worker signals errors as
                     // data.error ("rate limited", "too long", "valid email required"…)
                     // with an optional retry hint. Without this read every failure

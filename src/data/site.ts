@@ -278,10 +278,10 @@ export const catBySlug = (slug: string): Category => {
 // the rendered .t-rate. data-src lets the ported ticker-live.js refresh
 // pairs per source. Never hand-edit the values; they are generated.
 export const TICKER_STATIC = [
-  { label: "USD/NGN", value: "₦1,397", src: "fx" },
-  { label: "GBP/NGN", value: "₦1,784", src: "fx" },
-  { label: "EUR/NGN", value: "₦1,491", src: "fx" },
-  { label: "BTC/USD", value: "$47,901", src: "btc" },
-  { label: "ETH/USD", value: "$1,532", src: "eth" },
-  { label: "XAU/USD", value: "$3,542", src: "gold" },
+  { label: "USD/NGN", value: "₦1,393", src: "fx" },
+  { label: "GBP/NGN", value: "₦1,778", src: "fx" },
+  { label: "EUR/NGN", value: "₦1,484", src: "fx" },
+  { label: "BTC/USD", value: "$48,735", src: "btc" },
+  { label: "ETH/USD", value: "$1,578", src: "eth" },
+  { label: "XAU/USD", value: "$3,570", src: "gold" },
 ];
